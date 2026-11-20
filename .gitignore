@@ -1,0 +1,20 @@
+# Dependencies & environments
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Raw archives, local DuckDB ledgers & build artifacts
+data/
+dist/
+dist-public/
+dist-private/
+release/
+*.tsbuildinfo
+
+# Local secrets & OS noise
+.env*
+!.env.example
+.DS_Store
+*.log

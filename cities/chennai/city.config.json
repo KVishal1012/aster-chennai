@@ -1,0 +1,132 @@
+{
+  "schema_version": "aster-city-config/v1",
+  "city_id": "in-tn-chennai",
+  "display_name": "Chennai",
+  "display_name_local": "சென்னை",
+  "region_name": "Chennai Metropolitan Area (CMA)",
+  "country_code": "IN",
+  "timezone": "Asia/Kolkata",
+  "crs": {
+    "display_epsg": "EPSG:4326",
+    "metric_epsg": "EPSG:32644",
+    "metric_description": "WGS 84 / UTM zone 44N"
+  },
+  "extent": {
+    "gcc_bbox_wgs84": [80.13, 12.88, 80.33, 13.23],
+    "cma_bbox_wgs84": [79.95, 12.75, 80.35, 13.30],
+    "default_center_wgs84": [80.2707, 13.0827],
+    "default_zoom": 11.2
+  },
+  "jurisdictions": [
+    {
+      "jurisdiction_id": "in-tn-gcc",
+      "name": "Greater Chennai Corporation",
+      "short_name": "GCC",
+      "admin_unit_label": "Ward",
+      "expected_units": 200,
+      "parent_grouping_label": "Zone",
+      "expected_groups": 15,
+      "integration_status": "stage_1_target"
+    },
+    {
+      "jurisdiction_id": "in-tn-tambaram",
+      "name": "Tambaram City Municipal Corporation",
+      "short_name": "Tambaram",
+      "admin_unit_label": "Ward",
+      "integration_status": "planned"
+    },
+    {
+      "jurisdiction_id": "in-tn-avadi",
+      "name": "Avadi City Municipal Corporation",
+      "short_name": "Avadi",
+      "admin_unit_label": "Ward",
+      "integration_status": "planned"
+    },
+    {
+      "jurisdiction_id": "in-tn-cma-other",
+      "name": "Rest of Chennai Metropolitan Area",
+      "short_name": "CMA Outer",
+      "admin_unit_label": "Local Body",
+      "integration_status": "planned"
+    }
+  ],
+  "transit_operators": [
+    {
+      "operator_id": "MTC",
+      "name": "Metropolitan Transport Corporation",
+      "mode": "bus",
+      "lifecycle": "operating",
+      "gtfs_prefix": "MTC-"
+    },
+    {
+      "operator_id": "CMRL_P1",
+      "name": "Chennai Metro Rail Limited (Phase 1)",
+      "mode": "metro",
+      "lifecycle": "operating",
+      "gtfs_prefix": "CMRL-"
+    },
+    {
+      "operator_id": "SRR",
+      "name": "Southern Railway Suburban Rail",
+      "mode": "suburban_rail",
+      "lifecycle": "operating",
+      "gtfs_prefix": "SRR-"
+    },
+    {
+      "operator_id": "MRTS",
+      "name": "Chennai Mass Rapid Transit System",
+      "mode": "elevated_rail",
+      "lifecycle": "operating",
+      "gtfs_prefix": "MRTS-"
+    },
+    {
+      "operator_id": "CMRL_P2",
+      "name": "Chennai Metro Rail Limited (Phase 2)",
+      "mode": "metro",
+      "lifecycle": "planned_under_construction",
+      "gtfs_prefix": "CMRL2-",
+      "notes": "Must never be merged with operating service frequency counts."
+    }
+  ],
+  "screening_defaults": {
+    "radii_metres": [400, 800, 1600],
+    "frequent_departures_per_hour_min": 4,
+    "windows": [
+      {
+        "window_id": "weekday_am",
+        "label": "Weekday Morning Peak",
+        "day_type": "weekday",
+        "start_hour": 7,
+        "end_hour": 9
+      },
+      {
+        "window_id": "weekday_pm",
+        "label": "Weekday Evening Peak",
+        "day_type": "weekday",
+        "start_hour": 17,
+        "end_hour": 19
+      },
+      {
+        "window_id": "saturday_midday",
+        "label": "Saturday Midday",
+        "day_type": "saturday",
+        "start_hour": 12,
+        "end_hour": 14
+      },
+      {
+        "window_id": "late_evening",
+        "label": "Weekday Late Evening",
+        "day_type": "weekday",
+        "start_hour": 21,
+        "end_hour": 23
+      }
+    ]
+  },
+  "companion_modules": {
+    "population_equity": {
+      "enabled_in_lab": true,
+      "enabled_in_public": false,
+      "description": "Population-weighted transit coverage using open gridded population (WorldPop/GHSL) and GCC ward demographics."
+    }
+  }
+}

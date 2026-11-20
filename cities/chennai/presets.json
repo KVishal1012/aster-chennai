@@ -1,0 +1,46 @@
+{
+  "schema_version": "aster-presets/v1",
+  "city_id": "in-tn-chennai",
+  "presets": [
+    {
+      "preset_id": "north-chennai-tondiarpet",
+      "label": "North Chennai · Tondiarpet–Washermanpet",
+      "label_local": "வட சென்னை · தண்டையார்பேட்டை",
+      "center_wgs84": [80.289, 13.126],
+      "radius_m": 800,
+      "focus_question": "Metro Blue Line extension + MTC feeder density vs. high residential density in North Chennai."
+    },
+    {
+      "preset_id": "central-guindy-alandur",
+      "label": "Central · Guindy–Alandur Interchange",
+      "label_local": "கிண்டி–ஆலந்தூர்",
+      "center_wgs84": [80.201, 13.004],
+      "radius_m": 800,
+      "focus_question": "Multi-modal interchange across CMRL Phase 1, Suburban Rail, and MTC arterial corridors."
+    },
+    {
+      "preset_id": "south-velachery-mrts",
+      "label": "South · Velachery–MRTS Terminal",
+      "label_local": "வேளச்சேரி",
+      "center_wgs84": [80.220, 12.979],
+      "radius_m": 800,
+      "focus_question": "MRTS terminal connectivity, MTC feeder gaps, and weekend/late-evening drop-off."
+    },
+    {
+      "preset_id": "omr-sholinganallur",
+      "label": "OMR · Sholinganallur IT Corridor",
+      "label_local": "சோழிங்கநல்லூர் (OMR)",
+      "center_wgs84": [80.227, 12.901],
+      "radius_m": 1600,
+      "focus_question": "High-growth employment & housing corridor currently bus-dependent prior to CMRL Phase 2."
+    },
+    {
+      "preset_id": "west-ambattur-porur",
+      "label": "West · Ambattur–Porur",
+      "label_local": "அம்பத்தூர்–போரூர்",
+      "center_wgs84": [80.156, 13.081],
+      "radius_m": 800,
+      "focus_question": "Western suburban rail + MTC surface connectivity across industrial and residential wards."
+    }
+  ]
+}

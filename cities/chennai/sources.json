@@ -1,0 +1,111 @@
+{
+  "schema_version": "aster-sources/v1",
+  "city_id": "in-tn-chennai",
+  "qualification_policy": "No source enters Public builds or analytical outputs until status is 'qualified', licence is archived, CRS is verified, and verified_sha256 is recorded.",
+  "sources": [
+    {
+      "source_key": "chennai_unified_gtfs",
+      "name": "CUMTA / Chennai Unified Static GTFS (MTC, CMRL, SRR/MRTS)",
+      "domain": "transit",
+      "scope": "Chennai Metropolitan Area transit stops, routes, trips, stop_times",
+      "edition_target": "public",
+      "status": "pending_qualification",
+      "candidate_urls": [
+        "https://cumta.org/",
+        "https://mobilitydatabase.org/"
+      ],
+      "licence": "unverified",
+      "verified_sha256": null,
+      "open_gates": [
+        "Verify canonical upstream URL and latest feed validity window",
+        "Archive redistribution licence terms",
+        "Audit missing stop_times, invalid coordinates, and MTC vs CMRL vs SRR/MRTS agency IDs"
+      ]
+    },
+    {
+      "source_key": "gcc_wards_200",
+      "name": "Greater Chennai Corporation 15 Zones / 200 Wards Boundaries",
+      "domain": "boundaries",
+      "scope": "GCC administrative ward polygons (not legal cadastral boundaries)",
+      "edition_target": "public",
+      "status": "pending_qualification",
+      "candidate_urls": [
+        "https://data.opencity.in/"
+      ],
+      "licence": "unverified",
+      "verified_sha256": null,
+      "open_gates": [
+        "Confirm 200 distinct wards and 15 zones match latest GCC delimitation",
+        "Validate geometry integrity, CRS, and zero overlap/sliver artifacts",
+        "Confirm non-GCC CMA municipalities are never silently assigned to GCC"
+      ]
+    },
+    {
+      "source_key": "worldpop_india_100m",
+      "name": "WorldPop 100 m Constrained/Unconstrained Gridded Population (Chennai clip)",
+      "domain": "population_equity",
+      "scope": "Modelled residential population density for population-weighted transit screening",
+      "edition_target": "lab",
+      "status": "pending_qualification",
+      "candidate_urls": [
+        "https://hub.worldpop.org/"
+      ],
+      "licence": "CC-BY-4.0 (verify exact release)",
+      "verified_sha256": null,
+      "open_gates": [
+        "Select release year and document constrained vs unconstrained methodology",
+        "Cross-check clipped ward totals against official Census/GCC baseline and disclose delta",
+        "Label all outputs as modelled population estimates, not current census counts"
+      ]
+    },
+    {
+      "source_key": "osm_chennai_context",
+      "name": "OpenStreetMap Chennai Streets, Rail & Coastline Context",
+      "domain": "context_basemap",
+      "scope": "Cartographic street/rail/waterway context only (not an official municipal asset registry)",
+      "edition_target": "public",
+      "status": "pending_qualification",
+      "candidate_urls": [
+        "https://download.geofabrik.de/asia/india/southern-zone.html"
+      ],
+      "licence": "ODbL-1.0",
+      "verified_sha256": null,
+      "open_gates": [
+        "Pin Geofabrik extract timestamp and SHA-256",
+        "Include ODbL attribution in UI and PDF brief exports"
+      ]
+    },
+    {
+      "source_key": "chennai_gtfs_rt_snapshots",
+      "name": "CUMTA / Chennai One Real-Time Vehicle & Trip Updates (Lab Poller)",
+      "domain": "transit_realtime",
+      "scope": "Local Lab-only periodic snapshots for scheduled-vs-observed headway analysis",
+      "edition_target": "lab",
+      "status": "pending_qualification",
+      "candidate_urls": [],
+      "licence": "unverified",
+      "verified_sha256": null,
+      "open_gates": [
+        "Verify whether an authorized public GTFS-RT endpoint exists",
+        "Keep strictly inside ASTER Lab; never redistribute raw real-time feeds"
+      ]
+    },
+    {
+      "source_key": "cmrl_phase2_planned",
+      "name": "CMRL Phase 2 Planned Corridors & Stations (Corridors 3, 4, 5)",
+      "domain": "transit_planned",
+      "scope": "Planned/under-construction stations kept strictly separate from operating service",
+      "edition_target": "lab",
+      "status": "pending_qualification",
+      "candidate_urls": [
+        "https://chennaimetrorail.org/"
+      ],
+      "licence": "unverified",
+      "verified_sha256": null,
+      "open_gates": [
+        "Verify official station coordinates and corridor status",
+        "Enforce lifecycle='planned_under_construction' separation in all metrics"
+      ]
+    }
+  ]
+}

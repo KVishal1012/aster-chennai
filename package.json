@@ -1,0 +1,12 @@
+{
+  "name": "aster-chennai",
+  "version": "0.1.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "description": "ASTER Chennai — Transit & Population-Weighted Equity Civic Intelligence Twin",
+  "scripts": {
+    "test": "./.venv/bin/python -m unittest discover -s tests -v",
+    "check:public-boundary": "./.venv/bin/python core/boundary_check.py"
+  }
+}
