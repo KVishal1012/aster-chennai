@@ -37,9 +37,31 @@ HTML_PAGE = """<!doctype html>
     :root { --bg:#0b1020; --panel:#131b31; --border:#253256; --text:#e6ecf8; --muted:#95a4c7; --accent:#38bdf8; --good:#34d399; --warn:#fbbf24; }
     * { box-sizing: border-box; }
     body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
-    header { padding:14px 20px; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; background:#0f162b; }
-    .badge { font-size:11px; padding:3px 8px; border-radius:999px; background:#1e293b; border:1px solid #334155; color:var(--warn); font-weight:600; }
-    .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+    header { padding:12px 20px; border-bottom:1px solid var(--border); background:#0f162b; display:flex; flex-direction:column; gap:10px; }
+    .header-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+    .brand-title { font-size:17px; font-weight:700; letter-spacing:-0.01em; }
+    .brand-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+    .badge { font-size:11px; padding:3px 9px; border-radius:999px; background:#1e293b; border:1px solid #334155; color:var(--warn); font-weight:600; }
+    .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end; }
+    .ctrl-group { display:flex; flex-direction:column; gap:3px; }
+    .ctrl-label { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.05em; color:var(--muted); }
+    .overlay-group { display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+    .guide-box { display:none; background:#0c1326; border:1px solid #2d3f6b; border-radius:8px; padding:12px 14px; font-size:12px; line-height:1.5; }
+    .guide-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin-top:6px; }
+    .guide-item strong { color:var(--accent); }
+    .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+    .chip { background:#0f162b; color:var(--muted); border:1px solid var(--border); border-radius:999px; padding:4px 10px; font-size:11px; font-weight:600; cursor:pointer; }
+    .chip.active, .chip:hover { color:var(--text); border-color:var(--accent); background:#162342; }
+    .pct-pill { display:inline-block; padding:2px 7px; border-radius:6px; font-weight:600; font-size:11px; min-width:52px; text-align:center; }
+    .pct-high { background:rgba(52,211,153,0.16); color:#34d399; }
+    .pct-mid { background:rgba(251,191,36,0.16); color:#fbbf24; }
+    .pct-low { background:rgba(244,63,94,0.18); color:#fb7185; }
+    .pct-gap { background:rgba(249,115,22,0.18); color:#fb923c; }
+    .kpi .sub { font-size:11px; color:var(--muted); margin-top:3px; }
+    .legend-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:8px; font-size:11px; color:var(--muted); }
+    .scale-grad { display:inline-block; width:72px; height:9px; border-radius:4px; background:linear-gradient(90deg, rgba(2,132,199,0.18), rgba(2,132,199,0.85)); border:1px solid var(--border); vertical-align:middle; margin:0 4px; }
+    .brief-btn { display:inline-block; padding:3px 8px; border-radius:5px; background:#0f162b; border:1px solid var(--border); color:var(--accent); text-decoration:none; font-size:11px; font-weight:600; }
+    .brief-btn:hover { border-color:var(--accent); background:#162342; }
     select, input[type="search"], input[type="text"] { background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:6px 10px; font-size:13px; }
     .btn { background:#0f162b; color:var(--accent); border:1px solid var(--border); border-radius:6px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer; }
     .btn:hover { border-color:var(--accent); background:#16213d; }
@@ -52,7 +74,7 @@ HTML_PAGE = """<!doctype html>
     .brief-link:hover { text-decoration:underline; }
     .leaflet-popup-content .brief-link { color:#0284c7; }
     .disclosure-banner { display:none; margin-top:6px; padding:6px 10px; border-radius:6px; background:rgba(244,63,94,0.12); border:1px solid rgba(244,63,94,0.45); color:#fda4af; font-size:11px; }
-    main { display:grid; grid-template-columns: 1.35fr 1fr; gap:16px; padding:16px 20px; height: calc(100vh - 70px); }
+    main { display:grid; grid-template-columns: 1.3fr 1.05fr; gap:16px; padding:14px 20px; height: calc(100vh - 122px); }
     .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px; display:flex; flex-direction:column; overflow:hidden; }
     .kpis { display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin-bottom:12px; }
     .kpi { background:#0f162b; border:1px solid var(--border); border-radius:8px; padding:10px; }
@@ -90,35 +112,72 @@ HTML_PAGE = """<!doctype html>
 </head>
 <body>
   <header>
-    <div>
-      <strong>ASTER Lab · Chennai (சென்னை)</strong>
-      <span class="badge">LAB PRIVATE · EPSG:32644 · SCHEDULED ≠ OBSERVED</span>
+    <div class="header-top">
+      <div>
+        <div class="brand-title">ASTER Chennai · Transit Coverage Explorer <span style="font-weight:400; color:var(--muted);">(சென்னை)</span></div>
+        <div class="brand-sub">How close do Chennai residents live to frequent MTC buses, Metro, Suburban Rail, and MRTS?</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="badge">Lab Private · Scheduled Timetables</span>
+        <button id="guideBtn" class="btn" type="button">? How to Read This</button>
+      </div>
+    </div>
+    <div id="guideBox" class="guide-box">
+      <strong>Quick Guide to Metrics</strong>
+      <div class="guide-grid">
+        <div class="guide-item"><strong>Any Transit:</strong> % of ward land within walking distance of at least 1 scheduled trip in this window.</div>
+        <div class="guide-item"><strong>Frequent (≥4/hr):</strong> % of ward land near stops with a bus/train every 15 min or better.</div>
+        <div class="guide-item"><strong>Wait-Time Gap:</strong> Any Transit minus Frequent. High gap = stops exist, but riders face long waits.</div>
+        <div class="guide-item"><strong>Residents Covered:</strong> % of modelled 2025 residents (WorldPop 100 m) living near frequent transit.</div>
+        <div class="guide-item"><strong>Print Report:</strong> Opens a printable Ward Transit Brief for RWAs, CUMTA, MTC, or GCC.</div>
+        <div class="guide-item"><strong>Live Congestion (RT):</strong> Optional Lab-only observed vehicle speeds &amp; delays (separate from schedules).</div>
+      </div>
     </div>
     <div class="controls">
-      <select id="windowSel">
-        <option value="weekday_am">Weekday AM (07–09)</option>
-        <option value="weekday_pm">Weekday PM (17–19)</option>
-        <option value="saturday_midday">Saturday Midday (12–14)</option>
-        <option value="late_evening">Late Evening (21–23)</option>
-      </select>
-      <select id="radiusSel">
-        <option value="400">400 m ring</option>
-        <option value="800" selected>800 m ring</option>
-        <option value="1600">1,600 m ring</option>
-      </select>
-      <select id="calendarSel">
-        <option value="all_including_expired" selected>All (incl. expired CMRL-WD)</option>
-        <option value="active_only">Active only (excl. CMRL-WD)</option>
-      </select>
-      <select id="presetSel"><option value="">All GCC (200 wards)</option></select>
-      <select id="basemapSel">
-        <option value="street" selected>Street View (OSM)</option>
-        <option value="satellite">Satellite View (Esri)</option>
-        <option value="none">Dark (No Basemap)</option>
-      </select>
-      <label class="toggle"><input type="checkbox" id="cmaToggle" /> CMA Boundary</label>
-      <label class="toggle"><input type="checkbox" id="phase2Toggle" /> CMRL Phase 2 (Planned)</label>
-      <label class="toggle"><input type="checkbox" id="congestionToggle" /> Congestion (RT)</label>
+      <div class="ctrl-group">
+        <span class="ctrl-label">Time Window</span>
+        <select id="windowSel">
+          <option value="weekday_am">Weekday Morning (7–9 AM)</option>
+          <option value="weekday_pm">Weekday Evening (5–7 PM)</option>
+          <option value="saturday_midday">Saturday Midday (12–2 PM)</option>
+          <option value="late_evening">Late Evening (9–11 PM)</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">Walking Distance</span>
+        <select id="radiusSel">
+          <option value="400">5-min walk (400 m)</option>
+          <option value="800" selected>10-min walk (800 m)</option>
+          <option value="1600">20-min walk (1,600 m)</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">Focus Area</span>
+        <select id="presetSel"><option value="">All Chennai (200 Wards)</option></select>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">Map Style</span>
+        <select id="basemapSel">
+          <option value="street" selected>Street Map (OSM)</option>
+          <option value="satellite">Satellite (Esri)</option>
+          <option value="none">Dark Minimal</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">Timetable Scope</span>
+        <select id="calendarSel">
+          <option value="all_including_expired" selected>Include 2021 Metro (CMRL-WD)</option>
+          <option value="active_only">Active Only (Excl. 2021 Metro)</option>
+        </select>
+      </div>
+      <div class="ctrl-group">
+        <span class="ctrl-label">Map Overlays</span>
+        <div class="overlay-group">
+          <label class="toggle"><input type="checkbox" id="cmaToggle" /> CMA Boundary</label>
+          <label class="toggle"><input type="checkbox" id="phase2Toggle" /> CMRL Phase 2 (Planned)</label>
+          <label class="toggle"><input type="checkbox" id="congestionToggle" /> Live Congestion (RT)</label>
+        </div>
+      </div>
     </div>
   </header>
   <main>
@@ -126,53 +185,67 @@ HTML_PAGE = """<!doctype html>
       <div class="kpis" id="kpis"></div>
       <div style="position:relative; flex:1; min-height:320px;">
         <div id="mapContainer"></div>
-        <div id="hoverInfo" class="note" style="position:absolute; left:10px; bottom:10px; z-index:1000; background:rgba(11,16,32,0.9); padding:6px 10px; border-radius:6px; border:1px solid var(--border);">Hover a ward to inspect coverage</div>
+        <div id="hoverInfo" class="note" style="position:absolute; left:10px; bottom:10px; z-index:1000; background:rgba(11,16,32,0.92); padding:7px 11px; border-radius:6px; border:1px solid var(--border); max-width:90%;">Hover or click any ward on the map or table to inspect coverage</div>
       </div>
-      <div class="note">Operators: <span style="color:#38bdf8">● MTC</span> · <span style="color:#a78bfa">● CMRL P1</span> · <span style="color:#34d399">● SRR</span> · <span style="color:#fbbf24">● MRTS</span> · <span style="color:#f43f5e">○ CMRL P2 (Planned)</span> · <span style="color:#f97316">╌ CMA Boundary</span> · Shaded by frequent service area % (≥4 dep/hr).</div>
+      <div class="legend-bar">
+        <span>Coverage: 0%<span class="scale-grad"></span>100%</span>
+        <span><span style="color:#38bdf8">●</span> MTC Bus</span>
+        <span><span style="color:#a78bfa">●</span> Metro P1</span>
+        <span><span style="color:#34d399">●</span> Suburban Rail</span>
+        <span><span style="color:#fbbf24">●</span> MRTS</span>
+        <span><span style="color:#f43f5e">○</span> Planned Metro P2</span>
+        <span><span style="color:#f97316">╌</span> CMA Outer</span>
+      </div>
       <div id="phase2Disclosure" class="disclosure-banner"></div>
     </section>
     <section class="card">
       <div class="tabs">
-        <button class="tab active" data-tab="wards">200 GCC Wards</button>
-        <button class="tab" data-tab="compare">Compare</button>
-        <button class="tab" data-tab="operators">Operators</button>
-        <button class="tab" data-tab="insights">Insights</button>
-        <button class="tab" data-tab="receipts">Receipts &amp; Exclusions</button>
+        <button class="tab active" data-tab="wards">Wards (200)</button>
+        <button class="tab" data-tab="compare">Compare 2 Wards</button>
+        <button class="tab" data-tab="operators">By Mode &amp; CMA</button>
+        <button class="tab" data-tab="insights">Feeder, Phase 2 &amp; Traffic</button>
+        <button class="tab" data-tab="receipts">Data Sources</button>
       </div>
       <div id="tab-wards" class="scroll">
+        <div class="chips" id="wardChips">
+          <button class="chip active" data-chip="all" type="button">All 200 Wards</button>
+          <button class="chip" data-chip="underserved" type="button">Underserved (&lt;60% Residents)</button>
+          <button class="chip" data-chip="big_gap" type="button">Long-Wait Gap (≥15%)</button>
+          <button class="chip" data-chip="top" type="button">Best Covered (≥90%)</button>
+        </div>
         <div class="toolbar">
-          <input id="wardSearch" type="search" placeholder="Search ward #, zone #, or name…" />
+          <input id="wardSearch" type="search" placeholder="Search ward #, zone #, or neighbourhood…" />
           <select id="zoneFilter" aria-label="Filter by Zone">
-            <option value="">All Zones (I–XV)</option>
-            <option value="I">Zone I</option>
-            <option value="II">Zone II</option>
-            <option value="III">Zone III</option>
-            <option value="IV">Zone IV</option>
-            <option value="V">Zone V</option>
-            <option value="VI">Zone VI</option>
-            <option value="VII">Zone VII</option>
-            <option value="VIII">Zone VIII</option>
-            <option value="IX">Zone IX</option>
-            <option value="X">Zone X</option>
-            <option value="XI">Zone XI</option>
-            <option value="XII">Zone XII</option>
-            <option value="XIII">Zone XIII</option>
-            <option value="XIV">Zone XIV</option>
-            <option value="XV">Zone XV</option>
+            <option value="">All 15 Zones</option>
+            <option value="I">Zone I · Thiruvottiyur</option>
+            <option value="II">Zone II · Manali</option>
+            <option value="III">Zone III · Madhavaram</option>
+            <option value="IV">Zone IV · Tondiarpet</option>
+            <option value="V">Zone V · Royapuram</option>
+            <option value="VI">Zone VI · Thiru-Vi-Ka Nagar</option>
+            <option value="VII">Zone VII · Ambattur</option>
+            <option value="VIII">Zone VIII · Anna Nagar</option>
+            <option value="IX">Zone IX · Teynampet</option>
+            <option value="X">Zone X · Kodambakkam</option>
+            <option value="XI">Zone XI · Valasaravakkam</option>
+            <option value="XII">Zone XII · Alandur</option>
+            <option value="XIII">Zone XIII · Adyar</option>
+            <option value="XIV">Zone XIV · Perungudi</option>
+            <option value="XV">Zone XV · Sholinganallur</option>
           </select>
           <button id="exportCsvBtn" class="btn" type="button">Download CSV</button>
         </div>
         <table>
           <thead>
             <tr>
-              <th class="sortable" data-sort="ward_no">Ward <span class="sort-ind">▲</span></th>
+              <th class="sortable" data-sort="ward_no" title="GCC Ward Number (1–200)">Ward <span class="sort-ind">▲</span></th>
               <th>Zone</th>
-              <th class="sortable" data-sort="area_km2">Area km² <span class="sort-ind"></span></th>
-              <th class="sortable" data-sort="any_service_area_pct">Any % <span class="sort-ind"></span></th>
-              <th class="sortable" data-sort="frequent_service_area_pct">Freq % <span class="sort-ind"></span></th>
-              <th class="sortable" data-sort="gap_pct">Gap <span class="sort-ind"></span></th>
-              <th class="sortable" data-sort="frequent_service_pop_pct">Pop % <span class="sort-ind"></span></th>
-              <th>Brief</th>
+              <th class="sortable" data-sort="area_km2" title="Ward land area in square kilometres">km² <span class="sort-ind"></span></th>
+              <th class="sortable" data-sort="any_service_area_pct" title="% of ward land within walking distance of any active stop">Any <span class="sort-ind"></span></th>
+              <th class="sortable" data-sort="frequent_service_area_pct" title="% of ward land near frequent transit (≥4 departures/hour)">Frequent <span class="sort-ind"></span></th>
+              <th class="sortable" data-sort="gap_pct" title="Any minus Frequent: areas with stops but infrequent service">Gap <span class="sort-ind"></span></th>
+              <th class="sortable" data-sort="frequent_service_pop_pct" title="% of modelled 2025 residents near frequent transit (≥4/hr)">Residents <span class="sort-ind"></span></th>
+              <th title="Open a printable Ward Transit Brief">Report</th>
             </tr>
           </thead>
           <tbody id="wardsBody"></tbody>
@@ -328,17 +401,26 @@ async function loadAll() {
   }
 }
 
+let activeWardChip = "all";
+
+function pctBadge(val) {
+  if (val == null) return '<span class="note">—</span>';
+  const cls = val >= 80 ? "pct-high" : val >= 50 ? "pct-mid" : "pct-low";
+  return `<span class="pct-pill ${cls}">${val}%</span>`;
+}
+
 function renderKPIs(win, rad, calMode) {
   const row = (overviewData.city_summary || []).find(
     r => r.window_id === win && String(r.radius_m) === String(rad) && r.calendar_mode === calMode
   );
   if (!row) return;
-  const popTxt = row.population_frequent_pct != null ? `${row.population_frequent_pct}%` : "N/A (no raster)";
+  const walkLabel = String(rad) === "400" ? "5-min walk" : String(rad) === "800" ? "10-min walk" : "20-min walk";
+  const popTxt = row.population_frequent_pct != null ? `${row.population_frequent_pct}%` : "N/A";
   document.getElementById("kpis").innerHTML = `
-    <div class="kpi"><div class="label">Frequent Area (${rad}m)</div><div class="val">${row.admin_area_frequent_pct}%</div></div>
-    <div class="kpi"><div class="label">Any Service Area</div><div class="val">${row.admin_area_any_pct}%</div></div>
-    <div class="kpi"><div class="label">Pop-Weighted Freq</div><div class="val">${popTxt}</div></div>
-    <div class="kpi"><div class="label">Active / Freq Stops</div><div class="val">${row.active_stops_count} / ${row.frequent_stops_count}</div></div>
+    <div class="kpi"><div class="label">Residents near Frequent Transit</div><div class="val" style="color:var(--good);">${popTxt}</div><div class="sub">Within ${walkLabel} of ≥4 trips/hr</div></div>
+    <div class="kpi"><div class="label">City Area · Frequent (≥4/hr)</div><div class="val">${row.admin_area_frequent_pct}%</div><div class="sub">Land within ${rad} m of frequent stops</div></div>
+    <div class="kpi"><div class="label">City Area · Any Transit</div><div class="val">${row.admin_area_any_pct}%</div><div class="sub">At least 1 trip in this window</div></div>
+    <div class="kpi"><div class="label">Active / Frequent Stops</div><div class="val">${row.active_stops_count.toLocaleString()} / ${row.frequent_stops_count.toLocaleString()}</div><div class="sub">Serving riders in this window</div></div>
   `;
 }
 
@@ -355,6 +437,19 @@ function renderWardsTable() {
   const query = (document.getElementById("wardSearch").value || "").trim().toLowerCase();
   const zoneSel = document.getElementById("zoneFilter").value;
   let rows = [...(wardsData.features || [])];
+  if (activeWardChip === "underserved") {
+    rows = rows.filter(f => {
+      const v = f.properties.frequent_service_pop_pct != null ? f.properties.frequent_service_pop_pct : f.properties.frequent_service_area_pct;
+      return v < 60;
+    });
+  } else if (activeWardChip === "big_gap") {
+    rows = rows.filter(f => wardGapPct(f.properties) >= 15);
+  } else if (activeWardChip === "top") {
+    rows = rows.filter(f => {
+      const v = f.properties.frequent_service_pop_pct != null ? f.properties.frequent_service_pop_pct : f.properties.frequent_service_area_pct;
+      return v >= 90;
+    });
+  }
   if (zoneSel) {
     rows = rows.filter(f => String(f.properties.zone_no || "") === zoneSel);
   }
@@ -389,15 +484,16 @@ function renderWardsTable() {
     const p = f.properties;
     const gap = wardGapPct(p);
     const selCls = selectedWardNo === p.ward_no ? " selected" : "";
+    const gapHtml = gap >= 15 ? `<span class="pct-pill pct-gap">${gap}%</span>` : `${gap}%`;
     return `<tr class="ward-row${selCls}" data-ward-no="${p.ward_no}">
       <td><strong>#${p.ward_no}</strong></td>
       <td>${escHtml(p.zone_no)} · ${escHtml(p.zone_name)}</td>
-      <td>${p.area_km2}</td>
+      <td>${Number(p.area_km2).toFixed(2)}</td>
       <td>${p.any_service_area_pct}%</td>
-      <td>${p.frequent_service_area_pct}%</td>
-      <td>${gap}%</td>
-      <td>${p.frequent_service_pop_pct != null ? p.frequent_service_pop_pct + "%" : "—"}</td>
-      <td><a class="brief-link" href="/api/brief?ward=${p.ward_no}" target="_blank" rel="noopener">Brief</a></td>
+      <td>${pctBadge(p.frequent_service_area_pct)}</td>
+      <td>${gapHtml}</td>
+      <td>${pctBadge(p.frequent_service_pop_pct)}</td>
+      <td><a class="brief-link brief-btn" href="/api/brief?ward=${p.ward_no}" target="_blank" rel="noopener">Print</a></td>
     </tr>`;
   }).join("");
 }
@@ -909,6 +1005,18 @@ document.getElementById("wardsBody").onclick = e => {
   const tr = e.target.closest("tr[data-ward-no]");
   if (tr) zoomToWard(Number(tr.dataset.wardNo));
 };
+document.getElementById("guideBtn").onclick = () => {
+  const box = document.getElementById("guideBox");
+  box.style.display = box.style.display === "block" ? "none" : "block";
+};
+document.querySelectorAll("#wardChips .chip").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#wardChips .chip").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeWardChip = btn.dataset.chip || "all";
+    renderWardsTable();
+  };
+});
 loadAll();
 loadCongestion();
 </script>

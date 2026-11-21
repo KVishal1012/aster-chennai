@@ -83,7 +83,7 @@ class ViewerUxCompareTests(unittest.TestCase):
         self.assertIn('id="wardSearch"', body)
         self.assertIn('id="zoneFilter"', body)
         for roman in ("I", "II", "V", "X", "XV"):
-            self.assertIn(f'<option value="{roman}">Zone {roman}</option>', body)
+            self.assertIn(f'<option value="{roman}">Zone {roman}', body)
         for sort_key in (
             "ward_no",
             "area_km2",
