@@ -188,13 +188,19 @@ HTML_PAGE = """<!doctype html>
         <div id="hoverInfo" class="note" style="position:absolute; left:10px; bottom:10px; z-index:1000; background:rgba(11,16,32,0.92); padding:7px 11px; border-radius:6px; border:1px solid var(--border); max-width:90%;">Hover or click any ward on the map or table to inspect coverage</div>
       </div>
       <div class="legend-bar">
-        <span>Coverage: 0%<span class="scale-grad"></span>100%</span>
-        <span><span style="color:#38bdf8">●</span> MTC Bus</span>
-        <span><span style="color:#a78bfa">●</span> Metro P1</span>
-        <span><span style="color:#34d399">●</span> Suburban Rail</span>
-        <span><span style="color:#fbbf24">●</span> MRTS</span>
-        <span><span style="color:#f43f5e">○</span> Planned Metro P2</span>
-        <span><span style="color:#f97316">╌</span> CMA Outer</span>
+        <span><strong>Coverage:</strong>
+          <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#e11d48;vertical-align:middle;margin-left:4px;"></span> &lt;35%
+          <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#f97316;vertical-align:middle;margin-left:4px;"></span> 35–54%
+          <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#f59e0b;vertical-align:middle;margin-left:4px;"></span> 55–74%
+          <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#06b6d4;vertical-align:middle;margin-left:4px;"></span> 75–89%
+          <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#10b981;vertical-align:middle;margin-left:4px;"></span> ≥90%
+        </span>
+        <span><span style="color:#2563eb;font-size:13px;">●</span> MTC Bus</span>
+        <span><span style="color:#9333ea;font-size:13px;">●</span> Metro P1</span>
+        <span><span style="color:#059669;font-size:13px;">●</span> Suburban Rail</span>
+        <span><span style="color:#d97706;font-size:13px;">●</span> MRTS</span>
+        <span><span style="color:#e11d48;font-size:13px;">○</span> Planned Metro P2</span>
+        <span><span style="color:#f97316;font-size:13px;">╌</span> CMA Outer</span>
       </div>
       <div id="phase2Disclosure" class="disclosure-banner"></div>
     </section>
@@ -329,7 +335,7 @@ HTML_PAGE = """<!doctype html>
     </section>
   </main>
 <script>
-const OP_COLORS = { MTC: "#38bdf8", CMRL_P1: "#a78bfa", SRR: "#34d399", MRTS: "#fbbf24" };
+const OP_COLORS = { MTC: "#2563eb", CMRL_P1: "#9333ea", SRR: "#059669", MRTS: "#d97706" };
 const OP_ORDER = ["MTC", "CMRL_P1", "SRR", "MRTS"];
 const WINDOW_LABELS = {
   weekday_am: "Weekday AM (07–09)",
@@ -911,35 +917,45 @@ async function updateCongestionLayer() {
   congestionLayer.addTo(map);
 }
 
+function wardCoverageColor(pct) {
+  if (pct >= 90) return "#10b981";
+  if (pct >= 75) return "#06b6d4";
+  if (pct >= 55) return "#f59e0b";
+  if (pct >= 35) return "#f97316";
+  return "#e11d48";
+}
+
 function drawMap() {
   initMap();
   if (!map) return;
   if (wardsLayer) map.removeLayer(wardsLayer);
   if (stopsLayer) map.removeLayer(stopsLayer);
 
-  const satMode = document.getElementById("basemapSel").value === "satellite";
+  const baseMode = document.getElementById("basemapSel").value;
+  const darkOrSat = baseMode === "satellite" || baseMode === "none";
   wardLayersByNo = {};
   wardsLayer = L.geoJSON(wardsData, {
     style: f => {
-      const pct = f.properties.frequent_service_area_pct || 0;
-      const fillOpacity = 0.15 + 0.55 * (pct / 100);
+      const p = f.properties;
+      const metricPct = p.frequent_service_pop_pct != null ? p.frequent_service_pop_pct : (p.frequent_service_area_pct || 0);
       return {
-        color: satMode ? "#f8fafc" : "#1e293b",
-        weight: 0.9,
-        fillColor: "#0284c7",
-        fillOpacity: Number(fillOpacity.toFixed(3))
+        color: darkOrSat ? "#f8fafc" : "#1e293b",
+        weight: darkOrSat ? 1.1 : 1.0,
+        opacity: darkOrSat ? 0.75 : 0.65,
+        fillColor: wardCoverageColor(metricPct),
+        fillOpacity: darkOrSat ? 0.44 : 0.36
       };
     },
     onEachFeature: (f, layer) => {
       const p = f.properties;
       wardLayersByNo[p.ward_no] = layer;
       const popTxt = p.frequent_service_pop_pct != null ? `${p.frequent_service_pop_pct}%` : "N/A";
-      const summaryHtml = `<strong>Ward #${p.ward_no}</strong> (${p.zone_no} · ${p.zone_name})<br/>Area: ${p.area_km2} km² · Any: ${p.any_service_area_pct}% · Freq: ${p.frequent_service_area_pct}% · Pop Freq: ${popTxt}`;
-      const popupHtml = `${summaryHtml}<br/><a class="brief-link" href="/api/brief?ward=${p.ward_no}" target="_blank" rel="noopener">Brief</a>`;
+      const summaryHtml = `<strong>Ward #${p.ward_no}</strong> (${p.zone_no} · ${p.zone_name})<br/>Area: ${Number(p.area_km2).toFixed(2)} km² · Any: ${p.any_service_area_pct}% · Frequent: ${p.frequent_service_area_pct}% · Residents: ${popTxt}`;
+      const popupHtml = `${summaryHtml}<br/><a class="brief-link" href="/api/brief?ward=${p.ward_no}" target="_blank" rel="noopener">Print Ward Brief</a>`;
       layer.bindPopup(popupHtml);
       layer.on("mouseover", () => {
         document.getElementById("hoverInfo").innerHTML = summaryHtml;
-        layer.setStyle({ weight: 2, color: "#fbbf24" });
+        layer.setStyle({ weight: 2.5, color: "#facc15", fillOpacity: 0.62 });
       });
       layer.on("mouseout", () => {
         wardsLayer.resetStyle(layer);
@@ -949,17 +965,22 @@ function drawMap() {
 
   const renderer = L.canvas({ padding: 0.5 });
   stopsLayer = L.layerGroup();
-  (stopsData || []).forEach(s => {
-    if (s.departures <= 0) return;
+  const activeStops = (stopsData || []).filter(s => s.departures > 0);
+  // Draw MTC buses first so rail/metro stations sit crisply on top
+  activeStops.sort((a, b) => (a.operator_id === "MTC" ? 0 : 1) - (b.operator_id === "MTC" ? 0 : 1));
+  activeStops.forEach(s => {
+    const isBus = s.operator_id === "MTC";
+    const isMetro = s.operator_id === "CMRL_P1";
+    const fill = OP_COLORS[s.operator_id] || "#64748b";
     L.circleMarker([s.stop_lat, s.stop_lon], {
       renderer,
-      radius: s.operator_id === "MTC" ? 2.5 : 4.5,
-      color: OP_COLORS[s.operator_id] || "#cbd5e1",
-      fillColor: OP_COLORS[s.operator_id] || "#cbd5e1",
-      fillOpacity: 0.85,
-      weight: 0.5
+      radius: isBus ? 3.2 : isMetro ? 6.5 : 5.5,
+      color: "#ffffff",
+      fillColor: fill,
+      fillOpacity: isBus ? 0.88 : 0.96,
+      weight: isBus ? 0.9 : 1.9
     })
-      .bindTooltip(`${s.stop_name} (${s.operator_id}: ${s.departures} dep)`)
+      .bindTooltip(`<strong>${s.stop_name}</strong><br/>${s.operator_id} · ${s.departures} scheduled departures`)
       .addTo(stopsLayer);
   });
   stopsLayer.addTo(map);
