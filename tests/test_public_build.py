@@ -152,6 +152,30 @@ class PublicBuildTests(unittest.TestCase):
             self.assertIn("EPSG:4326", index_html)
             self.assertIn("Scheduled vs. Observed", index_html)
 
+            app_js = (dist_dir / "assets" / "app.js").read_text(encoding="utf-8")
+
+            # Assert 5-step semantic coverage color palette in both HTML legend and JS mapper
+            palette = ("#e11d48", "#f97316", "#f59e0b", "#06b6d4", "#10b981")
+            for hex_color in palette:
+                self.assertIn(hex_color, index_html, f"Missing palette color {hex_color} in index.html")
+                self.assertIn(hex_color, app_js, f"Missing palette color {hex_color} in assets/app.js")
+
+            # Assert plain-English walk-radius and metric labels
+            plain_labels = (
+                "5-min walk (400 m)",
+                "10-min walk (800 m)",
+                "20-min walk (1,600 m)",
+                "Any Transit",
+                "Frequent (≥4/hr)",
+                "Wait-Time Gap",
+            )
+            for label in plain_labels:
+                self.assertIn(label, index_html, f"Missing label '{label}' in index.html")
+                self.assertIn(label, app_js, f"Missing label '{label}' in assets/app.js")
+
+            # Assert Tamil / English search support stays wired
+            self.assertIn("label_local", app_js)
+
             presets_out = json.loads((dist_dir / "data-public" / "presets.json").read_text(encoding="utf-8"))
             self.assertTrue(any("label_local" in p for p in presets_out["presets"]))
 
@@ -176,6 +200,28 @@ class PublicBuildTests(unittest.TestCase):
                 text = file_path.read_text(encoding="utf-8", errors="ignore")
                 for marker in (*FORBIDDEN_LAB_MARKERS, *forbidden_extra):
                     self.assertNotIn(marker, text, f"Forbidden marker {marker} found in {file_path}")
+
+    def test_deploy_public_github_pages_workflow_exists_and_is_wired(self) -> None:
+        workflow_path = ROOT / ".github" / "workflows" / "deploy-public.yml"
+        self.assertTrue(workflow_path.is_file(), f"Missing workflow file: {workflow_path}")
+        content = workflow_path.read_text(encoding="utf-8")
+
+        required_snippets = (
+            "workflow_dispatch",
+            "main",
+            'python-version: "3.12"',
+            "requirements.txt",
+            "python -m unittest discover -s tests -v",
+            "acquire_gtfs.py",
+            "acquire_wards.py",
+            "public/build_public.py",
+            "core/boundary_check.py",
+            "actions/upload-pages-artifact@v3",
+            "actions/deploy-pages@v4",
+            "dist-public",
+        )
+        for snippet in required_snippets:
+            self.assertIn(snippet, content, f"Missing '{snippet}' in deploy-public.yml")
 
 
 if __name__ == "__main__":

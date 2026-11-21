@@ -81,8 +81,11 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
-      --good: #22c55e;
-      --warn: #f59e0b;
+      --cov-critical: #e11d48;
+      --cov-low: #f97316;
+      --cov-moderate: #f59e0b;
+      --cov-good: #06b6d4;
+      --cov-high: #10b981;
     }}
     * {{ box-sizing: border-box; }}
     body {{
@@ -230,6 +233,63 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       flex-wrap: wrap;
       gap: 6px;
     }}
+    .legend-bar {{
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }}
+    .legend-item {{
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text);
+    }}
+    .legend-swatch {{
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }}
+    .guide-box {{
+      margin: 10px 16px 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }}
+    .guide-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      margin-top: 6px;
+    }}
+    .guide-item strong {{
+      color: var(--text);
+    }}
+    .stat-sub {{
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }}
+    .ward-dot {{
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }}
     .receipts {{
       margin-top: 12px;
       font-size: 0.8rem;
@@ -256,6 +316,15 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
     positions or traffic delays.
   </div>
 
+  <div class="guide-box" id="metric-guide">
+    <strong>Quick Guide to Metrics</strong>
+    <div class="guide-grid">
+      <div class="guide-item"><strong>Any Transit:</strong> % of ward land within walking distance of at least 1 scheduled trip in this window.</div>
+      <div class="guide-item"><strong>Frequent (≥4/hr):</strong> % of ward land near stops with a bus or train every 15 min or better.</div>
+      <div class="guide-item"><strong>Wait-Time Gap:</strong> Any Transit minus Frequent (≥4/hr). High gap means stops exist, but riders face long waits.</div>
+    </div>
+  </div>
+
   <main class="layout">
     <section class="card controls">
       <div>
@@ -269,8 +338,12 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       </div>
 
       <div>
-        <label for="radius-select">Walk Radius</label>
-        <select id="radius-select"></select>
+        <label for="radius-select">Walking Distance</label>
+        <select id="radius-select">
+          <option value="400">5-min walk (400 m)</option>
+          <option value="800" selected>10-min walk (800 m)</option>
+          <option value="1600">20-min walk (1,600 m)</option>
+        </select>
       </div>
 
       <div>
@@ -296,6 +369,14 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       <div class="summary-grid" id="summary-grid"></div>
       <div id="map-wrap">
         <svg id="ward-map" viewBox="0 0 800 600" role="img" aria-label="Chennai Wards EPSG:4326 Map"></svg>
+      </div>
+      <div class="legend-bar" id="coverage-legend" aria-label="Frequent (≥4/hr) coverage color scale">
+        <span><strong>Frequent (≥4/hr) Coverage:</strong></span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#e11d48"></span>&lt;35%</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#f97316"></span>35–54%</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>55–74%</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#06b6d4"></span>75–89%</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span>≥90%</span>
       </div>
       <div class="map-caption">
         <span id="selected-detail">Tap a ward or preset to inspect coverage.</span>
@@ -324,11 +405,27 @@ def _render_app_js() -> str:
   selectedPresetId: null,
 };
 
+const WALK_RADIUS_LABELS = {
+  400: "5-min walk (400 m)",
+  800: "10-min walk (800 m)",
+  1600: "20-min walk (1,600 m)",
+};
+
+function walkRadiusLabel(radiusM) {
+  const num = Number(radiusM);
+  return WALK_RADIUS_LABELS[num] || `${num.toLocaleString()} m`;
+}
+
 function colorForPct(pct) {
-  if (pct >= 75) return "#22c55e";
-  if (pct >= 45) return "#38bdf8";
-  if (pct >= 20) return "#f59e0b";
-  return "#475569";
+  if (pct >= 90) return "#10b981";
+  if (pct >= 75) return "#06b6d4";
+  if (pct >= 55) return "#f59e0b";
+  if (pct >= 35) return "#f97316";
+  return "#e11d48";
+}
+
+function waitTimeGapPct(anyPct, freqPct) {
+  return Math.max(0, Number(((Number(anyPct) || 0) - (Number(freqPct) || 0)).toFixed(1)));
 }
 
 function getWardMetric(ward) {
@@ -347,22 +444,29 @@ function renderSummary() {
     grid.innerHTML = "";
     return;
   }
+  const gapPct = waitTimeGapPct(match.admin_area_any_pct, match.admin_area_frequent_pct);
+  const walkLbl = walkRadiusLabel(state.radiusM);
+  const freqColor = colorForPct(match.admin_area_frequent_pct);
   grid.innerHTML = `
     <div class="stat">
       <div class="stat-val">${match.admin_area_any_pct}%</div>
-      <div class="stat-lbl">Any Service Area</div>
+      <div class="stat-lbl">Any Transit</div>
+      <div class="stat-sub">${walkLbl}</div>
     </div>
     <div class="stat">
-      <div class="stat-val">${match.admin_area_frequent_pct}%</div>
-      <div class="stat-lbl">Frequent Service Area</div>
+      <div class="stat-val" style="color:${freqColor}">${match.admin_area_frequent_pct}%</div>
+      <div class="stat-lbl">Frequent (≥4/hr)</div>
+      <div class="stat-sub">Every 15 min or better</div>
     </div>
     <div class="stat">
-      <div class="stat-val">${match.active_stops_count}</div>
-      <div class="stat-lbl">Active Stops</div>
+      <div class="stat-val">${gapPct}%</div>
+      <div class="stat-lbl">Wait-Time Gap</div>
+      <div class="stat-sub">Any Transit − Frequent</div>
     </div>
     <div class="stat">
-      <div class="stat-val">${match.frequent_stops_count}</div>
-      <div class="stat-lbl">Frequent Stops</div>
+      <div class="stat-val">${match.active_stops_count} / ${match.frequent_stops_count}</div>
+      <div class="stat-lbl">Active / Frequent Stops</div>
+      <div class="stat-sub">Scheduled in window</div>
     </div>
   `;
 }
@@ -382,7 +486,7 @@ function renderPresets() {
   for (const p of presets) {
     const btn = document.createElement("button");
     btn.className = "item-btn" + (state.selectedPresetId === p.preset_id ? " active" : "");
-    btn.innerHTML = `<strong>${p.label}</strong><span class="item-sub">${p.label_local || ""} · ${p.radius_m}m</span>`;
+    btn.innerHTML = `<strong>${p.label}</strong><span class="item-sub">${p.label_local || ""} · ${walkRadiusLabel(p.radius_m)}</span>`;
     btn.onclick = () => {
       state.selectedPresetId = p.preset_id;
       state.radiusM = p.radius_m;
@@ -408,13 +512,15 @@ function renderWardsList() {
   wrap.innerHTML = "";
   for (const w of wards.slice(0, 60)) {
     const m = getWardMetric(w);
+    const gap = waitTimeGapPct(m.any_service_area_pct, m.frequent_service_area_pct);
+    const dotColor = colorForPct(m.frequent_service_area_pct);
     const btn = document.createElement("button");
     btn.className = "item-btn" + (state.selectedWardNo === w.ward_no ? " active" : "");
-    btn.innerHTML = `<strong>Ward ${w.ward_no}</strong> (${w.zone_name})<span class="item-sub">Freq: ${m.frequent_service_area_pct}% · Any: ${m.any_service_area_pct}%</span>`;
+    btn.innerHTML = `<span class="ward-dot" style="background:${dotColor}"></span><strong>Ward ${w.ward_no}</strong> (${w.zone_name})<span class="item-sub">Frequent (≥4/hr): ${m.frequent_service_area_pct}% · Any Transit: ${m.any_service_area_pct}% · Wait-Time Gap: ${gap}%</span>`;
     btn.onclick = () => {
       state.selectedWardNo = w.ward_no;
       document.getElementById("selected-detail").textContent =
-        `Ward ${w.ward_no} (${w.zone_name}) · Area ${w.area_km2} km² · Frequent ${m.frequent_service_area_pct}% · Any ${m.any_service_area_pct}%`;
+        `Ward ${w.ward_no} (${w.zone_name}) · Area ${w.area_km2} km² · Frequent (≥4/hr) ${m.frequent_service_area_pct}% · Any Transit ${m.any_service_area_pct}% · Wait-Time Gap ${gap}%`;
       renderAll();
     };
     wrap.appendChild(btn);
@@ -465,7 +571,8 @@ function renderMap() {
           .join(" ") + " Z"
       )
       .join(" ");
-    return `<path d="${d}" fill="${fill}" fill-opacity="${isSel ? 0.95 : 0.72}" stroke="${isSel ? "#ffffff" : "#0f172a"}" stroke-width="${isSel ? 2 : 0.7}" data-ward="${w.ward_no}"><title>Ward ${w.ward_no} (${w.zone_name}): ${m.frequent_service_area_pct}% frequent</title></path>`;
+    const gap = waitTimeGapPct(m.any_service_area_pct, m.frequent_service_area_pct);
+    return `<path d="${d}" fill="${fill}" fill-opacity="${isSel ? 0.95 : 0.78}" stroke="${isSel ? "#ffffff" : "#0f172a"}" stroke-width="${isSel ? 2 : 0.7}" data-ward="${w.ward_no}"><title>Ward ${w.ward_no} (${w.zone_name}): Frequent (≥4/hr) ${m.frequent_service_area_pct}% · Any Transit ${m.any_service_area_pct}% · Wait-Time Gap ${gap}%</title></path>`;
   });
 
   const presetDots = (state.presetsData?.presets || []).map((p) => {
@@ -481,8 +588,9 @@ function renderMap() {
       if (ward) {
         state.selectedWardNo = wno;
         const m = getWardMetric(ward);
+        const gap = waitTimeGapPct(m.any_service_area_pct, m.frequent_service_area_pct);
         document.getElementById("selected-detail").textContent =
-          `Ward ${ward.ward_no} (${ward.zone_name}) · Frequent ${m.frequent_service_area_pct}% · Any ${m.any_service_area_pct}%`;
+          `Ward ${ward.ward_no} (${ward.zone_name}) · Frequent (≥4/hr) ${m.frequent_service_area_pct}% · Any Transit ${m.any_service_area_pct}% · Wait-Time Gap ${gap}%`;
         renderAll();
       }
     });
@@ -534,10 +642,11 @@ async function init() {
   };
 
   const radSel = document.getElementById("radius-select");
+  radSel.innerHTML = "";
   for (const r of state.wardsData.radii_metres || []) {
     const opt = document.createElement("option");
     opt.value = String(r);
-    opt.textContent = `${r} m`;
+    opt.textContent = walkRadiusLabel(r);
     radSel.appendChild(opt);
   }
   radSel.value = String(state.radiusM);

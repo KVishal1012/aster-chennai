@@ -24,6 +24,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from lab.brief import build_ward_brief_data, render_ward_brief_html
+from lab.field_notes import add_note, delete_note
 
 HTML_PAGE = """<!doctype html>
 <html lang="en">
@@ -62,9 +63,14 @@ HTML_PAGE = """<!doctype html>
     .scale-grad { display:inline-block; width:72px; height:9px; border-radius:4px; background:linear-gradient(90deg, rgba(2,132,199,0.18), rgba(2,132,199,0.85)); border:1px solid var(--border); vertical-align:middle; margin:0 4px; }
     .brief-btn { display:inline-block; padding:3px 8px; border-radius:5px; background:#0f162b; border:1px solid var(--border); color:var(--accent); text-decoration:none; font-size:11px; font-weight:600; }
     .brief-btn:hover { border-color:var(--accent); background:#162342; }
-    select, input[type="search"], input[type="text"] { background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:6px 10px; font-size:13px; }
+    select, input[type="search"], input[type="text"], input[type="number"] { background:var(--panel); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:6px 10px; font-size:13px; }
     .btn { background:#0f162b; color:var(--accent); border:1px solid var(--border); border-radius:6px; padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer; }
     .btn:hover { border-color:var(--accent); background:#16213d; }
+    .note-form { background:#0f162b; border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:10px; display:flex; flex-direction:column; gap:8px; }
+    .note-form-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    .note-form input, .note-form select { font-size:12px; padding:5px 8px; }
+    .note-del-btn { background:rgba(244,63,94,0.12); color:#fda4af; border-color:rgba(244,63,94,0.45); padding:3px 7px; font-size:11px; }
+    .note-del-btn:hover { border-color:#fb7185; background:rgba(244,63,94,0.22); }
     .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:8px; }
     .toolbar input[type="search"] { flex:1; min-width:160px; font-size:12px; padding:5px 9px; }
     .toolbar select { font-size:12px; padding:5px 8px; }
@@ -315,8 +321,28 @@ HTML_PAGE = """<!doctype html>
           <tbody id="congestionBody"></tbody>
         </table>
         <h4 style="margin:16px 0 6px;">RWA Field Notes</h4>
+        <form id="rwaNoteForm" class="note-form">
+          <div class="note-form-row">
+            <input id="noteWardInput" name="ward_no" type="number" min="1" max="200" required placeholder="Ward # (1–200)" style="width:120px;" />
+            <input id="noteStopInput" name="stop_id" type="text" placeholder="Stop ID (optional)" style="width:150px;" />
+            <select id="noteCategorySel" name="category" aria-label="Note Category">
+              <option value="missing_shelter">Missing Shelter</option>
+              <option value="unsafe_crossing">Unsafe Crossing</option>
+              <option value="waterlogging">Waterlogging</option>
+              <option value="lighting">Lighting</option>
+              <option value="feeder_gap">Feeder Gap</option>
+              <option value="other">Other</option>
+            </select>
+            <input id="noteReporterInput" name="reporter" type="text" placeholder="Reporter (default: RWA)" style="width:160px;" />
+          </div>
+          <div class="note-form-row">
+            <input id="noteTextInput" name="note_text" type="text" required placeholder="Field observation (e.g., broken shelter, flooded bay)…" style="flex:1; min-width:200px;" />
+            <button id="noteSubmitBtn" class="btn" type="submit">Add RWA Field Note</button>
+          </div>
+          <div id="noteFormStatus" class="note" style="margin-top:0;"></div>
+        </form>
         <table>
-          <thead><tr><th>Ward</th><th>Category</th><th>Note</th><th>Reporter</th></tr></thead>
+          <thead><tr><th>Ward</th><th>Stop</th><th>Category</th><th>Note</th><th>Reporter</th><th>Action</th></tr></thead>
           <tbody id="notesBody"></tbody>
         </table>
       </div>
@@ -656,17 +682,24 @@ function renderPhase2Impact(impact) {
   }
 }
 
+async function refreshNotes() {
+  const notes = await fetch("/api/notes").then(r => r.json()).catch(() => []);
+  renderNotes(Array.isArray(notes) ? notes : []);
+}
+
 function renderNotes(rows) {
   const tbody = document.getElementById("notesBody");
   if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="4" class="note">No RWA field notes recorded in this snapshot.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" class="note">No RWA field notes recorded in this snapshot.</td></tr>';
     return;
   }
-  tbody.innerHTML = rows.slice(0, 50).map(n => `<tr>
+  tbody.innerHTML = rows.slice(0, 50).map(n => `<tr data-note-id="${escHtml(n.note_id)}">
     <td>#${escHtml(n.ward_no)}</td>
+    <td class="mono">${escHtml(n.stop_id || "—")}</td>
     <td><span class="pill">${escHtml(n.category)}</span></td>
     <td>${escHtml(n.note_text)}</td>
     <td>${escHtml(n.reporter || "RWA")}</td>
+    <td><button type="button" class="btn note-del-btn" data-note-id="${escHtml(n.note_id)}">Delete</button></td>
   </tr>`).join("");
 }
 
@@ -1025,6 +1058,56 @@ document.getElementById("wardsBody").onclick = e => {
   if (e.target.closest("a")) return;
   const tr = e.target.closest("tr[data-ward-no]");
   if (tr) zoomToWard(Number(tr.dataset.wardNo));
+};
+document.getElementById("rwaNoteForm").onsubmit = async e => {
+  e.preventDefault();
+  const statusEl = document.getElementById("noteFormStatus");
+  const wardVal = Number(document.getElementById("noteWardInput").value);
+  const payload = {
+    ward_no: wardVal,
+    stop_id: document.getElementById("noteStopInput").value.trim(),
+    category: document.getElementById("noteCategorySel").value,
+    note_text: document.getElementById("noteTextInput").value.trim(),
+    reporter: document.getElementById("noteReporterInput").value.trim() || "RWA"
+  };
+  statusEl.textContent = "Saving note…";
+  try {
+    const resp = await fetch("/api/notes", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      statusEl.textContent = data.error || "Failed to save note.";
+      return;
+    }
+    document.getElementById("noteTextInput").value = "";
+    document.getElementById("noteStopInput").value = "";
+    statusEl.textContent = `Saved note ${data.note_id} for Ward #${data.ward_no}.`;
+    await refreshNotes();
+  } catch (err) {
+    statusEl.textContent = "Network error saving note.";
+  }
+};
+document.getElementById("notesBody").onclick = async e => {
+  const btn = e.target.closest("button.note-del-btn[data-note-id]");
+  if (!btn) return;
+  const noteId = btn.dataset.noteId;
+  if (!noteId) return;
+  const statusEl = document.getElementById("noteFormStatus");
+  try {
+    const resp = await fetch(`/api/notes?note_id=${encodeURIComponent(noteId)}`, { method: "DELETE" });
+    if (resp.ok) {
+      statusEl.textContent = `Deleted note ${noteId}.`;
+      await refreshNotes();
+    } else {
+      const data = await resp.json().catch(() => ({}));
+      statusEl.textContent = data.error || "Failed to delete note.";
+    }
+  } catch (err) {
+    statusEl.textContent = "Network error deleting note.";
+  }
 };
 document.getElementById("guideBtn").onclick = () => {
   const box = document.getElementById("guideBox");
@@ -1465,10 +1548,17 @@ def make_handler(
                             self._send_json({"error": "ward must be an integer"}, status=400)
                             return
                         self._send_json(
-                            fetch_dicts("SELECT * FROM rwa_field_notes WHERE ward_no = ?", [wno])
+                            fetch_dicts(
+                                "SELECT * FROM rwa_field_notes WHERE ward_no = ? ORDER BY created_at_utc DESC, note_id ASC",
+                                [wno],
+                            )
                         )
                         return
-                    self._send_json(fetch_dicts("SELECT * FROM rwa_field_notes"))
+                    self._send_json(
+                        fetch_dicts(
+                            "SELECT * FROM rwa_field_notes ORDER BY created_at_utc DESC, note_id ASC"
+                        )
+                    )
                     return
 
                 if parsed.path == "/api/stops":
@@ -1500,6 +1590,77 @@ def make_handler(
                 self._send_json({"error": "Not found"}, status=404)
             finally:
                 con.close()
+
+        def do_POST(self) -> None:  # noqa: N802
+            parsed = urlparse(self.path)
+            if parsed.path != "/api/notes":
+                self._send_json({"error": "Not found"}, status=404)
+                return
+
+            length_raw = self.headers.get("Content-Length") or self.headers.get("content-length") or "0"
+            try:
+                content_length = int(length_raw)
+            except ValueError:
+                self._send_json({"error": "Invalid Content-Length header"}, status=400)
+                return
+            if content_length <= 0:
+                self._send_json({"error": "Request body must be non-empty JSON"}, status=400)
+                return
+
+            raw_body = self.rfile.read(content_length)
+            try:
+                payload = json.loads(raw_body.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                self._send_json({"error": "Invalid JSON body"}, status=400)
+                return
+
+            if not isinstance(payload, dict):
+                self._send_json({"error": "JSON body must be an object"}, status=400)
+                return
+
+            ward_raw = payload.get("ward_no")
+            if isinstance(ward_raw, (bool, float)) or ward_raw is None:
+                self._send_json({"error": "ward_no must be an integer >= 1"}, status=400)
+                return
+            try:
+                ward_no = int(ward_raw)
+            except (TypeError, ValueError):
+                self._send_json({"error": "ward_no must be an integer >= 1"}, status=400)
+                return
+
+            try:
+                record = add_note(
+                    db_path=db_path,
+                    ward_no=ward_no,
+                    category=payload.get("category", ""),
+                    note_text=payload.get("note_text", ""),
+                    stop_id=payload.get("stop_id", ""),
+                    reporter=payload.get("reporter", "RWA"),
+                )
+            except ValueError as exc:
+                self._send_json({"error": str(exc)}, status=400)
+                return
+
+            self._send_json(record, status=HTTPStatus.CREATED)
+
+        def do_DELETE(self) -> None:  # noqa: N802
+            parsed = urlparse(self.path)
+            qs = parse_qs(parsed.query)
+            if parsed.path != "/api/notes":
+                self._send_json({"error": "Not found"}, status=404)
+                return
+
+            note_id = qs.get("note_id", [""])[0].strip()
+            if not note_id:
+                self._send_json({"error": "note_id query parameter is required"}, status=400)
+                return
+
+            deleted = delete_note(db_path=db_path, note_id=note_id)
+            if not deleted:
+                self._send_json({"note_id": note_id, "deleted": False, "error": "Note not found"}, status=404)
+                return
+
+            self._send_json({"note_id": note_id, "deleted": True}, status=HTTPStatus.OK)
 
         def log_message(self, format: str, *args: object) -> None:  # noqa: A002
             return

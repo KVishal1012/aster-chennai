@@ -19,6 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from lab.field_notes import list_notes, render_notes_html
+
 WINDOW_ORDER = [
     ("weekday_am", "Weekday AM (07–09)"),
     ("weekday_pm", "Weekday PM (17–19)"),
@@ -141,6 +143,7 @@ def build_ward_brief_data(
                 "SELECT table_name FROM information_schema.tables WHERE table_schema = 'main'"
             ).fetchall()
         }
+        has_field_notes_table = "rwa_field_notes" in tables
         operator_summary: list[dict[str, Any]] = []
         if "screening_operator_summary" in tables:
             op_rows = con.execute(
@@ -243,6 +246,8 @@ def build_ward_brief_data(
                         }
                     )
 
+    field_notes = list_notes(db_path=db_path, ward_no=ward_no) if has_field_notes_table else []
+
     return {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "snapshot_meta": meta,
@@ -267,6 +272,7 @@ def build_ward_brief_data(
         "city_summary": city_summary,
         "nearest_stops": nearest_stops,
         "top_stops": top_stops,
+        "field_notes": field_notes,
     }
 
 
@@ -363,6 +369,8 @@ def render_ward_brief_html(brief: dict[str, Any]) -> str:
             )
         return "".join(rows)
 
+    field_notes_html = render_notes_html(brief.get("field_notes", []))
+
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -386,6 +394,9 @@ def render_ward_brief_html(brief: dict[str, Any]) -> str:
     th {{ background:#f1f5f9; font-weight:600; }}
     .sub {{ font-size:11px; color:#475569; }}
     .mono {{ font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:11px; }}
+    .rwa-field-notes h2 {{ font-size:13px; border-bottom:none; margin:8px 0 6px; color:#334155; }}
+    .note-category {{ display:inline-block; padding:2px 6px; border-radius:4px; background:#e2e8f0; font-size:11px; font-weight:600; }}
+    .empty-notes {{ font-size:12px; color:#475569; margin:6px 0 14px; }}
     @media print {{
       body {{ margin:0; max-width:none; }}
       .no-print {{ display:none; }}
@@ -459,6 +470,9 @@ def render_ward_brief_html(brief: dict[str, Any]) -> str:
       {_stop_rows(brief['nearest_stops'])}
     </tbody>
   </table>
+
+  <h2>Local RWA Field Observations</h2>
+  {field_notes_html}
 </body>
 </html>
 """
