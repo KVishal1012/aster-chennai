@@ -4,7 +4,7 @@
 
 ASTER Chennai adapts the [ASTER](https://github.com/KVishal1012/toronto_network_analysis) evidence-first civic twin architecture to Chennai’s multi-modal public transit network (**MTC**, **CMRL Metro**, **Southern Railway Suburban**, and **MRTS**) paired with **Population-Weighted Transit Equity** (WorldPop / ward density).
 
-> **Status:** Stage 1 scaffold (`Phase 0: Source Qualification`). No live or synthetic transit/population claims are published until each source passes explicit licence, CRS, completeness, and SHA-256 receipt checks.
+> **Status:** Stage 1–3 implemented (`chennai_unified_gtfs`, `gcc_wards_200`, and `worldpop_india_100m` qualified with SHA-256 receipts; `EPSG:32644` multi-modal GTFS + Outer-CMA screening, printable Ward Transit Briefs, CMRL Phase 2 planned comparison layer, and `dist-public/` static build passing `core/boundary_check.py`).
 
 ---
 
@@ -62,6 +62,22 @@ aster-chennai/
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
 .venv/bin/python -m unittest discover -s tests -v
+
+# Phase 1 adapters (writes raw/qualified data into gitignored data/)
+.venv/bin/python cities/chennai/adapters/acquire_gtfs.py
+.venv/bin/python cities/chennai/adapters/acquire_wards.py
+.venv/bin/python cities/chennai/adapters/acquire_cma_outer.py
+.venv/bin/python cities/chennai/adapters/acquire_cmrl_phase2.py
+.venv/bin/python cities/chennai/adapters/acquire_worldpop.py
+
+# ASTER Lab DuckDB snapshot, interactive viewer (http://127.0.0.1:8780) & Ward Briefs
+.venv/bin/python lab/build_snapshot.py
+.venv/bin/python lab/viewer.py
+.venv/bin/python lab/brief.py --ward 119
+
+# ASTER Public static build & fail-closed boundary gate
+.venv/bin/python public/build_public.py
+.venv/bin/python core/boundary_check.py
 ```
 
 ---

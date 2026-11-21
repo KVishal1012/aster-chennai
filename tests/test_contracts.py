@@ -43,7 +43,11 @@ class ChennaiCityPackTests(unittest.TestCase):
         self.assertIn("gcc_wards_200", keys)
         self.assertIn("worldpop_india_100m", keys)
         for src in sources_doc["sources"]:
-            self.assertTrue(src["open_gates"], f"Missing open_gates on {src['source_key']}")
+            if src["status"] == "qualified":
+                self.assertTrue(src.get("verified_sha256"), f"Qualified source {src['source_key']} missing verified_sha256")
+                self.assertEqual(src["open_gates"], [], f"Qualified source {src['source_key']} still has open_gates")
+            else:
+                self.assertTrue(src["open_gates"], f"Missing open_gates on {src['source_key']}")
 
     def test_presets_have_valid_coordinates(self) -> None:
         presets_doc = json.loads(

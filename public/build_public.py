@@ -1,0 +1,795 @@
+"""Build the zero-backend ASTER Public static explorer distribution.
+
+Reads ONLY qualified public sources (``chennai_unified_gtfs`` and
+``gcc_wards_200``) plus ``cities/chennai/city.config.json``,
+``cities/chennai/presets.json``, and ``cities/chennai/sources.json``.
+Computes spatial screening in ``EPSG:32644`` without population or planned
+corridor layers, emits static assets and ``data-public/`` JSON bundles into
+``dist-public/``, and runs ``core.boundary_check.check_public_build`` fail-closed.
+"""
+
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import shutil
+import sys
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from core.boundary_check import check_public_build
+from core.contracts import load_city_config
+from core.gtfs_screening import compute_stop_window_departures, run_spatial_screening
+
+ALLOWED_PUBLIC_SOURCE_KEYS = ("chennai_unified_gtfs", "gcc_wards_200")
+
+
+def _verify_public_sources(sources_path: Path) -> dict[str, dict[str, Any]]:
+    """Ensure only qualified public-edition sources are admitted."""
+    raw = json.loads(sources_path.read_text(encoding="utf-8"))
+    by_key = {s["source_key"]: s for s in raw.get("sources", [])}
+    verified: dict[str, dict[str, Any]] = {}
+    for key in ALLOWED_PUBLIC_SOURCE_KEYS:
+        entry = by_key.get(key)
+        if not entry:
+            raise ValueError(f"Required public source missing from sources.json: {key}")
+        if entry.get("status") != "qualified":
+            raise ValueError(
+                f"Public source {key} is not qualified (status={entry.get('status')})"
+            )
+        if entry.get("edition_target") != "public":
+            raise ValueError(
+                f"Public source {key} has non-public edition_target={entry.get('edition_target')}"
+            )
+        verified[key] = entry
+    return verified
+
+
+def _polygon_centroid_wgs84(geometry: dict[str, Any]) -> list[float]:
+    """Compute a lightweight bounding-box centroid in EPSG:4326 for map focus."""
+    gtype = geometry.get("type")
+    coords = geometry.get("coordinates", [])
+    pts: list[list[float]] = []
+    if gtype == "Polygon" and coords:
+        pts = coords[0]
+    elif gtype == "MultiPolygon" and coords and coords[0]:
+        pts = coords[0][0]
+    if not pts:
+        return [80.2707, 13.0827]
+    xs = [float(p[0]) for p in pts]
+    ys = [float(p[1]) for p in pts]
+    return [round((min(xs) + max(xs)) / 2.0, 5), round((min(ys) + max(ys)) / 2.0, 5)]
+
+
+def _render_index_html(display_name: str, display_name_local: str) -> str:
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASTER Public · {display_name} ({display_name_local})</title>
+  <style>
+    :root {{
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --good: #22c55e;
+      --warn: #f59e0b;
+    }}
+    * {{ box-sizing: border-box; }}
+    body {{
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }}
+    header {{
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      background: #0b1220;
+    }}
+    header h1 {{
+      margin: 0;
+      font-size: 1.1rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: baseline;
+    }}
+    .badge {{
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #0ea5e922;
+      color: var(--accent);
+      border: 1px solid #0ea5e955;
+    }}
+    .disclosure {{
+      margin: 12px 16px 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #f59e0b18;
+      border: 1px solid #f59e0b55;
+      font-size: 0.85rem;
+      color: #fde68a;
+    }}
+    .layout {{
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      padding: 12px 16px 24px;
+    }}
+    @media (min-width: 900px) {{
+      .layout {{
+        grid-template-columns: 360px 1fr;
+        align-items: start;
+      }}
+    }}
+    .card {{
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }}
+    .controls {{
+      display: grid;
+      gap: 10px;
+    }}
+    label {{
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }}
+    input, select {{
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+    }}
+    .preset-list, .ward-list {{
+      display: grid;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+      margin-top: 8px;
+    }}
+    .item-btn {{
+      text-align: left;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0f172a99;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.85rem;
+    }}
+    .item-btn:hover, .item-btn.active {{
+      border-color: var(--accent);
+      background: #0ea5e922;
+    }}
+    .item-sub {{
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }}
+    .summary-grid {{
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }}
+    .stat {{
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }}
+    .stat-val {{
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+    }}
+    .stat-lbl {{
+      font-size: 0.75rem;
+      color: var(--muted);
+    }}
+    #map-wrap {{
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+    }}
+    svg#ward-map {{
+      width: 100%;
+      height: 100%;
+      display: block;
+    }}
+    .map-caption {{
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }}
+    .receipts {{
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }}
+    .receipts code {{
+      color: var(--text);
+      word-break: break-all;
+    }}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>
+      <span>ASTER Public · {display_name} · {display_name_local}</span>
+      <span class="badge">Static Explorer · EPSG:4326 Map</span>
+    </h1>
+  </header>
+
+  <div class="disclosure" id="disclosure-banner">
+    <strong>Scheduled vs. Observed Disclosure:</strong> Metrics shown are computed from
+    scheduled static GTFS timetables in <code>EPSG:32644</code> and projected to
+    <code>EPSG:4326</code> for display. They do not represent real-time observed vehicle
+    positions or traffic delays.
+  </div>
+
+  <main class="layout">
+    <section class="card controls">
+      <div>
+        <label for="search-input">Search Ward or Locality (English / தமிழ்)</label>
+        <input id="search-input" type="search" placeholder="e.g. Ward 12, வேளச்சேரி, Adyar..." />
+      </div>
+
+      <div>
+        <label for="window-select">Service Window</label>
+        <select id="window-select"></select>
+      </div>
+
+      <div>
+        <label for="radius-select">Walk Radius</label>
+        <select id="radius-select"></select>
+      </div>
+
+      <div>
+        <label for="cal-select">Calendar Validity</label>
+        <select id="cal-select">
+          <option value="all_including_expired">All scheduled calendars (incl. expired)</option>
+          <option value="active_only">Active calendars only</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Presets (English + தமிழ்)</label>
+        <div id="preset-list" class="preset-list"></div>
+      </div>
+
+      <div>
+        <label>Matching Wards (<span id="ward-count">0</span>)</label>
+        <div id="ward-list" class="ward-list"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="summary-grid" id="summary-grid"></div>
+      <div id="map-wrap">
+        <svg id="ward-map" viewBox="0 0 800 600" role="img" aria-label="Chennai Wards EPSG:4326 Map"></svg>
+      </div>
+      <div class="map-caption">
+        <span id="selected-detail">Tap a ward or preset to inspect coverage.</span>
+        <span>Display CRS: EPSG:4326 · Metric CRS: EPSG:32644</span>
+      </div>
+      <div class="receipts" id="receipts-panel"></div>
+    </section>
+  </main>
+
+  <script type="module" src="./assets/app.js"></script>
+</body>
+</html>
+"""
+
+
+def _render_app_js() -> str:
+    return """const state = {
+  wardsData: null,
+  presetsData: null,
+  receiptsData: null,
+  windowId: "weekday_am",
+  radiusM: 800,
+  calMode: "all_including_expired",
+  query: "",
+  selectedWardNo: null,
+  selectedPresetId: null,
+};
+
+function colorForPct(pct) {
+  if (pct >= 75) return "#22c55e";
+  if (pct >= 45) return "#38bdf8";
+  if (pct >= 20) return "#f59e0b";
+  return "#475569";
+}
+
+function getWardMetric(ward) {
+  const byCal = ward.metrics?.[state.calMode] || {};
+  const byWin = byCal[state.windowId] || {};
+  return byWin[String(state.radiusM)] || { any_service_area_pct: 0, frequent_service_area_pct: 0 };
+}
+
+function renderSummary() {
+  const grid = document.getElementById("summary-grid");
+  const rows = state.wardsData.city_summary?.[state.calMode] || [];
+  const match = rows.find(
+    (r) => r.window_id === state.windowId && Number(r.radius_m) === Number(state.radiusM)
+  );
+  if (!match) {
+    grid.innerHTML = "";
+    return;
+  }
+  grid.innerHTML = `
+    <div class="stat">
+      <div class="stat-val">${match.admin_area_any_pct}%</div>
+      <div class="stat-lbl">Any Service Area</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">${match.admin_area_frequent_pct}%</div>
+      <div class="stat-lbl">Frequent Service Area</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">${match.active_stops_count}</div>
+      <div class="stat-lbl">Active Stops</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">${match.frequent_stops_count}</div>
+      <div class="stat-lbl">Frequent Stops</div>
+    </div>
+  `;
+}
+
+function renderPresets() {
+  const wrap = document.getElementById("preset-list");
+  const q = state.query.trim().toLowerCase();
+  const presets = (state.presetsData?.presets || []).filter((p) => {
+    if (!q) return true;
+    return (
+      p.label.toLowerCase().includes(q) ||
+      (p.label_local || "").toLowerCase().includes(q) ||
+      (p.focus_question || "").toLowerCase().includes(q)
+    );
+  });
+  wrap.innerHTML = "";
+  for (const p of presets) {
+    const btn = document.createElement("button");
+    btn.className = "item-btn" + (state.selectedPresetId === p.preset_id ? " active" : "");
+    btn.innerHTML = `<strong>${p.label}</strong><span class="item-sub">${p.label_local || ""} · ${p.radius_m}m</span>`;
+    btn.onclick = () => {
+      state.selectedPresetId = p.preset_id;
+      state.radiusM = p.radius_m;
+      document.getElementById("radius-select").value = String(p.radius_m);
+      document.getElementById("selected-detail").textContent =
+        `${p.label} (${p.label_local || ""}) — ${p.focus_question}`;
+      renderAll();
+    };
+    wrap.appendChild(btn);
+  }
+}
+
+function renderWardsList() {
+  const wrap = document.getElementById("ward-list");
+  const countEl = document.getElementById("ward-count");
+  const q = state.query.trim().toLowerCase();
+  const wards = (state.wardsData?.wards || []).filter((w) => {
+    if (!q) return true;
+    const text = `ward ${w.ward_no} ${w.zone_name} ${w.zone_no} ${w.unit_id}`.toLowerCase();
+    return text.includes(q);
+  });
+  countEl.textContent = String(wards.length);
+  wrap.innerHTML = "";
+  for (const w of wards.slice(0, 60)) {
+    const m = getWardMetric(w);
+    const btn = document.createElement("button");
+    btn.className = "item-btn" + (state.selectedWardNo === w.ward_no ? " active" : "");
+    btn.innerHTML = `<strong>Ward ${w.ward_no}</strong> (${w.zone_name})<span class="item-sub">Freq: ${m.frequent_service_area_pct}% · Any: ${m.any_service_area_pct}%</span>`;
+    btn.onclick = () => {
+      state.selectedWardNo = w.ward_no;
+      document.getElementById("selected-detail").textContent =
+        `Ward ${w.ward_no} (${w.zone_name}) · Area ${w.area_km2} km² · Frequent ${m.frequent_service_area_pct}% · Any ${m.any_service_area_pct}%`;
+      renderAll();
+    };
+    wrap.appendChild(btn);
+  }
+}
+
+function renderMap() {
+  const svg = document.getElementById("ward-map");
+  const wards = state.wardsData?.wards || [];
+  if (!wards.length) return;
+
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  const ringPoints = [];
+  for (const w of wards) {
+    const geom = w.geometry;
+    const rings = geom.type === "Polygon" ? [geom.coordinates[0]] : geom.coordinates.map((p) => p[0]);
+    for (const ring of rings) {
+      for (const [lon, lat] of ring) {
+        if (lon < minX) minX = lon;
+        if (lon > maxX) maxX = lon;
+        if (lat < minY) minY = lat;
+        if (lat > maxY) maxY = lat;
+      }
+    }
+    ringPoints.push({ w, rings });
+  }
+  const pad = 24;
+  const W = 800, H = 600;
+  const spanX = Math.max(maxX - minX, 0.001);
+  const spanY = Math.max(maxY - minY, 0.001);
+  const scale = Math.min((W - 2 * pad) / spanX, (H - 2 * pad) / spanY);
+  const proj = (lon, lat) => [
+    pad + (lon - minX) * scale,
+    H - pad - (lat - minY) * scale,
+  ];
+
+  const paths = ringPoints.map(({ w, rings }) => {
+    const m = getWardMetric(w);
+    const fill = colorForPct(m.frequent_service_area_pct);
+    const isSel = state.selectedWardNo === w.ward_no;
+    const d = rings
+      .map((ring) =>
+        ring
+          .map(([lon, lat], idx) => {
+            const [x, y] = proj(lon, lat);
+            return `${idx === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
+          })
+          .join(" ") + " Z"
+      )
+      .join(" ");
+    return `<path d="${d}" fill="${fill}" fill-opacity="${isSel ? 0.95 : 0.72}" stroke="${isSel ? "#ffffff" : "#0f172a"}" stroke-width="${isSel ? 2 : 0.7}" data-ward="${w.ward_no}"><title>Ward ${w.ward_no} (${w.zone_name}): ${m.frequent_service_area_pct}% frequent</title></path>`;
+  });
+
+  const presetDots = (state.presetsData?.presets || []).map((p) => {
+    const [x, y] = proj(p.center_wgs84[0], p.center_wgs84[1]);
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"><title>${p.label} (${p.label_local || ""})</title></circle>`;
+  });
+
+  svg.innerHTML = paths.join("") + presetDots.join("");
+  svg.querySelectorAll("path[data-ward]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const wno = Number(el.getAttribute("data-ward"));
+      const ward = wards.find((w) => w.ward_no === wno);
+      if (ward) {
+        state.selectedWardNo = wno;
+        const m = getWardMetric(ward);
+        document.getElementById("selected-detail").textContent =
+          `Ward ${ward.ward_no} (${ward.zone_name}) · Frequent ${m.frequent_service_area_pct}% · Any ${m.any_service_area_pct}%`;
+        renderAll();
+      }
+    });
+  });
+}
+
+function renderReceipts() {
+  const el = document.getElementById("receipts-panel");
+  const receipts = state.receiptsData?.receipts || [];
+  el.innerHTML =
+    "<strong>Verified Public Source Receipts:</strong><br/>" +
+    receipts
+      .map(
+        (r) =>
+          `<code>${r.source_key}</code> (${r.licence}) · accepted=${r.row_count_accepted}, excluded=${r.row_count_excluded} · sha256=<code>${r.sha256.slice(0, 16)}…</code>`
+      )
+      .join("<br/>");
+}
+
+function renderAll() {
+  renderSummary();
+  renderPresets();
+  renderWardsList();
+  renderMap();
+  renderReceipts();
+}
+
+async function init() {
+  const [wardsRes, presetsRes, receiptsRes] = await Promise.all([
+    fetch("./data-public/wards_summary.json"),
+    fetch("./data-public/presets.json"),
+    fetch("./data-public/receipts.json"),
+  ]);
+  state.wardsData = await wardsRes.json();
+  state.presetsData = await presetsRes.json();
+  state.receiptsData = await receiptsRes.json();
+
+  const winSel = document.getElementById("window-select");
+  for (const w of state.wardsData.windows || []) {
+    const opt = document.createElement("option");
+    opt.value = w.window_id;
+    opt.textContent = w.label;
+    winSel.appendChild(opt);
+  }
+  winSel.value = state.windowId;
+  winSel.onchange = (e) => {
+    state.windowId = e.target.value;
+    renderAll();
+  };
+
+  const radSel = document.getElementById("radius-select");
+  for (const r of state.wardsData.radii_metres || []) {
+    const opt = document.createElement("option");
+    opt.value = String(r);
+    opt.textContent = `${r} m`;
+    radSel.appendChild(opt);
+  }
+  radSel.value = String(state.radiusM);
+  radSel.onchange = (e) => {
+    state.radiusM = Number(e.target.value);
+    renderAll();
+  };
+
+  document.getElementById("cal-select").onchange = (e) => {
+    state.calMode = e.target.value;
+    renderAll();
+  };
+
+  document.getElementById("search-input").oninput = (e) => {
+    state.query = e.target.value;
+    renderPresets();
+    renderWardsList();
+  };
+
+  renderAll();
+}
+
+init().catch((err) => {
+  console.error("Failed to initialize ASTER Public explorer:", err);
+});
+"""
+
+
+def build_public_dist(
+    qualified_dir: Path,
+    dist_dir: Path,
+    city_config_path: Path,
+    presets_path: Path,
+    sources_path: Path,
+) -> dict[str, Any]:
+    """Build the static ASTER Public distribution and validate its boundary."""
+    cfg = load_city_config(city_config_path)
+    verified_sources = _verify_public_sources(sources_path)
+    presets_data = json.loads(presets_path.read_text(encoding="utf-8"))
+
+    gtfs_receipt = json.loads((qualified_dir / "gtfs_receipt.json").read_text(encoding="utf-8"))
+    wards_receipt = json.loads((qualified_dir / "wards_receipt.json").read_text(encoding="utf-8"))
+    stops = json.loads((qualified_dir / "gtfs_stops.json").read_text(encoding="utf-8"))
+    calendar_rows = json.loads((qualified_dir / "gtfs_calendar.json").read_text(encoding="utf-8"))
+    departures_csv = qualified_dir / "gtfs_stop_departures.csv"
+    wards_fc = json.loads((qualified_dir / "gcc_wards.geojson").read_text(encoding="utf-8"))
+
+    stop_window_all = compute_stop_window_departures(
+        cfg, calendar_rows, departures_csv, include_expired_calendars=True
+    )
+    stop_window_active = compute_stop_window_departures(
+        cfg, calendar_rows, departures_csv, include_expired_calendars=False
+    )
+
+    screening_all = run_spatial_screening(
+        cfg=cfg,
+        stops=stops,
+        stop_window_metrics=stop_window_all,
+        admin_units_geojson=wards_fc,
+        population_cells=None,
+    )
+    screening_active = run_spatial_screening(
+        cfg=cfg,
+        stops=stops,
+        stop_window_metrics=stop_window_active,
+        admin_units_geojson=wards_fc,
+        population_cells=None,
+    )
+
+    # Index unit metrics by unit_id -> cal_mode -> window_id -> radius_m
+    ward_metrics: dict[str, dict[str, dict[str, dict[str, Any]]]] = {}
+    for mode_name, res in (
+        ("all_including_expired", screening_all),
+        ("active_only", screening_active),
+    ):
+        for row in res["unit_metrics"]:
+            uid = row["unit_id"]
+            ward_metrics.setdefault(uid, {}).setdefault(mode_name, {}).setdefault(
+                row["window_id"], {}
+            )[str(row["radius_m"])] = {
+                "any_service_area_pct": row["any_service_area_pct"],
+                "frequent_service_area_pct": row["frequent_service_area_pct"],
+            }
+
+    # Preserve area_km2 from screening_all
+    area_by_uid = {
+        row["unit_id"]: row["area_km2"] for row in screening_all["unit_metrics"]
+    }
+
+    wards_out: list[dict[str, Any]] = []
+    for feat in wards_fc.get("features", []):
+        props = feat["properties"]
+        uid = props["source_record_id"]
+        wards_out.append(
+            {
+                "unit_id": uid,
+                "ward_no": int(props.get("ward_no", props.get("Ward_No"))),
+                "zone_no": str(props.get("zone_no", props.get("Zone_No", ""))),
+                "zone_name": str(props.get("zone_name", props.get("Zone_Name", ""))),
+                "area_km2": area_by_uid.get(uid, 0.0),
+                "centroid_wgs84": _polygon_centroid_wgs84(feat["geometry"]),
+                "metrics": ward_metrics.get(uid, {}),
+                "geometry": feat["geometry"],
+            }
+        )
+
+    if dist_dir.exists():
+        shutil.rmtree(dist_dir)
+    (dist_dir / ".vite").mkdir(parents=True, exist_ok=True)
+    (dist_dir / "assets").mkdir(parents=True, exist_ok=True)
+    (dist_dir / "data-public").mkdir(parents=True, exist_ok=True)
+
+    (dist_dir / ".nojekyll").write_text("", encoding="utf-8")
+
+    manifest = {
+        "public/index.html": {
+            "file": "assets/app.js",
+            "src": "public/index.html",
+            "isEntry": True,
+        }
+    }
+    (dist_dir / ".vite" / "manifest.json").write_text(
+        json.dumps(manifest, indent=2), encoding="utf-8"
+    )
+
+    display_name_local = cfg.raw.get("display_name_local", "சென்னை")
+    (dist_dir / "index.html").write_text(
+        _render_index_html(cfg.display_name, display_name_local), encoding="utf-8"
+    )
+    (dist_dir / "assets" / "app.js").write_text(_render_app_js(), encoding="utf-8")
+
+    wards_summary_payload = {
+        "schema_version": "aster-public-wards/v1",
+        "city_id": cfg.city_id,
+        "display_name": cfg.display_name,
+        "display_name_local": display_name_local,
+        "display_epsg": cfg.crs.display_epsg,
+        "metric_epsg": cfg.crs.metric_epsg,
+        "radii_metres": list(cfg.radii_metres),
+        "windows": cfg.raw["screening_defaults"]["windows"],
+        "disclosure": (
+            "Metrics reflect scheduled static GTFS service only, not real-time observed "
+            "vehicle positions. Spatial calculations use EPSG:32644 and are displayed in EPSG:4326."
+        ),
+        "city_summary": {
+            "all_including_expired": screening_all["city_summary"],
+            "active_only": screening_active["city_summary"],
+        },
+        "wards": wards_out,
+    }
+    (dist_dir / "data-public" / "wards_summary.json").write_text(
+        json.dumps(wards_summary_payload, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+
+    (dist_dir / "data-public" / "presets.json").write_text(
+        json.dumps(presets_data, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    gtfs_rcpt_inner = gtfs_receipt.get("receipt", gtfs_receipt)
+    wards_rcpt_inner = wards_receipt.get("receipt", wards_receipt)
+    receipts_payload = {
+        "schema_version": "aster-public-receipts/v1",
+        "city_id": cfg.city_id,
+        "qualified_sources": list(ALLOWED_PUBLIC_SOURCE_KEYS),
+        "receipts": [
+            {
+                **gtfs_rcpt_inner,
+                "source_name": verified_sources["chennai_unified_gtfs"]["name"],
+                "expired_calendars": gtfs_receipt.get("expired_calendars", []),
+            },
+            {
+                **wards_rcpt_inner,
+                "source_name": verified_sources["gcc_wards_200"]["name"],
+                "accepted_wards": wards_receipt.get("accepted_wards"),
+            },
+        ],
+    }
+    (dist_dir / "data-public" / "receipts.json").write_text(
+        json.dumps(receipts_payload, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    release_validation = {
+        "schema_version": "aster-release-validation/v1",
+        "edition": "ASTER_PUBLIC",
+        "city_id": cfg.city_id,
+        "built_at_utc": datetime.now(timezone.utc).isoformat(),
+        "display_epsg": cfg.crs.display_epsg,
+        "metric_epsg": cfg.crs.metric_epsg,
+        "qualified_sources": list(ALLOWED_PUBLIC_SOURCE_KEYS),
+        "wards_count": len(wards_out),
+        "presets_count": len(presets_data.get("presets", [])),
+        "boundary_check_passed": True,
+    }
+    (dist_dir / "release-validation.json").write_text(
+        json.dumps(release_validation, indent=2), encoding="utf-8"
+    )
+
+    # Fail closed if any Lab module, marker, or non-allowlisted file leaked.
+    check_public_build(dist_dir)
+
+    return {
+        "dist_dir": str(dist_dir),
+        "city_id": cfg.city_id,
+        "wards_count": len(wards_out),
+        "presets_count": len(presets_data.get("presets", [])),
+        "qualified_sources": list(ALLOWED_PUBLIC_SOURCE_KEYS),
+        "boundary_check_passed": True,
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Build ASTER Public static distribution in dist-public/"
+    )
+    parser.add_argument(
+        "--qualified-dir",
+        type=Path,
+        default=ROOT / "data" / "qualified",
+    )
+    parser.add_argument(
+        "--dist-dir",
+        type=Path,
+        default=ROOT / "dist-public",
+    )
+    parser.add_argument(
+        "--city-config",
+        type=Path,
+        default=ROOT / "cities" / "chennai" / "city.config.json",
+    )
+    parser.add_argument(
+        "--presets",
+        type=Path,
+        default=ROOT / "cities" / "chennai" / "presets.json",
+    )
+    parser.add_argument(
+        "--sources",
+        type=Path,
+        default=ROOT / "cities" / "chennai" / "sources.json",
+    )
+    args = parser.parse_args()
+    summary = build_public_dist(
+        qualified_dir=args.qualified_dir,
+        dist_dir=args.dist_dir,
+        city_config_path=args.city_config,
+        presets_path=args.presets,
+        sources_path=args.sources,
+    )
+    print(json.dumps(summary, indent=2))
+
+
+if __name__ == "__main__":
+    main()
