@@ -67,6 +67,7 @@ def compute_stop_window_departures(
     calendar_rows: Iterable[dict[str, Any]],
     departures_csv_path: Path,
     include_expired_calendars: bool = True,
+    supplement_departures_paths: list[Path] | None = None,
 ) -> dict[str, dict[str, dict[str, Any]]]:
     """Count scheduled operating departures per stop and screening window.
 
@@ -100,22 +101,27 @@ def compute_stop_window_departures(
     ops: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
     expired_hits: dict[str, dict[str, bool]] = defaultdict(lambda: defaultdict(bool))
 
-    with departures_csv_path.open("r", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            if row.get("lifecycle", "operating") != "operating":
-                continue
-            stop_id = row["stop_id"]
-            sid = row["service_id"]
-            op_id = row.get("operator_id", "UNKNOWN")
-            dep_sec = int(row["departure_seconds"])
-            is_exp = sid in expired_sids
-            for win_id, start_s, end_s, _, active_sids in window_bounds:
-                if sid in active_sids and start_s <= dep_sec < end_s:
-                    counts[stop_id][win_id] += 1
-                    ops[stop_id][win_id].add(op_id)
-                    if is_exp:
-                        expired_hits[stop_id][win_id] = True
+    csv_paths = [departures_csv_path]
+    if supplement_departures_paths:
+        csv_paths.extend(p for p in supplement_departures_paths if p.exists())
+
+    for csv_path in csv_paths:
+        with csv_path.open("r", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                if row.get("lifecycle", "operating") != "operating":
+                    continue
+                stop_id = row["stop_id"]
+                sid = row["service_id"]
+                op_id = row.get("operator_id", "UNKNOWN")
+                dep_sec = int(row["departure_seconds"])
+                is_exp = sid in expired_sids
+                for win_id, start_s, end_s, _, active_sids in window_bounds:
+                    if sid in active_sids and start_s <= dep_sec < end_s:
+                        counts[stop_id][win_id] += 1
+                        ops[stop_id][win_id].add(op_id)
+                        if is_exp:
+                            expired_hits[stop_id][win_id] = True
 
     result: dict[str, dict[str, dict[str, Any]]] = {}
     for stop_id, win_counts in counts.items():

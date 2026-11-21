@@ -57,11 +57,31 @@ def build_lab_snapshot(
     if cma_outer_path.exists():
         cma_outer_fc = json.loads(cma_outer_path.read_text(encoding="utf-8"))
 
+    cmrl_official_cal_path = qualified_dir / "cmrl_official_calendar.json"
+    cmrl_official_dep_path = qualified_dir / "cmrl_official_departures.csv"
+    cmrl_official_rcpt_path = qualified_dir / "cmrl_official_receipt.json"
+    cmrl_official_receipt: dict[str, Any] | None = None
+    active_calendar_rows = list(calendar_rows)
+    active_supplements: list[Path] = []
+    if cmrl_official_cal_path.exists() and cmrl_official_dep_path.exists():
+        active_calendar_rows.extend(
+            json.loads(cmrl_official_cal_path.read_text(encoding="utf-8"))
+        )
+        active_supplements.append(cmrl_official_dep_path)
+        if cmrl_official_rcpt_path.exists():
+            cmrl_official_receipt = json.loads(
+                cmrl_official_rcpt_path.read_text(encoding="utf-8")
+            )
+
     stop_window_all = compute_stop_window_departures(
         cfg, calendar_rows, departures_csv, include_expired_calendars=True
     )
     stop_window_active = compute_stop_window_departures(
-        cfg, calendar_rows, departures_csv, include_expired_calendars=False
+        cfg,
+        active_calendar_rows,
+        departures_csv,
+        include_expired_calendars=False,
+        supplement_departures_paths=active_supplements or None,
     )
     screening_modes = {
         "all_including_expired": run_spatial_screening(
@@ -152,6 +172,8 @@ def build_lab_snapshot(
         receipts_list = [gtfs_receipt["receipt"], wards_receipt["receipt"]]
         if worldpop_receipt:
             receipts_list.append(worldpop_receipt["receipt"])
+        if cmrl_official_receipt:
+            receipts_list.append(cmrl_official_receipt["receipt"])
         con.executemany(
             "INSERT INTO source_receipts VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [

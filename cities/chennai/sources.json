@@ -25,6 +25,25 @@
       ]
     },
     {
+      "source_key": "cmrl_official_headways",
+      "name": "CMRL Phase 1 Official Published Headway Table (chennaimetrorail.org)",
+      "domain": "transit",
+      "scope": "Official CMRL Phase 1 Blue/Green/Inter-Corridor published headway supplement (2025-2027) replacing expired 2021 CMRL-WD GTFS calendar",
+      "edition_target": "public",
+      "status": "qualified",
+      "candidate_urls": [
+        "https://chennaimetrorail.org/"
+      ],
+      "licence": "Public Official Timetable (CMRL)",
+      "verified_sha256": "c1798385172363acfb88b784873efa5a88c671f3b02ccf04deebd6b6360edd0e",
+      "open_gates": [],
+      "closed_gates": [
+        "Pinned SHA-256 of cities/chennai/cmrl_official_headways.json",
+        "Repaired 28 blank agency_id routes to agency_id='CMRL'",
+        "Generated 36,466 active scheduled departures across 81 CMRL Phase 1 platforms for Weekday/Saturday/Sunday (20250101-20271231)"
+      ]
+    },
+    {
       "source_key": "gcc_wards_200",
       "name": "Greater Chennai Corporation Wards & Zones (DataMeet / Transparent Chennai)",
       "domain": "boundaries",

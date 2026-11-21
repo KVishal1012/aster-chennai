@@ -1,0 +1,93 @@
+{
+  "schema_version": "aster-cmrl-headways/v1",
+  "source_key": "cmrl_official_headways",
+  "agency_id": "CMRL",
+  "operator_id": "CMRL_P1",
+  "mode": "metro",
+  "lifecycle": "operating",
+  "upstream_url": "https://chennaimetrorail.org/",
+  "licence": "Public Official Timetable (CMRL)",
+  "valid_start_date": "20250101",
+  "valid_end_date": "20271231",
+  "disclosure": "Official CMRL Phase 1 published headway table (chennaimetrorail.org) supplementing the expired 2021 CMRL-WD static GTFS calendar; represents scheduled headways, not observed train arrivals.",
+  "corridors": {
+    "blue_line_c1": {
+      "label": "Corridor 1 (Blue Line: Wimco Nagar Depot <-> Airport)",
+      "route_id": "CMRL-OFFICIAL-C1",
+      "weekday": [
+        {"start_hour": 5, "end_hour": 8, "headway_min": 7},
+        {"start_hour": 8, "end_hour": 11, "headway_min": 6},
+        {"start_hour": 11, "end_hour": 17, "headway_min": 7},
+        {"start_hour": 17, "end_hour": 20, "headway_min": 6},
+        {"start_hour": 20, "end_hour": 22, "headway_min": 7},
+        {"start_hour": 22, "end_hour": 23, "headway_min": 15}
+      ],
+      "saturday": [
+        {"start_hour": 5, "end_hour": 8, "headway_min": 7},
+        {"start_hour": 8, "end_hour": 11, "headway_min": 6},
+        {"start_hour": 11, "end_hour": 17, "headway_min": 7},
+        {"start_hour": 17, "end_hour": 20, "headway_min": 6},
+        {"start_hour": 20, "end_hour": 22, "headway_min": 7},
+        {"start_hour": 22, "end_hour": 23, "headway_min": 15}
+      ],
+      "sunday": [
+        {"start_hour": 5, "end_hour": 12, "headway_min": 10},
+        {"start_hour": 12, "end_hour": 20, "headway_min": 7},
+        {"start_hour": 20, "end_hour": 22, "headway_min": 10},
+        {"start_hour": 22, "end_hour": 23, "headway_min": 15}
+      ]
+    },
+    "green_line_c2": {
+      "label": "Corridor 2 (Green Line: Chennai Central <-> St. Thomas Mount)",
+      "route_id": "CMRL-OFFICIAL-C2",
+      "weekday": [
+        {"start_hour": 5, "end_hour": 8, "headway_min": 14},
+        {"start_hour": 8, "end_hour": 11, "headway_min": 12},
+        {"start_hour": 11, "end_hour": 17, "headway_min": 14},
+        {"start_hour": 17, "end_hour": 20, "headway_min": 12},
+        {"start_hour": 20, "end_hour": 22, "headway_min": 14},
+        {"start_hour": 22, "end_hour": 23, "headway_min": 30}
+      ],
+      "saturday": [
+        {"start_hour": 5, "end_hour": 8, "headway_min": 14},
+        {"start_hour": 8, "end_hour": 11, "headway_min": 12},
+        {"start_hour": 11, "end_hour": 17, "headway_min": 14},
+        {"start_hour": 17, "end_hour": 20, "headway_min": 12},
+        {"start_hour": 20, "end_hour": 22, "headway_min": 14},
+        {"start_hour": 22, "end_hour": 23, "headway_min": 30}
+      ],
+      "sunday": [
+        {"start_hour": 5, "end_hour": 12, "headway_min": 20},
+        {"start_hour": 12, "end_hour": 20, "headway_min": 14},
+        {"start_hour": 20, "end_hour": 22, "headway_min": 20},
+        {"start_hour": 22, "end_hour": 23, "headway_min": 30}
+      ]
+    },
+    "inter_corridor": {
+      "label": "Inter-Corridor (Chennai Central <-> Airport via CMBT)",
+      "route_id": "CMRL-OFFICIAL-IC",
+      "weekday": [
+        {"start_hour": 5, "end_hour": 8, "headway_min": 14},
+        {"start_hour": 8, "end_hour": 11, "headway_min": 12},
+        {"start_hour": 11, "end_hour": 17, "headway_min": 14},
+        {"start_hour": 17, "end_hour": 20, "headway_min": 12},
+        {"start_hour": 20, "end_hour": 22, "headway_min": 14},
+        {"start_hour": 22, "end_hour": 23, "headway_min": 30}
+      ],
+      "saturday": [
+        {"start_hour": 5, "end_hour": 8, "headway_min": 14},
+        {"start_hour": 8, "end_hour": 11, "headway_min": 12},
+        {"start_hour": 11, "end_hour": 17, "headway_min": 14},
+        {"start_hour": 17, "end_hour": 20, "headway_min": 12},
+        {"start_hour": 20, "end_hour": 22, "headway_min": 14},
+        {"start_hour": 22, "end_hour": 23, "headway_min": 30}
+      ],
+      "sunday": [
+        {"start_hour": 5, "end_hour": 12, "headway_min": 20},
+        {"start_hour": 12, "end_hour": 20, "headway_min": 14},
+        {"start_hour": 20, "end_hour": 22, "headway_min": 20},
+        {"start_hour": 22, "end_hour": 23, "headway_min": 30}
+      ]
+    }
+  }
+}
