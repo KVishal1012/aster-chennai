@@ -180,6 +180,7 @@ HTML_PAGE = """<!doctype html>
         <span class="ctrl-label">Map Overlays</span>
         <div class="overlay-group">
           <label class="toggle"><input type="checkbox" id="cmaToggle" /> CMA Boundary</label>
+          <label class="toggle"><input type="checkbox" id="cmaGridToggle" /> Outer CMA 1 km² Grid</label>
           <label class="toggle"><input type="checkbox" id="phase2Toggle" /> CMRL Phase 2 (Planned)</label>
           <label class="toggle"><input type="checkbox" id="congestionToggle" /> Live Congestion (RT)</label>
         </div>
@@ -921,6 +922,48 @@ function renderCongestionPanel() {
   </tr>`).join("") : '<tr><td colspan="7" class="note">No route breakdown available.</td></tr>';
 }
 
+let cmaGridLayer = null;
+
+async function updateCmaGridLayer() {
+  initMap();
+  if (!map) return;
+  if (cmaGridLayer) {
+    map.removeLayer(cmaGridLayer);
+    cmaGridLayer = null;
+  }
+  const toggle = document.getElementById("cmaGridToggle");
+  if (!toggle || !toggle.checked) return;
+  const win = document.getElementById("windowSel").value;
+  const rad = document.getElementById("radiusSel").value;
+  const gridFc = await (await fetch(`/api/outer-cma-grid?window_id=${encodeURIComponent(win)}&radius_m=${encodeURIComponent(rad)}`)).json();
+  if (!gridFc || !Array.isArray(gridFc.features) || !gridFc.features.length) return;
+  const baseMode = document.getElementById("basemapSel").value;
+  const darkOrSat = baseMode === "satellite" || baseMode === "none";
+  cmaGridLayer = L.geoJSON(gridFc, {
+    style: f => {
+      const p = f.properties;
+      const pct = p.frequent_service_pop_pct != null ? p.frequent_service_pop_pct : (p.frequent_service_area_pct || 0);
+      return {
+        color: darkOrSat ? "#cbd5e1" : "#334155",
+        weight: 0.6,
+        opacity: 0.55,
+        fillColor: wardCoverageColor(pct),
+        fillOpacity: darkOrSat ? 0.36 : 0.28
+      };
+    },
+    onEachFeature: (f, layer) => {
+      const p = f.properties;
+      const popCnt = p.population_modelled != null ? Math.round(p.population_modelled).toLocaleString() : "N/A";
+      const popPct = p.frequent_service_pop_pct != null ? `${p.frequent_service_pop_pct}%` : "N/A";
+      const html = `<strong>${p.unit_id}</strong> (${p.subregion})<br/>Area: ${p.area_km2} km² · Modelled Residents: ${popCnt}<br/>Any: ${p.any_service_area_pct}% · Frequent: ${p.frequent_service_area_pct}% · Residents Covered: ${popPct}`;
+      layer.bindPopup(html);
+      layer.on("mouseover", () => {
+        document.getElementById("hoverInfo").innerHTML = html;
+      });
+    }
+  }).addTo(map);
+}
+
 async function updateCongestionLayer() {
   initMap();
   if (!map) return;
@@ -1019,6 +1062,7 @@ function drawMap() {
   stopsLayer.addTo(map);
 
   if (document.getElementById("cmaToggle").checked) updateCmaLayer();
+  if (document.getElementById("cmaGridToggle") && document.getElementById("cmaGridToggle").checked) updateCmaGridLayer();
   if (document.getElementById("phase2Toggle").checked) updatePhase2Layer();
   if (document.getElementById("congestionToggle").checked) updateCongestionLayer();
 
@@ -1034,6 +1078,7 @@ document.getElementById("calendarSel").onchange = loadAll;
 document.getElementById("presetSel").onchange = zoomToPreset;
 document.getElementById("basemapSel").onchange = () => { applyBasemap(); drawMap(); };
 document.getElementById("cmaToggle").onchange = updateCmaLayer;
+if (document.getElementById("cmaGridToggle")) document.getElementById("cmaGridToggle").onchange = updateCmaGridLayer;
 document.getElementById("phase2Toggle").onchange = updatePhase2Layer;
 document.getElementById("congestionToggle").onchange = updateCongestionLayer;
 document.getElementById("wardSearch").oninput = renderWardsTable;
@@ -1528,6 +1573,49 @@ def make_handler(
                             "wards": fetch_dicts("SELECT * FROM phase2_impact_wards") if has_wards else [],
                         }
                     )
+                    return
+
+                if parsed.path == "/api/outer-cma-grid":
+                    win = qs.get("window_id", ["weekday_am"])[0]
+                    try:
+                        rad = int(qs.get("radius_m", ["800"])[0])
+                    except ValueError:
+                        self._send_json({"error": "radius_m must be an integer"}, status=400)
+                        return
+                    tables = get_tables()
+                    if "outer_cma_grid_cells" not in tables or "screening_outer_cma_grid" not in tables:
+                        self._send_json({"type": "FeatureCollection", "features": []})
+                        return
+                    cur = con.execute(
+                        """
+                        SELECT c.unit_id, c.subregion, c.area_km2, c.geometry_json,
+                               m.any_service_area_pct, m.frequent_service_area_pct,
+                               m.population_modelled, m.any_service_pop_pct, m.frequent_service_pop_pct
+                        FROM outer_cma_grid_cells c
+                        JOIN screening_outer_cma_grid m ON c.unit_id = m.unit_id
+                        WHERE m.window_id = ? AND m.radius_m = ?
+                        ORDER BY c.unit_id
+                        """,
+                        [win, rad],
+                    )
+                    features = [
+                        {
+                            "type": "Feature",
+                            "properties": {
+                                "unit_id": r[0],
+                                "subregion": r[1],
+                                "area_km2": r[2],
+                                "any_service_area_pct": r[4],
+                                "frequent_service_area_pct": r[5],
+                                "population_modelled": r[6],
+                                "any_service_pop_pct": r[7],
+                                "frequent_service_pop_pct": r[8],
+                            },
+                            "geometry": json.loads(r[3]),
+                        }
+                        for r in cur.fetchall()
+                    ]
+                    self._send_json({"type": "FeatureCollection", "features": features})
                     return
 
                 if parsed.path == "/api/congestion":
