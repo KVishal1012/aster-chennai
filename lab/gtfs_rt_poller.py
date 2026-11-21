@@ -55,11 +55,15 @@ def init_rt_table(con: duckdb.DuckDBPyConnection) -> None:
             delay_seconds DOUBLE,
             latitude DOUBLE,
             longitude DOUBLE,
+            speed_mps DOUBLE,
+            bearing DOUBLE,
             source_ref VARCHAR NOT NULL,
             payload_sha256 VARCHAR NOT NULL
         )
         """
     )
+    con.execute("ALTER TABLE gtfs_rt_observations ADD COLUMN IF NOT EXISTS speed_mps DOUBLE")
+    con.execute("ALTER TABLE gtfs_rt_observations ADD COLUMN IF NOT EXISTS bearing DOUBLE")
 
 
 def _table_exists(con: duckdb.DuckDBPyConnection, table_name: str) -> bool:
@@ -147,6 +151,8 @@ def _extract_trip_update_rows(
                     "delay_seconds": delay,
                     "latitude": None,
                     "longitude": None,
+                    "speed_mps": None,
+                    "bearing": None,
                 }
             )
         if rows:
@@ -168,6 +174,8 @@ def _extract_trip_update_rows(
             "delay_seconds": delay,
             "latitude": None,
             "longitude": None,
+            "speed_mps": None,
+            "bearing": None,
         }
     ]
 
@@ -201,6 +209,19 @@ def _extract_vehicle_position_row(
         if "delay_seconds" in item
         else item.get("delay")
     )
+    speed_mps = _coerce_float(
+        item.get("speed_mps")
+        if "speed_mps" in item
+        else item.get("speed")
+        if "speed" in item
+        else pos_obj.get("speed")
+    )
+    if speed_mps is None and "speed_kmh" in item:
+        kmh = _coerce_float(item.get("speed_kmh"))
+        speed_mps = (kmh / 3.6) if kmh is not None else None
+    bearing = _coerce_float(
+        item.get("bearing") if "bearing" in item else pos_obj.get("bearing")
+    )
     return {
         "record_type": "vehicle_position",
         "feed_timestamp_utc": _normalize_timestamp(
@@ -215,6 +236,8 @@ def _extract_vehicle_position_row(
         "delay_seconds": delay,
         "latitude": lat,
         "longitude": lon,
+        "speed_mps": speed_mps,
+        "bearing": bearing,
     }
 
 
@@ -364,9 +387,9 @@ def ingest_gtfs_rt_snapshot(
                     observation_id, source_key, observation_kind, record_type,
                     captured_at_utc, feed_timestamp_utc,
                     trip_id, route_id, stop_id, vehicle_id,
-                    delay_seconds, latitude, longitude,
+                    delay_seconds, latitude, longitude, speed_mps, bearing,
                     source_ref, payload_sha256
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 [
                     obs_id,
@@ -382,6 +405,8 @@ def ingest_gtfs_rt_snapshot(
                     row["delay_seconds"],
                     row["latitude"],
                     row["longitude"],
+                    row.get("speed_mps"),
+                    row.get("bearing"),
                     source_ref,
                     payload_sha256,
                 ],

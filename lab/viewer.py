@@ -118,6 +118,7 @@ HTML_PAGE = """<!doctype html>
       </select>
       <label class="toggle"><input type="checkbox" id="cmaToggle" /> CMA Boundary</label>
       <label class="toggle"><input type="checkbox" id="phase2Toggle" /> CMRL Phase 2 (Planned)</label>
+      <label class="toggle"><input type="checkbox" id="congestionToggle" /> Congestion (RT)</label>
     </div>
   </header>
   <main>
@@ -227,6 +228,12 @@ HTML_PAGE = """<!doctype html>
         <table>
           <thead id="phase2WardsHead"><tr><th>Ward</th><th>Zone</th><th>Radius</th><th>Δ Area %</th><th>Δ Pop %</th></tr></thead>
           <tbody id="phase2WardsBody"></tbody>
+        </table>
+        <h4 style="margin:16px 0 6px;">Congestion (GTFS-RT Observed Speed &amp; Headway Delay)</h4>
+        <div id="congestionSummary" class="note" style="margin-bottom:8px;">Loading observed feed status…</div>
+        <table>
+          <thead><tr><th>Route</th><th>Obs</th><th>Med Speed</th><th>Med Delay</th><th>P90 Delay</th><th>Obs Headway</th><th>Level</th></tr></thead>
+          <tbody id="congestionBody"></tbody>
         </table>
         <h4 style="margin:16px 0 6px;">RWA Field Notes</h4>
         <table>
@@ -739,6 +746,75 @@ async function updatePhase2Layer() {
   }
 }
 
+let congestionData = null;
+let congestionLayer = null;
+
+async function loadCongestion() {
+  try {
+    congestionData = await (await fetch("/api/congestion")).json();
+  } catch (e) {
+    congestionData = null;
+  }
+  renderCongestionPanel();
+  if (document.getElementById("congestionToggle").checked) updateCongestionLayer();
+}
+
+function renderCongestionPanel() {
+  const sumEl = document.getElementById("congestionSummary");
+  const tbody = document.getElementById("congestionBody");
+  if (!sumEl || !tbody) return;
+  if (!congestionData || congestionData.status !== "active_lab_observations") {
+    const cmd = (congestionData && congestionData.ingest_command) || ".venv/bin/python lab/gtfs_rt_poller.py --url <AUTHORIZED_GTFS_RT_JSON_URL>";
+    sumEl.innerHTML = `<em>Awaiting authorized GTFS-RT feed (LAB PRIVATE · observed ≠ scheduled).</em> Ingest a snapshot with: <code class="mono">${cmd}</code>`;
+    tbody.innerHTML = '<tr><td colspan="7" class="note">No observed GTFS-RT snapshots archived yet.</td></tr>';
+    return;
+  }
+  const sp = congestionData.median_speed_kmh != null ? `${congestionData.median_speed_kmh} km/h` : "—";
+  const dl = congestionData.median_delay_seconds != null ? `${congestionData.median_delay_seconds}s` : "—";
+  const p90 = congestionData.p90_delay_seconds != null ? `${congestionData.p90_delay_seconds}s` : "—";
+  const late = congestionData.late_share_pct != null ? `${congestionData.late_share_pct}%` : "—";
+  sumEl.innerHTML = `<strong>Level: ${congestionData.congestion_level}</strong> · Obs: ${congestionData.observed_count} · Med Speed: ${sp} · Med Delay: ${dl} · P90 Delay: ${p90} · Late (>5m): ${late}`;
+  const routes = congestionData.by_route || [];
+  tbody.innerHTML = routes.length ? routes.map(r => `<tr>
+    <td><strong>${r.route_id}</strong></td>
+    <td>${r.observed_count}</td>
+    <td>${r.median_speed_kmh != null ? r.median_speed_kmh + " km/h" : "—"}</td>
+    <td>${r.median_delay_seconds != null ? r.median_delay_seconds + "s" : "—"}</td>
+    <td>${r.p90_delay_seconds != null ? r.p90_delay_seconds + "s" : "—"}</td>
+    <td>${r.observed_headway_min != null ? r.observed_headway_min + " min" : "—"}</td>
+    <td>${r.congestion_level}</td>
+  </tr>`).join("") : '<tr><td colspan="7" class="note">No route breakdown available.</td></tr>';
+}
+
+async function updateCongestionLayer() {
+  initMap();
+  if (!map) return;
+  if (congestionLayer) {
+    map.removeLayer(congestionLayer);
+    congestionLayer = null;
+  }
+  if (!document.getElementById("congestionToggle").checked) return;
+  if (!congestionData) {
+    await loadCongestion();
+  }
+  const pts = (congestionData && congestionData.vehicle_points) || [];
+  if (!pts.length) return;
+  congestionLayer = L.layerGroup();
+  pts.forEach(p => {
+    const color = p.speed_kmh != null ? (p.speed_kmh < 12 ? "#ef4444" : p.speed_kmh < 20 ? "#f59e0b" : "#22c55e") : "#f59e0b";
+    L.circleMarker([p.latitude, p.longitude], {
+      radius: 5,
+      color,
+      fillColor: color,
+      fillOpacity: 0.85,
+      weight: 1.5
+    })
+      .bindTooltip(`<strong>${p.route_id || "RT Vehicle"}</strong> (${p.vehicle_id || "obs"})<br/>Speed: ${p.speed_kmh != null ? p.speed_kmh + " km/h" : "N/A"} · Delay: ${p.delay_seconds != null ? p.delay_seconds + "s" : "N/A"}`)
+      .addTo(congestionLayer);
+  });
+  congestionLayer.addTo(map);
+}
+
 function drawMap() {
   initMap();
   if (!map) return;
@@ -794,6 +870,7 @@ function drawMap() {
 
   if (document.getElementById("cmaToggle").checked) updateCmaLayer();
   if (document.getElementById("phase2Toggle").checked) updatePhase2Layer();
+  if (document.getElementById("congestionToggle").checked) updateCongestionLayer();
 
   if (!document.getElementById("presetSel").value && wardsLayer.getBounds().isValid() && !map._asterFitted) {
     map.fitBounds(wardsLayer.getBounds(), { padding: [16, 16] });
@@ -808,6 +885,7 @@ document.getElementById("presetSel").onchange = zoomToPreset;
 document.getElementById("basemapSel").onchange = () => { applyBasemap(); drawMap(); };
 document.getElementById("cmaToggle").onchange = updateCmaLayer;
 document.getElementById("phase2Toggle").onchange = updatePhase2Layer;
+document.getElementById("congestionToggle").onchange = updateCongestionLayer;
 document.getElementById("wardSearch").oninput = renderWardsTable;
 document.getElementById("zoneFilter").onchange = renderWardsTable;
 document.getElementById("exportCsvBtn").onclick = downloadWardsCsv;
@@ -832,6 +910,7 @@ document.getElementById("wardsBody").onclick = e => {
   if (tr) zoomToWard(Number(tr.dataset.wardNo));
 };
 loadAll();
+loadCongestion();
 </script>
 </body>
 </html>
@@ -1237,6 +1316,12 @@ def make_handler(
                             "wards": fetch_dicts("SELECT * FROM phase2_impact_wards") if has_wards else [],
                         }
                     )
+                    return
+
+                if parsed.path == "/api/congestion":
+                    from lab.congestion import summarize_congestion
+
+                    self._send_json(summarize_congestion(db_path))
                     return
 
                 if parsed.path == "/api/notes":
