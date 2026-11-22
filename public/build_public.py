@@ -214,7 +214,8 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
     }}
     #map-wrap {{
       width: 100%;
-      aspect-ratio: 4 / 3;
+      height: 520px;
+      min-height: 420px;
       background: #090e1a;
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -222,6 +223,8 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       position: relative;
     }}
     svg#ward-map, #leaflet-map {{
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       display: block;
@@ -715,6 +718,14 @@ function renderMap() {
       leafMap._fitted = true;
     }
     leafMap.invalidateSize();
+    setTimeout(() => {
+      if (leafMap) {
+        leafMap.invalidateSize();
+        if (wardsGeoLayer && wardsGeoLayer.getBounds().isValid() && !state.selectedWardNo) {
+          leafMap.fitBounds(wardsGeoLayer.getBounds(), { padding: [14, 14] });
+        }
+      }
+    }, 150);
     return;
   }
 
