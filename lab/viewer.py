@@ -182,6 +182,7 @@ HTML_PAGE = """<!doctype html>
           <label class="toggle"><input type="checkbox" id="cmaToggle" /> CMA Boundary</label>
           <label class="toggle"><input type="checkbox" id="cmaGridToggle" /> Outer CMA 1 km² Grid</label>
           <label class="toggle"><input type="checkbox" id="phase2Toggle" /> CMRL Phase 2 (Planned)</label>
+          <label class="toggle"><input type="checkbox" id="feederLoopsToggle" /> Proposed Feeders (OR-Tools)</label>
           <label class="toggle"><input type="checkbox" id="congestionToggle" /> Live Congestion (RT)</label>
         </div>
       </div>
@@ -964,6 +965,35 @@ async function updateCmaGridLayer() {
   }).addTo(map);
 }
 
+let feederLoopsLayer = null;
+
+async function updateFeederLoopsLayer() {
+  initMap();
+  if (!map) return;
+  if (feederLoopsLayer) {
+    map.removeLayer(feederLoopsLayer);
+    feederLoopsLayer = null;
+  }
+  const toggle = document.getElementById("feederLoopsToggle");
+  if (!toggle || !toggle.checked) return;
+  const fc = await (await fetch("/api/proposed-feeders")).json();
+  if (!fc || !Array.isArray(fc.features) || !fc.features.length) return;
+  feederLoopsLayer = L.geoJSON(fc, {
+    style: {
+      color: "#22d3ee",
+      weight: 3.4,
+      opacity: 0.95,
+      dashArray: "7, 5"
+    },
+    onEachFeature: (f, layer) => {
+      const p = f.properties;
+      const html = `<strong>Proposed Feeder Loop @ ${p.hub_stop_name}</strong> (${p.hub_operator_id})<br/><em>SCENARIO: OR-Tools VRP (Not Operating)</em><br/>Length: ${p.estimated_road_length_km} km · Cycle: ~${p.estimated_cycle_minutes} min · Stops: ${p.stops_visited}<br/>Modelled Residents Served: ~${Math.round(p.demand_served_modelled).toLocaleString()}`;
+      layer.bindPopup(html);
+      layer.bindTooltip(`Proposed Loop: ${p.hub_stop_name} (~${Math.round(p.demand_served_modelled).toLocaleString()} residents)`);
+    }
+  }).addTo(map);
+}
+
 async function updateCongestionLayer() {
   initMap();
   if (!map) return;
@@ -1064,6 +1094,7 @@ function drawMap() {
   if (document.getElementById("cmaToggle").checked) updateCmaLayer();
   if (document.getElementById("cmaGridToggle") && document.getElementById("cmaGridToggle").checked) updateCmaGridLayer();
   if (document.getElementById("phase2Toggle").checked) updatePhase2Layer();
+  if (document.getElementById("feederLoopsToggle") && document.getElementById("feederLoopsToggle").checked) updateFeederLoopsLayer();
   if (document.getElementById("congestionToggle").checked) updateCongestionLayer();
 
   if (!document.getElementById("presetSel").value && wardsLayer.getBounds().isValid() && !map._asterFitted) {
@@ -1080,6 +1111,7 @@ document.getElementById("basemapSel").onchange = () => { applyBasemap(); drawMap
 document.getElementById("cmaToggle").onchange = updateCmaLayer;
 if (document.getElementById("cmaGridToggle")) document.getElementById("cmaGridToggle").onchange = updateCmaGridLayer;
 document.getElementById("phase2Toggle").onchange = updatePhase2Layer;
+if (document.getElementById("feederLoopsToggle")) document.getElementById("feederLoopsToggle").onchange = updateFeederLoopsLayer;
 document.getElementById("congestionToggle").onchange = updateCongestionLayer;
 document.getElementById("wardSearch").oninput = renderWardsTable;
 document.getElementById("zoneFilter").onchange = renderWardsTable;
@@ -1612,6 +1644,40 @@ def make_handler(
                                 "frequent_service_pop_pct": r[8],
                             },
                             "geometry": json.loads(r[3]),
+                        }
+                        for r in cur.fetchall()
+                    ]
+                    self._send_json({"type": "FeatureCollection", "features": features})
+                    return
+
+                if parsed.path == "/api/proposed-feeders":
+                    if "proposed_feeder_loops" not in get_tables():
+                        self._send_json({"type": "FeatureCollection", "features": []})
+                        return
+                    cur = con.execute(
+                        """
+                        SELECT scenario, hub_stop_id, hub_stop_name, hub_operator_id,
+                               feeder_grade_before, stops_visited, estimated_road_length_km,
+                               estimated_cycle_minutes, demand_served_modelled, geometry_json
+                        FROM proposed_feeder_loops
+                        ORDER BY demand_served_modelled DESC
+                        """
+                    )
+                    features = [
+                        {
+                            "type": "Feature",
+                            "properties": {
+                                "scenario": r[0],
+                                "hub_stop_id": r[1],
+                                "hub_stop_name": r[2],
+                                "hub_operator_id": r[3],
+                                "feeder_grade_before": r[4],
+                                "stops_visited": r[5],
+                                "estimated_road_length_km": r[6],
+                                "estimated_cycle_minutes": r[7],
+                                "demand_served_modelled": r[8],
+                            },
+                            "geometry": json.loads(r[9]),
                         }
                         for r in cur.fetchall()
                     ]
