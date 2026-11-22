@@ -8,6 +8,7 @@ import tempfile
 import unittest
 import zipfile
 
+from cities.chennai.adapters.acquire_cmrl_official import qualify_cmrl_official
 from cities.chennai.adapters.acquire_gtfs import qualify_gtfs
 from cities.chennai.adapters.acquire_wards import qualify_wards
 from core.boundary_check import FORBIDDEN_LAB_MARKERS, check_public_build
@@ -17,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CITY_CONFIG_PATH = ROOT / "cities" / "chennai" / "city.config.json"
 PRESETS_PATH = ROOT / "cities" / "chennai" / "presets.json"
 SOURCES_PATH = ROOT / "cities" / "chennai" / "sources.json"
+LOCALITIES_PATH = ROOT / "cities" / "chennai" / "localities.json"
+CMRL_HEADWAYS_PATH = ROOT / "cities" / "chennai" / "cmrl_official_headways.json"
 
 
 def _write_synthetic_gtfs(zip_path: Path) -> None:
@@ -138,6 +141,7 @@ class PublicBuildTests(unittest.TestCase):
                 "assets/app.js",
                 "data-public/wards_summary.json",
                 "data-public/presets.json",
+                "data-public/localities.json",
                 "data-public/receipts.json",
                 "release-validation.json",
             ]
@@ -175,9 +179,17 @@ class PublicBuildTests(unittest.TestCase):
 
             # Assert Tamil / English search support stays wired
             self.assertIn("label_local", app_js)
+            self.assertIn("localities_search", app_js)
+            self.assertIn("loc-tag", app_js)
 
             presets_out = json.loads((dist_dir / "data-public" / "presets.json").read_text(encoding="utf-8"))
             self.assertTrue(any("label_local" in p for p in presets_out["presets"]))
+
+            localities_out = json.loads((dist_dir / "data-public" / "localities.json").read_text(encoding="utf-8"))
+            self.assertEqual(localities_out["schema_version"], "aster-localities/v1")
+            self.assertEqual(localities_out["city_id"], "in-tn-chennai")
+            self.assertGreaterEqual(len(localities_out["localities"]), 25)
+            self.assertTrue(all(loc.get("ward_no") is not None for loc in localities_out["localities"]))
 
             receipts_out = json.loads((dist_dir / "data-public" / "receipts.json").read_text(encoding="utf-8"))
             self.assertEqual(
@@ -188,6 +200,9 @@ class PublicBuildTests(unittest.TestCase):
             wards_summary = json.loads((dist_dir / "data-public" / "wards_summary.json").read_text(encoding="utf-8"))
             self.assertEqual(len(wards_summary["wards"]), 200)
             self.assertEqual(wards_summary["display_epsg"], "EPSG:4326")
+            all_ward_search = " ".join(w.get("localities_search", "") for w in wards_summary["wards"])
+            for sample_term in ("Adyar", "அடையாறு", "T. Nagar", "தி. நகர்", "Velachery", "வேளச்சேரி", "Anna Nagar", "அண்ணா நகர்"):
+                self.assertIn(sample_term, all_ward_search)
 
             forbidden_extra = (
                 "worldpop_india_100m",
@@ -201,6 +216,94 @@ class PublicBuildTests(unittest.TestCase):
                 for marker in (*FORBIDDEN_LAB_MARKERS, *forbidden_extra):
                     self.assertNotIn(marker, text, f"Forbidden marker {marker} found in {file_path}")
 
+    def test_localities_gazetteer_contract(self) -> None:
+        self.assertTrue(LOCALITIES_PATH.is_file(), f"Missing {LOCALITIES_PATH}")
+        data = json.loads(LOCALITIES_PATH.read_text(encoding="utf-8"))
+        self.assertEqual(data["schema_version"], "aster-localities/v1")
+        self.assertEqual(data["city_id"], "in-tn-chennai")
+        locs = data["localities"]
+        self.assertGreaterEqual(len(locs), 25)
+        required_names = {
+            "Adyar",
+            "T. Nagar",
+            "Velachery",
+            "Anna Nagar",
+            "Mylapore",
+            "Guindy",
+            "Alandur",
+            "Tondiarpet",
+            "Royapuram",
+            "Perambur",
+            "Egmore",
+            "Nungambakkam",
+            "Kodambakkam",
+            "Vadapalani",
+            "Porur",
+            "Ambattur",
+            "Sholinganallur",
+            "Thiruvottiyur",
+            "Madhavaram",
+            "Besant Nagar",
+            "Saidapet",
+            "Koyambedu",
+            "Thiruvanmiyur",
+            "Chepauk",
+            "Triplicane",
+        }
+        names_present = {loc["name"] for loc in locs}
+        self.assertTrue(required_names.issubset(names_present))
+        for loc in locs:
+            self.assertTrue(loc["locality_id"])
+            self.assertTrue(loc["name"])
+            self.assertTrue(loc["name_local"])
+            self.assertIn(loc["kind"], {"neighbourhood", "transit_hub"})
+            lon, lat = loc["center_wgs84"]
+            self.assertTrue(79.95 <= float(lon) <= 80.35)
+            self.assertTrue(12.75 <= float(lat) <= 13.30)
+
+    def test_public_build_integrates_active_cmrl_official_supplement(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            raw_gtfs = tmp_path / "gtfs.zip"
+            _write_synthetic_gtfs(raw_gtfs)
+            raw_bounds = tmp_path / "bounds"
+            _write_synthetic_wards(raw_bounds)
+
+            qual_dir = tmp_path / "qualified"
+            qualify_gtfs(raw_gtfs, CITY_CONFIG_PATH, SOURCES_PATH, qual_dir)
+            qualify_wards(raw_bounds, CITY_CONFIG_PATH, SOURCES_PATH, qual_dir)
+            qualify_cmrl_official(CMRL_HEADWAYS_PATH, qual_dir)
+
+            dist_dir = tmp_path / "dist-public"
+            summary = build_public_dist(
+                qualified_dir=qual_dir,
+                dist_dir=dist_dir,
+                city_config_path=CITY_CONFIG_PATH,
+                presets_path=PRESETS_PATH,
+                sources_path=SOURCES_PATH,
+                localities_path=LOCALITIES_PATH,
+            )
+
+            self.assertTrue(summary["boundary_check_passed"])
+            self.assertIn("cmrl_official_headways", summary["qualified_sources"])
+            check_public_build(dist_dir)
+
+            receipts_out = json.loads((dist_dir / "data-public" / "receipts.json").read_text(encoding="utf-8"))
+            self.assertEqual(
+                [r["source_key"] for r in receipts_out["receipts"]],
+                ["chennai_unified_gtfs", "gcc_wards_200", "cmrl_official_headways"],
+            )
+
+            wards_summary = json.loads((dist_dir / "data-public" / "wards_summary.json").read_text(encoding="utf-8"))
+            active_am_800 = next(
+                r
+                for r in wards_summary["city_summary"]["active_only"]
+                if r["window_id"] == "weekday_am" and r["radius_m"] == 800
+            )
+            # Both MTC-100 and CMRL-100 are active, and CMRL-100 is frequent (≥4/hr) via official headway supplement
+            self.assertEqual(active_am_800["active_stops_count"], 2)
+            self.assertEqual(active_am_800["frequent_stops_count"], 1)
+
     def test_deploy_public_github_pages_workflow_exists_and_is_wired(self) -> None:
         workflow_path = ROOT / ".github" / "workflows" / "deploy-public.yml"
         self.assertTrue(workflow_path.is_file(), f"Missing workflow file: {workflow_path}")
@@ -213,6 +316,7 @@ class PublicBuildTests(unittest.TestCase):
             "requirements.txt",
             "python -m unittest discover -s tests -v",
             "acquire_gtfs.py",
+            "acquire_cmrl_official.py",
             "acquire_wards.py",
             "public/build_public.py",
             "core/boundary_check.py",
@@ -222,6 +326,10 @@ class PublicBuildTests(unittest.TestCase):
         )
         for snippet in required_snippets:
             self.assertIn(snippet, content, f"Missing '{snippet}' in deploy-public.yml")
+        self.assertLess(
+            content.index("acquire_cmrl_official.py"),
+            content.index("public/build_public.py"),
+        )
 
 
 if __name__ == "__main__":

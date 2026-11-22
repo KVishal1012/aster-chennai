@@ -143,6 +143,56 @@ def fetch_overpass_bbox(
     return overpass_json_to_geojson(raw_payload)
 
 
+def fetch_overpass_streets_geojson(
+    bbox_wgs84: tuple[float, float, float, float] | list[float] | float,
+    *args: Any,
+    overpass_url: str = OVERPASS_DEFAULT_URL,
+    timeout_s: int = 60,
+) -> dict[str, Any]:
+    """Query an Overpass endpoint for walkable street GeoJSON in ``bbox_wgs84``."""
+    if isinstance(bbox_wgs84, (int, float)):
+        if len(args) < 3:
+            raise ValueError(
+                "Expected bbox 4-tuple or 4 floats (min_lon, min_lat, max_lon, max_lat)"
+            )
+        bbox_tuple = (
+            float(bbox_wgs84),
+            float(args[0]),
+            float(args[1]),
+            float(args[2]),
+        )
+        if len(args) >= 4 and isinstance(args[3], str):
+            overpass_url = args[3]
+        if len(args) >= 5 and isinstance(args[4], (int, float)):
+            timeout_s = int(args[4])
+    else:
+        vals = list(bbox_wgs84)
+        if len(vals) != 4:
+            raise ValueError(
+                f"Expected 4-element bbox (min_lon, min_lat, max_lon, max_lat), got {bbox_wgs84!r}"
+            )
+        bbox_tuple = (
+            float(vals[0]),
+            float(vals[1]),
+            float(vals[2]),
+            float(vals[3]),
+        )
+        if len(args) >= 1 and isinstance(args[0], str):
+            overpass_url = args[0]
+        if len(args) >= 2 and isinstance(args[1], (int, float)):
+            timeout_s = int(args[1])
+
+    if bbox_tuple[0] >= bbox_tuple[2] or bbox_tuple[1] >= bbox_tuple[3]:
+        raise ValueError(
+            f"Invalid bbox ordering (min must be < max): {bbox_tuple}"
+        )
+    return fetch_overpass_bbox(
+        bbox_tuple,
+        overpass_url=overpass_url,
+        timeout_s=timeout_s,
+    )
+
+
 def qualify_osm_context(
     input_geojson: Path | None,
     city_config_path: Path,

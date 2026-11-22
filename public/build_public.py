@@ -22,11 +22,16 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from pyproj import Transformer
+from shapely.geometry import Point, shape
+from shapely.ops import transform as shapely_transform
+
 from core.boundary_check import check_public_build
-from core.contracts import load_city_config
+from core.contracts import CityConfig, load_city_config
 from core.gtfs_screening import compute_stop_window_departures, run_spatial_screening
 
 ALLOWED_PUBLIC_SOURCE_KEYS = ("chennai_unified_gtfs", "gcc_wards_200")
+OPTIONAL_PUBLIC_SOURCE_KEYS = ("cmrl_official_headways",)
 
 
 def _verify_public_sources(sources_path: Path) -> dict[str, dict[str, Any]]:
@@ -47,7 +52,87 @@ def _verify_public_sources(sources_path: Path) -> dict[str, dict[str, Any]]:
                 f"Public source {key} has non-public edition_target={entry.get('edition_target')}"
             )
         verified[key] = entry
+    for key in OPTIONAL_PUBLIC_SOURCE_KEYS:
+        entry = by_key.get(key)
+        if (
+            entry
+            and entry.get("status") == "qualified"
+            and entry.get("edition_target") == "public"
+        ):
+            verified[key] = entry
     return verified
+
+
+def _match_localities_to_wards(
+    cfg: CityConfig,
+    localities_raw: dict[str, Any] | None,
+    wards_fc: dict[str, Any],
+) -> tuple[dict[str, Any], dict[str, list[dict[str, Any]]]]:
+    """Match each locality's center_wgs84 to its containing or nearest GCC ward."""
+    transformer = Transformer.from_crs(
+        cfg.crs.display_epsg, cfg.crs.metric_epsg, always_xy=True
+    )
+    ward_shapes: list[dict[str, Any]] = []
+    for feat in wards_fc.get("features", []):
+        props = feat["properties"]
+        uid = props["source_record_id"]
+        ward_no = int(props.get("ward_no", props.get("Ward_No")))
+        zone_no = str(props.get("zone_no", props.get("Zone_No", "")))
+        zone_name = str(props.get("zone_name", props.get("Zone_Name", "")))
+        geom_m = shapely_transform(transformer.transform, shape(feat["geometry"]))
+        ward_shapes.append(
+            {
+                "unit_id": uid,
+                "ward_no": ward_no,
+                "zone_no": zone_no,
+                "zone_name": zone_name,
+                "geom_m": geom_m,
+            }
+        )
+
+    enriched_localities: list[dict[str, Any]] = []
+    by_unit_id: dict[str, list[dict[str, Any]]] = {}
+
+    for loc in (localities_raw or {}).get("localities", []):
+        lon = float(loc["center_wgs84"][0])
+        lat = float(loc["center_wgs84"][1])
+        xm, ym = transformer.transform(lon, lat)
+        pt_m = Point(xm, ym)
+
+        matched_ward: dict[str, Any] | None = None
+        for w in ward_shapes:
+            if w["geom_m"].covers(pt_m):
+                matched_ward = w
+                break
+        if matched_ward is None and ward_shapes:
+            matched_ward = min(
+                ward_shapes,
+                key=lambda w: (w["geom_m"].distance(pt_m), w["ward_no"]),
+            )
+
+        enriched: dict[str, Any] = {
+            "locality_id": str(loc["locality_id"]),
+            "name": str(loc["name"]),
+            "name_local": str(loc["name_local"]),
+            "kind": str(loc["kind"]),
+            "center_wgs84": [lon, lat],
+            "ward_no": matched_ward["ward_no"] if matched_ward else None,
+            "zone_no": matched_ward["zone_no"] if matched_ward else "",
+            "zone_name": matched_ward["zone_name"] if matched_ward else "",
+            "unit_id": matched_ward["unit_id"] if matched_ward else "",
+        }
+        enriched_localities.append(enriched)
+        if matched_ward is not None:
+            by_unit_id.setdefault(matched_ward["unit_id"], []).append(enriched)
+
+    payload = {
+        "schema_version": (localities_raw or {}).get(
+            "schema_version", "aster-localities/v1"
+        ),
+        "city_id": cfg.city_id,
+        "localities": enriched_localities,
+    }
+    return payload, by_unit_id
 
 
 def _polygon_centroid_wgs84(geometry: dict[str, Any]) -> list[float]:
@@ -190,6 +275,20 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       display: block;
       font-size: 0.76rem;
       color: var(--muted);
+    }}
+    .item-locs {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 4px 0 2px;
+    }}
+    .loc-tag {{
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #0ea5e922;
+      color: var(--accent);
+      border: 1px solid #0ea5e955;
     }}
     .summary-grid {{
       display: grid;
@@ -432,6 +531,7 @@ def _render_app_js() -> str:
   wardsData: null,
   presetsData: null,
   receiptsData: null,
+  localitiesData: null,
   windowId: "weekday_am",
   radiusM: 800,
   calMode: "all_including_expired",
@@ -595,7 +695,7 @@ function renderWardsList() {
   const q = state.query.trim().toLowerCase();
   const wards = (state.wardsData?.wards || []).filter((w) => {
     if (!q) return true;
-    const text = `ward ${w.ward_no} ${w.zone_name} ${w.zone_no} ${w.unit_id}`.toLowerCase();
+    const text = `ward ${w.ward_no} ${w.zone_name} ${w.zone_no} ${w.unit_id} ${w.localities_search || ""} ${(w.localities || []).join(" ")}`.toLowerCase();
     return text.includes(q);
   });
   countEl.textContent = String(wards.length);
@@ -604,9 +704,13 @@ function renderWardsList() {
     const m = getWardMetric(w);
     const gap = waitTimeGapPct(m.any_service_area_pct, m.frequent_service_area_pct);
     const dotColor = colorForPct(m.frequent_service_area_pct);
+    const locTags = (w.localities || [])
+      .map((loc) => `<span class="loc-tag">${loc}</span>`)
+      .join(" ");
+    const locRow = locTags ? `<span class="item-locs">${locTags}</span>` : "";
     const btn = document.createElement("button");
     btn.className = "item-btn" + (state.selectedWardNo === w.ward_no ? " active" : "");
-    btn.innerHTML = `<span class="ward-dot" style="background:${dotColor}"></span><strong>Ward ${w.ward_no}</strong> (${w.zone_name})<span class="item-sub">Frequent (≥4/hr): ${m.frequent_service_area_pct}% · Any Transit: ${m.any_service_area_pct}% · Wait-Time Gap: ${gap}%</span>`;
+    btn.innerHTML = `<span class="ward-dot" style="background:${dotColor}"></span><strong>Ward ${w.ward_no}</strong> (${w.zone_name})${locRow}<span class="item-sub">Frequent (≥4/hr): ${m.frequent_service_area_pct}% · Any Transit: ${m.any_service_area_pct}% · Wait-Time Gap: ${gap}%</span>`;
     btn.onclick = () => {
       selectWard(w);
       renderAll();
@@ -819,14 +923,16 @@ function renderAll() {
 }
 
 async function init() {
-  const [wardsRes, presetsRes, receiptsRes] = await Promise.all([
+  const [wardsRes, presetsRes, receiptsRes, localitiesRes] = await Promise.all([
     fetch("./data-public/wards_summary.json"),
     fetch("./data-public/presets.json"),
     fetch("./data-public/receipts.json"),
+    fetch("./data-public/localities.json").catch(() => null),
   ]);
   state.wardsData = await wardsRes.json();
   state.presetsData = await presetsRes.json();
   state.receiptsData = await receiptsRes.json();
+  state.localitiesData = localitiesRes && localitiesRes.ok ? await localitiesRes.json() : null;
 
   const winSel = document.getElementById("window-select");
   for (const w of state.wardsData.windows || []) {
@@ -885,11 +991,22 @@ def build_public_dist(
     city_config_path: Path,
     presets_path: Path,
     sources_path: Path,
+    localities_path: Path | None = None,
 ) -> dict[str, Any]:
     """Build the static ASTER Public distribution and validate its boundary."""
     cfg = load_city_config(city_config_path)
     verified_sources = _verify_public_sources(sources_path)
     presets_data = json.loads(presets_path.read_text(encoding="utf-8"))
+
+    if localities_path is None:
+        candidate_localities = city_config_path.parent / "localities.json"
+        if not candidate_localities.exists():
+            candidate_localities = ROOT / "cities" / "chennai" / "localities.json"
+        localities_path = candidate_localities
+
+    localities_raw: dict[str, Any] | None = None
+    if localities_path.exists():
+        localities_raw = json.loads(localities_path.read_text(encoding="utf-8"))
 
     gtfs_receipt = json.loads((qualified_dir / "gtfs_receipt.json").read_text(encoding="utf-8"))
     wards_receipt = json.loads((qualified_dir / "wards_receipt.json").read_text(encoding="utf-8"))
@@ -898,11 +1015,35 @@ def build_public_dist(
     departures_csv = qualified_dir / "gtfs_stop_departures.csv"
     wards_fc = json.loads((qualified_dir / "gcc_wards.geojson").read_text(encoding="utf-8"))
 
+    cmrl_official_cal_path = qualified_dir / "cmrl_official_calendar.json"
+    cmrl_official_dep_path = qualified_dir / "cmrl_official_departures.csv"
+    cmrl_official_rcpt_path = qualified_dir / "cmrl_official_receipt.json"
+    cmrl_official_receipt: dict[str, Any] | None = None
+    active_calendar_rows = list(calendar_rows)
+    active_supplements: list[Path] = []
+    if cmrl_official_cal_path.exists() and cmrl_official_dep_path.exists():
+        if "cmrl_official_headways" not in verified_sources:
+            raise ValueError(
+                "Public source cmrl_official_headways is not qualified for public edition in sources.json"
+            )
+        active_calendar_rows.extend(
+            json.loads(cmrl_official_cal_path.read_text(encoding="utf-8"))
+        )
+        active_supplements.append(cmrl_official_dep_path)
+        if cmrl_official_rcpt_path.exists():
+            cmrl_official_receipt = json.loads(
+                cmrl_official_rcpt_path.read_text(encoding="utf-8")
+            )
+
     stop_window_all = compute_stop_window_departures(
         cfg, calendar_rows, departures_csv, include_expired_calendars=True
     )
     stop_window_active = compute_stop_window_departures(
-        cfg, calendar_rows, departures_csv, include_expired_calendars=False
+        cfg,
+        active_calendar_rows,
+        departures_csv,
+        include_expired_calendars=False,
+        supplement_departures_paths=active_supplements or None,
     )
 
     screening_all = run_spatial_screening(
@@ -940,10 +1081,25 @@ def build_public_dist(
         row["unit_id"]: row["area_km2"] for row in screening_all["unit_metrics"]
     }
 
+    localities_payload, localities_by_uid = _match_localities_to_wards(
+        cfg=cfg,
+        localities_raw=localities_raw,
+        wards_fc=wards_fc,
+    )
+
     wards_out: list[dict[str, Any]] = []
     for feat in wards_fc.get("features", []):
         props = feat["properties"]
         uid = props["source_record_id"]
+        matched_locs = localities_by_uid.get(uid, [])
+        locality_labels = [
+            f"{loc['name']} ({loc['name_local']})" if loc.get("name_local") else loc["name"]
+            for loc in matched_locs
+        ]
+        localities_search = " ".join(
+            f"{loc['name']} {loc.get('name_local', '')} {loc['locality_id']}"
+            for loc in matched_locs
+        ).strip()
         wards_out.append(
             {
                 "unit_id": uid,
@@ -952,6 +1108,8 @@ def build_public_dist(
                 "zone_name": str(props.get("zone_name", props.get("Zone_Name", ""))),
                 "area_km2": area_by_uid.get(uid, 0.0),
                 "centroid_wgs84": _polygon_centroid_wgs84(feat["geometry"]),
+                "localities": locality_labels,
+                "localities_search": localities_search,
                 "metrics": ward_metrics.get(uid, {}),
                 "geometry": feat["geometry"],
             }
@@ -1011,24 +1169,44 @@ def build_public_dist(
         encoding="utf-8",
     )
 
+    (dist_dir / "data-public" / "localities.json").write_text(
+        json.dumps(localities_payload, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    qualified_sources_used = list(ALLOWED_PUBLIC_SOURCE_KEYS)
     gtfs_rcpt_inner = gtfs_receipt.get("receipt", gtfs_receipt)
     wards_rcpt_inner = wards_receipt.get("receipt", wards_receipt)
+    receipt_items: list[dict[str, Any]] = [
+        {
+            **gtfs_rcpt_inner,
+            "source_name": verified_sources["chennai_unified_gtfs"]["name"],
+            "expired_calendars": gtfs_receipt.get("expired_calendars", []),
+        },
+        {
+            **wards_rcpt_inner,
+            "source_name": verified_sources["gcc_wards_200"]["name"],
+            "accepted_wards": wards_receipt.get("accepted_wards"),
+        },
+    ]
+    if cmrl_official_receipt is not None:
+        qualified_sources_used.append("cmrl_official_headways")
+        cmrl_rcpt_inner = cmrl_official_receipt.get("receipt", cmrl_official_receipt)
+        receipt_items.append(
+            {
+                **cmrl_rcpt_inner,
+                "source_name": verified_sources["cmrl_official_headways"]["name"],
+                "valid_start_date": cmrl_official_receipt.get("valid_start_date"),
+                "valid_end_date": cmrl_official_receipt.get("valid_end_date"),
+                "stops_covered": cmrl_official_receipt.get("stops_covered"),
+            }
+        )
+
     receipts_payload = {
         "schema_version": "aster-public-receipts/v1",
         "city_id": cfg.city_id,
-        "qualified_sources": list(ALLOWED_PUBLIC_SOURCE_KEYS),
-        "receipts": [
-            {
-                **gtfs_rcpt_inner,
-                "source_name": verified_sources["chennai_unified_gtfs"]["name"],
-                "expired_calendars": gtfs_receipt.get("expired_calendars", []),
-            },
-            {
-                **wards_rcpt_inner,
-                "source_name": verified_sources["gcc_wards_200"]["name"],
-                "accepted_wards": wards_receipt.get("accepted_wards"),
-            },
-        ],
+        "qualified_sources": qualified_sources_used,
+        "receipts": receipt_items,
     }
     (dist_dir / "data-public" / "receipts.json").write_text(
         json.dumps(receipts_payload, ensure_ascii=False, indent=2),
@@ -1042,9 +1220,10 @@ def build_public_dist(
         "built_at_utc": datetime.now(timezone.utc).isoformat(),
         "display_epsg": cfg.crs.display_epsg,
         "metric_epsg": cfg.crs.metric_epsg,
-        "qualified_sources": list(ALLOWED_PUBLIC_SOURCE_KEYS),
+        "qualified_sources": qualified_sources_used,
         "wards_count": len(wards_out),
         "presets_count": len(presets_data.get("presets", [])),
+        "localities_count": len(localities_payload["localities"]),
         "boundary_check_passed": True,
     }
     (dist_dir / "release-validation.json").write_text(
@@ -1059,7 +1238,8 @@ def build_public_dist(
         "city_id": cfg.city_id,
         "wards_count": len(wards_out),
         "presets_count": len(presets_data.get("presets", [])),
-        "qualified_sources": list(ALLOWED_PUBLIC_SOURCE_KEYS),
+        "localities_count": len(localities_payload["localities"]),
+        "qualified_sources": qualified_sources_used,
         "boundary_check_passed": True,
     }
 
@@ -1093,6 +1273,11 @@ def main() -> None:
         type=Path,
         default=ROOT / "cities" / "chennai" / "sources.json",
     )
+    parser.add_argument(
+        "--localities",
+        type=Path,
+        default=ROOT / "cities" / "chennai" / "localities.json",
+    )
     args = parser.parse_args()
     summary = build_public_dist(
         qualified_dir=args.qualified_dir,
@@ -1100,6 +1285,7 @@ def main() -> None:
         city_config_path=args.city_config,
         presets_path=args.presets,
         sources_path=args.sources,
+        localities_path=args.localities,
     )
     print(json.dumps(summary, indent=2))
 

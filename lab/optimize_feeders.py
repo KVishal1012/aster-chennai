@@ -22,8 +22,31 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+try:
+    import ortools as _ortools  # noqa: F401
+except ModuleNotFoundError:
+    for _venv in (
+        ROOT / ".venv",
+        Path("/Users/koushikannamalai/Documents/ChatGPT/aster-chennai/.venv"),
+    ):
+        for _sp in _venv.glob("lib/python*/site-packages"):
+            if _sp.is_dir() and str(_sp) not in sys.path:
+                sys.path.append(str(_sp))
+
 from core.contracts import load_city_config
 from core.feeder_optimizer import optimize_feeder_network
+
+
+def _parse_ward_no(val: Any) -> int | None:
+    if val is None:
+        return None
+    s = str(val).strip()
+    if not s:
+        return None
+    try:
+        return int(s)
+    except ValueError:
+        return None
 
 
 def attach_optimized_feeders(
@@ -70,19 +93,67 @@ def attach_optimized_feeders(
                 }
             )
 
+        tables = {r[0] for r in con.execute("SHOW TABLES").fetchall()}
+        pop_cols = {r[0] for r in con.execute("DESCRIBE population_cells").fetchall()}
+
+        demand_source = "worldpop_2025_100m"
+        calibrated_by_ward: dict[int, tuple[float, bool]] = {}
+        if "calibrated_ward_density" in tables and "ward_no" in pop_cols:
+            cal_rows = con.execute(
+                """
+                SELECT ward_no, calibrated_population_25d, high_rise_commercial_flag
+                FROM calibrated_ward_density
+                """
+            ).fetchall()
+            if cal_rows:
+                demand_source = "open_buildings_25d_calibrated"
+                for w_no, cal_pop, hr_flag in cal_rows:
+                    parsed_w = _parse_ward_no(w_no)
+                    if parsed_w is not None:
+                        calibrated_by_ward[parsed_w] = (
+                            float(cal_pop or 0.0),
+                            bool(hr_flag),
+                        )
+
         # Aggregate 100 m population cells into 500 m demand clusters for fast OR-Tools VRP
-        pop_rows = con.execute(
-            "SELECT x_metric, y_metric, population_modelled FROM population_cells WHERE population_modelled > 0"
-        ).fetchall()
+        if "ward_no" in pop_cols:
+            raw_pop_rows = con.execute(
+                "SELECT x_metric, y_metric, population_modelled, ward_no FROM population_cells WHERE population_modelled > 0"
+            ).fetchall()
+        else:
+            raw_pop_rows = [
+                (xm, ym, pop, None)
+                for xm, ym, pop in con.execute(
+                    "SELECT x_metric, y_metric, population_modelled FROM population_cells WHERE population_modelled > 0"
+                ).fetchall()
+            ]
+
+        ward_scales: dict[int, float] = {}
+        if demand_source == "open_buildings_25d_calibrated":
+            ward_worldpop_sums: dict[int, float] = defaultdict(float)
+            for _xm, _ym, pop, w_raw in raw_pop_rows:
+                w_no = _parse_ward_no(w_raw)
+                if w_no is not None:
+                    ward_worldpop_sums[w_no] += float(pop)
+            for w_no, (cal_pop_25d, hr_flag) in calibrated_by_ward.items():
+                wp_sum = ward_worldpop_sums.get(w_no, 0.0)
+                if wp_sum > 0.0:
+                    residential_factor = 0.5 if hr_flag else 1.0
+                    ward_scales[w_no] = (cal_pop_25d * residential_factor) / wp_sum
 
         buckets: dict[tuple[int, int], list[float]] = defaultdict(lambda: [0.0, 0.0, 0.0])
-        for xm, ym, pop in pop_rows:
+        for xm, ym, pop, w_raw in raw_pop_rows:
+            w_no = _parse_ward_no(w_raw)
+            scale = ward_scales.get(w_no, 1.0) if (w_no is not None and ward_scales) else 1.0
+            scaled_pop = float(pop) * scale
+            if scaled_pop <= 0.0:
+                continue
             bx = int(float(xm) // 500)
             by = int(float(ym) // 500)
             b = buckets[(bx, by)]
-            b[0] += float(xm) * float(pop)
-            b[1] += float(ym) * float(pop)
-            b[2] += float(pop)
+            b[0] += float(xm) * scaled_pop
+            b[1] += float(ym) * scaled_pop
+            b[2] += scaled_pop
 
         demand_nodes: list[dict[str, Any]] = []
         for (bx, by), (wx, wy, total_pop) in buckets.items():
@@ -110,6 +181,9 @@ def attach_optimized_feeders(
             catchment_radius_m=catchment_radius_m,
             max_loop_length_m=max_loop_length_m,
         )
+        result["demand_source"] = demand_source
+        for l in result["loops"]:
+            l["demand_source"] = demand_source
 
         con.execute("DROP TABLE IF EXISTS proposed_feeder_loops")
         con.execute(
@@ -124,12 +198,13 @@ def attach_optimized_feeders(
                 estimated_road_length_km DOUBLE,
                 estimated_cycle_minutes DOUBLE,
                 demand_served_modelled DOUBLE,
+                demand_source VARCHAR,
                 geometry_json VARCHAR
             )
             """
         )
         con.executemany(
-            "INSERT INTO proposed_feeder_loops VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO proposed_feeder_loops VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             [
                 (
                     l["scenario"],
@@ -141,6 +216,7 @@ def attach_optimized_feeders(
                     l["estimated_road_length_km"],
                     l["estimated_cycle_minutes"],
                     l["demand_served_modelled"],
+                    demand_source,
                     json.dumps(l["geometry"]),
                 )
                 for l in result["loops"]

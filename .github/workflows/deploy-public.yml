@@ -39,6 +39,7 @@ jobs:
       - name: Acquire and qualify public Phase 1 sources
         run: |
           python cities/chennai/adapters/acquire_gtfs.py
+          python cities/chennai/adapters/acquire_cmrl_official.py
           python cities/chennai/adapters/acquire_wards.py
 
       - name: Build static ASTER Public explorer

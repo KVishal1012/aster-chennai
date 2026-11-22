@@ -1,0 +1,216 @@
+{
+  "schema_version": "aster-localities/v1",
+  "city_id": "in-tn-chennai",
+  "localities": [
+    {
+      "locality_id": "adyar",
+      "name": "Adyar",
+      "name_local": "அடையாறு",
+      "kind": "neighbourhood",
+      "center_wgs84": [80.2565, 13.0012]
+    },
+    {
+      "locality_id": "t-nagar",
+      "name": "T. Nagar",
+      "name_local": "தி. நகர்",
+      "kind": "neighbourhood",
+      "center_wgs84": [80.2337, 13.0418]
+    },
+    {
+      "locality_id": "velachery",
+      "name": "Velachery",
+      "name_local": "வேளச்சேரி",
+      "kind": "transit_hub",
+      "center_wgs84": [80.2206, 12.9792]
+    },
+    {
+      "locality_id": "anna-nagar",
+      "name": "Anna Nagar",
+      "name_local": "அண்ணா நகர்",
+      "kind": "neighbourhood",
+      "center_wgs84": [80.2090, 13.0850]
+    },
+    {
+      "locality_id": "mylapore",
+      "name": "Mylapore",
+      "name_local": "மயிலாப்பூர்",
+      "kind": "neighbourhood",
+      "center_wgs84": [80.2687, 13.0339]
+    },
+    {
+      "locality_id": "guindy",
+      "name": "Guindy",
+      "name_local": "கிண்டி",
+      "kind": "transit_hub",
+      "center_wgs84": [80.2131, 13.0067]
+    },
+    {
+      "locality_id": "alandur",
+      "name": "Alandur",
+      "name_local": "ஆலந்தூர்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.2015, 13.0042]
+    },
+    {
+      "locality_id": "tondiarpet",
+      "name": "Tondiarpet",
+      "name_local": "தண்டையார்பேட்டை",
+      "kind": "neighbourhood",
+      "center_wgs84": [80.2890, 13.1260]
+    },
+    {
+      "locality_id": "royapuram",
+      "name": "Royapuram",
+      "name_local": "ராயபுரம்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.2936, 13.1137]
+    },
+    {
+      "locality_id": "perambur",
+      "name": "Perambur",
+      "name_local": "பெரம்பூர்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.2442, 13.1086]
+    },
+    {
+      "locality_id": "egmore",
+      "name": "Egmore",
+      "name_local": "எழும்பூர்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.2606, 13.0732]
+    },
+    {
+      "locality_id": "nungambakkam",
+      "name": "Nungambakkam",
+      "name_local": "நுங்கம்பாக்கம்",
+      "kind": "neighbourhood",
+      "center_wgs84": [80.2425, 13.0623]
+    },
+    {
+      "locality_id": "kodambakkam",
+      "name": "Kodambakkam",
+      "name_local": "கோடம்பாக்கம்",
+      "kind": "neighbourhood",
+      "center_wgs84": [80.2245, 13.0521]
+    },
+    {
+      "locality_id": "vadapalani",
+      "name": "Vadapalani",
+      "name_local": "வடபழனி",
+      "kind": "transit_hub",
+      "center_wgs84": [80.2121, 13.0500]
+    },
+    {
+      "locality_id": "porur",
+      "name": "Porur",
+      "name_local": "போரூர்",
+      "kind": "neighbourhood",
+      "center_wgs84": [80.1588, 13.0382]
+    },
+    {
+      "locality_id": "ambattur",
+      "name": "Ambattur",
+      "name_local": "அம்பத்தூர்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.1560, 13.1143]
+    },
+    {
+      "locality_id": "sholinganallur",
+      "name": "Sholinganallur",
+      "name_local": "சோழிங்கநல்லூர்",
+      "kind": "neighbourhood",
+      "center_wgs84": [80.2279, 12.9010]
+    },
+    {
+      "locality_id": "thiruvottiyur",
+      "name": "Thiruvottiyur",
+      "name_local": "திருவொற்றியூர்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.3001, 13.1623]
+    },
+    {
+      "locality_id": "madhavaram",
+      "name": "Madhavaram",
+      "name_local": "மாதவரம்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.2330, 13.1495]
+    },
+    {
+      "locality_id": "besant-nagar",
+      "name": "Besant Nagar",
+      "name_local": "பெசன்ட் நகர்",
+      "kind": "neighbourhood",
+      "center_wgs84": [80.2669, 12.9991]
+    },
+    {
+      "locality_id": "saidapet",
+      "name": "Saidapet",
+      "name_local": "சைதாப்பேட்டை",
+      "kind": "transit_hub",
+      "center_wgs84": [80.2237, 13.0213]
+    },
+    {
+      "locality_id": "koyambedu",
+      "name": "Koyambedu",
+      "name_local": "கோயம்பேடு",
+      "kind": "transit_hub",
+      "center_wgs84": [80.2043, 13.0694]
+    },
+    {
+      "locality_id": "thiruvanmiyur",
+      "name": "Thiruvanmiyur",
+      "name_local": "திருவான்மியூர்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.2588, 12.9830]
+    },
+    {
+      "locality_id": "chepauk",
+      "name": "Chepauk",
+      "name_local": "சேப்பாக்கம்",
+      "kind": "neighbourhood",
+      "center_wgs84": [80.2817, 13.0630]
+    },
+    {
+      "locality_id": "triplicane",
+      "name": "Triplicane",
+      "name_local": "திருவல்லிக்கேணி",
+      "kind": "neighbourhood",
+      "center_wgs84": [80.2768, 13.0588]
+    },
+    {
+      "locality_id": "chennai-central",
+      "name": "Chennai Central",
+      "name_local": "சென்னை சென்ட்ரல்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.2750, 13.0827]
+    },
+    {
+      "locality_id": "washermanpet",
+      "name": "Washermanpet",
+      "name_local": "வண்ணாரப்பேட்டை",
+      "kind": "transit_hub",
+      "center_wgs84": [80.2846, 13.1095]
+    },
+    {
+      "locality_id": "kilpauk",
+      "name": "Kilpauk",
+      "name_local": "கீழ்ப்பாக்கம்",
+      "kind": "neighbourhood",
+      "center_wgs84": [80.2427, 13.0778]
+    },
+    {
+      "locality_id": "ashok-nagar",
+      "name": "Ashok Nagar",
+      "name_local": "அசோக் நகர்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.2116, 13.0373]
+    },
+    {
+      "locality_id": "kotturpuram",
+      "name": "Kotturpuram",
+      "name_local": "கோட்டூர்புரம்",
+      "kind": "neighbourhood",
+      "center_wgs84": [80.2422, 13.0184]
+    }
+  ]
+}
