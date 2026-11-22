@@ -73,6 +73,8 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ASTER Public · {display_name} ({display_name_local})</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {{
       --bg: #0f172a;
@@ -219,10 +221,27 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       overflow: hidden;
       position: relative;
     }}
-    svg#ward-map {{
+    svg#ward-map, #leaflet-map {{
       width: 100%;
       height: 100%;
       display: block;
+    }}
+    #leaflet-map {{
+      background: #090e1a;
+    }}
+    .brief-btn {{
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      background: #0ea5e922;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }}
+    .brief-btn:hover {{
+      background: #0ea5e944;
     }}
     .map-caption {{
       font-size: 0.75rem;
@@ -347,6 +366,15 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       </div>
 
       <div>
+        <label for="basemap-select">Map Style</label>
+        <select id="basemap-select">
+          <option value="street" selected>Street Map (OSM)</option>
+          <option value="satellite">Satellite (Esri)</option>
+          <option value="svg">Minimal Offline SVG</option>
+        </select>
+      </div>
+
+      <div>
         <label for="cal-select">Calendar Validity</label>
         <select id="cal-select">
           <option value="all_including_expired">All scheduled calendars (incl. expired)</option>
@@ -368,7 +396,8 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
     <section class="card">
       <div class="summary-grid" id="summary-grid"></div>
       <div id="map-wrap">
-        <svg id="ward-map" viewBox="0 0 800 600" role="img" aria-label="Chennai Wards EPSG:4326 Map"></svg>
+        <div id="leaflet-map" aria-label="Chennai Wards Interactive Map"></div>
+        <svg id="ward-map" viewBox="0 0 800 600" role="img" aria-label="Chennai Wards EPSG:4326 Map" style="display:none;"></svg>
       </div>
       <div class="legend-bar" id="coverage-legend" aria-label="Frequent (≥4/hr) coverage color scale">
         <span><strong>Frequent (≥4/hr) Coverage:</strong></span>
@@ -380,7 +409,10 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       </div>
       <div class="map-caption">
         <span id="selected-detail">Tap a ward or preset to inspect coverage.</span>
-        <span>Display CRS: EPSG:4326 · Metric CRS: EPSG:32644</span>
+        <span style="display:inline-flex; align-items:center; gap:8px;">
+          <button id="print-brief-btn" class="brief-btn" type="button" style="display:none;">Print Ward Brief</button>
+          <span>Display CRS: EPSG:4326 · Metric CRS: EPSG:32644</span>
+        </span>
       </div>
       <div class="receipts" id="receipts-panel"></div>
     </section>
@@ -400,9 +432,64 @@ def _render_app_js() -> str:
   windowId: "weekday_am",
   radiusM: 800,
   calMode: "all_including_expired",
+  basemap: "street",
   query: "",
   selectedWardNo: null,
   selectedPresetId: null,
+};
+
+let leafMap = null;
+let streetTiles = null;
+let satTiles = null;
+let wardsGeoLayer = null;
+let presetsLayer = null;
+
+function openWardBrief(ward) {
+  if (!ward) return;
+  const winList = state.wardsData?.windows || [];
+  const radii = [400, 800, 1600];
+  const byCal = ward.metrics?.[state.calMode] || {};
+  const rowsHtml = winList
+    .map((w) =>
+      radii
+        .map((r) => {
+          const m = byCal?.[w.window_id]?.[String(r)] || {
+            any_service_area_pct: 0,
+            frequent_service_area_pct: 0,
+          };
+          const gap = waitTimeGapPct(m.any_service_area_pct, m.frequent_service_area_pct);
+          return `<tr><td>${w.label}</td><td>${walkRadiusLabel(r)}</td><td>${m.any_service_area_pct}%</td><td><strong>${m.frequent_service_area_pct}%</strong></td><td>${gap}%</td></tr>`;
+        })
+        .join("")
+    )
+    .join("");
+  const receiptsHtml = (state.receiptsData?.receipts || [])
+    .map((r) => `<li><code>${r.source_key}</code> (${r.licence}) — SHA-256: <code>${r.sha256}</code></li>`)
+    .join("");
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"/><title>Ward ${ward.ward_no} Transit Brief · ASTER Public</title>
+  <style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:820px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}
+  h1{margin:0 0 4px;} .sub{color:#475569;margin-bottom:14px;} .note{background:#fef3c7;border:1px solid #f59e0b;padding:10px 12px;border-radius:6px;font-size:13px;margin:12px 0;}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px;} th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;} th{background:#f1f5f9;}
+  .print-btn{padding:8px 14px;background:#0284c7;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;margin-bottom:12px;}
+  @media print{.print-btn{display:none;}}</style></head><body>
+  <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
+  <h1>GCC Ward #${ward.ward_no} — Transit Coverage Brief</h1>
+  <div class="sub">Zone ${ward.zone_no} · ${ward.zone_name} · Land Area: ${ward.area_km2} km² · Calendar Scope: ${state.calMode}</div>
+  <div class="note"><strong>Scheduled vs. Observed Disclosure:</strong> Computed from static GTFS timetables in EPSG:32644. Does not represent live vehicle arrivals or traffic delays.</div>
+  <table><thead><tr><th>Service Window</th><th>Walking Distance</th><th>Any Transit</th><th>Frequent (≥4/hr)</th><th>Wait-Time Gap</th></tr></thead><tbody>${rowsHtml}</tbody></table>
+  <h3>Verified Public Source Receipts</h3><ul>${receiptsHtml}</ul>
+  </body></html>`;
+  const win = window.open("", "_blank");
+  if (win) {
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+  }
+}
+
+window.__asterOpenWardBrief = (wardNo) => {
+  const w = (state.wardsData?.wards || []).find((x) => x.ward_no === Number(wardNo));
+  if (w) openWardBrief(w);
 };
 
 const WALK_RADIUS_LABELS = {
@@ -518,19 +605,121 @@ function renderWardsList() {
     btn.className = "item-btn" + (state.selectedWardNo === w.ward_no ? " active" : "");
     btn.innerHTML = `<span class="ward-dot" style="background:${dotColor}"></span><strong>Ward ${w.ward_no}</strong> (${w.zone_name})<span class="item-sub">Frequent (≥4/hr): ${m.frequent_service_area_pct}% · Any Transit: ${m.any_service_area_pct}% · Wait-Time Gap: ${gap}%</span>`;
     btn.onclick = () => {
-      state.selectedWardNo = w.ward_no;
-      document.getElementById("selected-detail").textContent =
-        `Ward ${w.ward_no} (${w.zone_name}) · Area ${w.area_km2} km² · Frequent (≥4/hr) ${m.frequent_service_area_pct}% · Any Transit ${m.any_service_area_pct}% · Wait-Time Gap ${gap}%`;
+      selectWard(w);
       renderAll();
     };
     wrap.appendChild(btn);
   }
 }
 
+function selectWard(ward) {
+  if (!ward) return;
+  state.selectedWardNo = ward.ward_no;
+  const m = getWardMetric(ward);
+  const gap = waitTimeGapPct(m.any_service_area_pct, m.frequent_service_area_pct);
+  document.getElementById("selected-detail").textContent =
+    `Ward ${ward.ward_no} (${ward.zone_name}) · Area ${ward.area_km2} km² · Frequent (≥4/hr) ${m.frequent_service_area_pct}% · Any Transit ${m.any_service_area_pct}% · Wait-Time Gap ${gap}%`;
+  const briefBtn = document.getElementById("print-brief-btn");
+  if (briefBtn) {
+    briefBtn.style.display = "inline-block";
+    briefBtn.textContent = `Print Ward #${ward.ward_no} Brief`;
+    briefBtn.onclick = () => openWardBrief(ward);
+  }
+}
+
+function initLeafletMap() {
+  if (leafMap || typeof window.L === "undefined") return;
+  leafMap = window.L.map("leaflet-map", { preferCanvas: true }).setView([13.0827, 80.2707], 11);
+  streetTiles = window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "&copy; OpenStreetMap contributors (ODbL-1.0)",
+  });
+  satTiles = window.L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {
+      maxZoom: 19,
+      attribution: "Tiles &copy; Esri, Maxar, Earthstar Geographics",
+    }
+  );
+}
+
 function renderMap() {
   const svg = document.getElementById("ward-map");
+  const leafEl = document.getElementById("leaflet-map");
   const wards = state.wardsData?.wards || [];
   if (!wards.length) return;
+
+  const useLeaflet = state.basemap !== "svg" && typeof window.L !== "undefined";
+  if (useLeaflet && leafEl) {
+    leafEl.style.display = "block";
+    svg.style.display = "none";
+    initLeafletMap();
+    if (leafMap.hasLayer(streetTiles)) leafMap.removeLayer(streetTiles);
+    if (leafMap.hasLayer(satTiles)) leafMap.removeLayer(satTiles);
+    if (state.basemap === "satellite") satTiles.addTo(leafMap);
+    else streetTiles.addTo(leafMap);
+
+    if (wardsGeoLayer) leafMap.removeLayer(wardsGeoLayer);
+    if (presetsLayer) leafMap.removeLayer(presetsLayer);
+
+    const satMode = state.basemap === "satellite";
+    const fc = {
+      type: "FeatureCollection",
+      features: wards.map((w) => ({
+        type: "Feature",
+        properties: w,
+        geometry: w.geometry,
+      })),
+    };
+    wardsGeoLayer = window.L.geoJSON(fc, {
+      style: (f) => {
+        const w = f.properties;
+        const m = getWardMetric(w);
+        const isSel = state.selectedWardNo === w.ward_no;
+        return {
+          color: isSel ? "#ffffff" : satMode ? "#f8fafc" : "#1e293b",
+          weight: isSel ? 2.4 : 0.9,
+          fillColor: colorForPct(m.frequent_service_area_pct),
+          fillOpacity: isSel ? 0.62 : satMode ? 0.42 : 0.36,
+        };
+      },
+      onEachFeature: (f, layer) => {
+        const w = f.properties;
+        const m = getWardMetric(w);
+        const gap = waitTimeGapPct(m.any_service_area_pct, m.frequent_service_area_pct);
+        const html = `<strong>Ward #${w.ward_no}</strong> (${w.zone_name})<br/>Frequent (≥4/hr): ${m.frequent_service_area_pct}% · Any: ${m.any_service_area_pct}% · Gap: ${gap}%<br/><button type="button" onclick="window.__asterOpenWardBrief(${w.ward_no})" style="margin-top:6px;padding:3px 8px;background:#0284c7;color:#fff;border:none;border-radius:4px;cursor:pointer;font-weight:600;">Print Ward Brief</button>`;
+        layer.bindPopup(html);
+        layer.on("click", () => {
+          selectWard(w);
+          renderWardsList();
+        });
+      },
+    }).addTo(leafMap);
+
+    presetsLayer = window.L.layerGroup();
+    (state.presetsData?.presets || []).forEach((p) => {
+      window.L.circleMarker([p.center_wgs84[1], p.center_wgs84[0]], {
+        radius: 5.5,
+        color: "#0f172a",
+        fillColor: "#f8fafc",
+        fillOpacity: 0.95,
+        weight: 1.8,
+      })
+        .bindTooltip(`${p.label} (${p.label_local || ""})`)
+        .addTo(presetsLayer);
+    });
+    presetsLayer.addTo(leafMap);
+
+    if (!leafMap._fitted && wardsGeoLayer.getBounds().isValid()) {
+      leafMap.fitBounds(wardsGeoLayer.getBounds(), { padding: [14, 14] });
+      leafMap._fitted = true;
+    }
+    leafMap.invalidateSize();
+    return;
+  }
+
+  if (leafEl) leafEl.style.display = "none";
+  svg.style.display = "block";
 
   let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   const ringPoints = [];
@@ -655,6 +844,10 @@ async function init() {
     renderAll();
   };
 
+  document.getElementById("basemap-select").onchange = (e) => {
+    state.basemap = e.target.value;
+    renderMap();
+  };
   document.getElementById("cal-select").onchange = (e) => {
     state.calMode = e.target.value;
     renderAll();
