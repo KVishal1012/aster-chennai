@@ -215,10 +215,34 @@ HTML_PAGE = """<!doctype html>
     <section class="card">
       <div class="tabs">
         <button class="tab active" data-tab="wards">Wards (200)</button>
+        <button class="tab" data-tab="timetable">Timetable Search</button>
         <button class="tab" data-tab="compare">Compare 2 Wards</button>
         <button class="tab" data-tab="operators">By Mode &amp; CMA</button>
         <button class="tab" data-tab="insights">Feeder, Phase 2 &amp; Traffic</button>
         <button class="tab" data-tab="receipts">Data Sources</button>
+      </div>
+      <div id="tab-timetable" class="scroll" style="display:none;">
+        <div class="toolbar">
+          <input id="ttQuery" type="search" placeholder="Enter bus/train no. (29A, 21G, Blue Line) or area/stop (Adyar, Guindy, வேளச்சேரி)…" />
+          <select id="ttDaySel" aria-label="Timetable Day">
+            <option value="weekday" selected>Weekday</option>
+            <option value="saturday">Saturday</option>
+            <option value="sunday">Sunday</option>
+          </select>
+          <button id="ttSearchBtn" class="btn" type="button">Show Timetable</button>
+        </div>
+        <div class="chips" id="ttExampleChips">
+          <button class="chip" data-tt="29A" type="button">Bus 29A</button>
+          <button class="chip" data-tt="21G" type="button">Bus 21G</button>
+          <button class="chip" data-tt="Blue Line" type="button">Metro Blue Line</button>
+          <button class="chip" data-tt="MRTS" type="button">MRTS Train</button>
+          <button class="chip" data-tt="Adyar" type="button">Adyar</button>
+          <button class="chip" data-tt="Guindy" type="button">Guindy</button>
+          <button class="chip" data-tt="Velachery" type="button">Velachery</button>
+          <button class="chip" data-tt="தி. நகர்" type="button">தி. நகர் (T. Nagar)</button>
+        </div>
+        <div id="ttStatus" class="note" style="margin-bottom:8px;">Type a bus/train number, route name, or neighbourhood above (or click a quick chip) to view scheduled departure times.</div>
+        <div id="ttResults"></div>
       </div>
       <div id="tab-wards" class="scroll">
         <div class="chips" id="wardChips">
@@ -401,12 +425,16 @@ document.querySelectorAll(".tab").forEach(btn => {
   btn.onclick = () => {
     document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
     btn.classList.add("active");
-    ["wards", "compare", "operators", "insights", "receipts"].forEach(name => {
+    ["wards", "timetable", "compare", "operators", "insights", "receipts"].forEach(name => {
       const el = document.getElementById(`tab-${name}`);
       if (el) el.style.display = btn.dataset.tab === name ? "block" : "none";
     });
     if (btn.dataset.tab === "compare") loadCompare();
     if (btn.dataset.tab === "insights" && !insightsLoaded) loadInsights();
+    if (btn.dataset.tab === "timetable" && !document.getElementById("ttQuery").value) {
+      document.getElementById("ttQuery").value = "29A";
+      runTimetableSearch();
+    }
   };
 });
 
@@ -550,6 +578,93 @@ function zoomToWard(wardNo) {
     }
     if (layer.openPopup) layer.openPopup();
   }
+}
+
+let ttHighlightMarker = null;
+
+function zoomToStopLatLon(lat, lon, label) {
+  initMap();
+  if (!map) return;
+  if (ttHighlightMarker) map.removeLayer(ttHighlightMarker);
+  map.setView([lat, lon], 16);
+  ttHighlightMarker = L.circleMarker([lat, lon], {
+    radius: 9,
+    color: "#facc15",
+    fillColor: "#0284c7",
+    fillOpacity: 0.95,
+    weight: 3
+  }).bindPopup(`<strong>${escHtml(label)}</strong>`).addTo(map).openPopup();
+}
+
+async function runTimetableSearch() {
+  const q = (document.getElementById("ttQuery").value || "").trim();
+  const day = document.getElementById("ttDaySel").value;
+  const statusEl = document.getElementById("ttStatus");
+  const resEl = document.getElementById("ttResults");
+  if (!q) {
+    statusEl.textContent = "Enter a bus/train number, route name, or neighbourhood to search.";
+    resEl.innerHTML = "";
+    return;
+  }
+  statusEl.textContent = `Searching "${q}" (${day})…`;
+  const data = await (await fetch(`/api/timetable?q=${encodeURIComponent(q)}&day_type=${encodeURIComponent(day)}`)).json();
+  const routes = data.routes || [];
+  const stops = data.stops || [];
+  if (!routes.length && !stops.length) {
+    statusEl.textContent = `No routes or stops found matching "${q}" on ${day}.`;
+    resEl.innerHTML = "";
+    return;
+  }
+  statusEl.textContent = `Found ${routes.length} matching route(s) and ${stops.length} stop(s) for "${q}" (${day}). Scheduled static timetable (scheduled ≠ observed).`;
+  let html = "";
+  if (routes.length) {
+    html += `<h4 style="margin:6px 0;">Matching Bus / Train Routes (${routes.length})</h4>`;
+    html += routes.map(r => {
+      const color = OP_COLORS[r.operator_id] || "#38bdf8";
+      const hwTxt = r.avg_headway_min != null ? `Every ~${r.avg_headway_min} min` : `${r.daily_departures} trips/day`;
+      const stopsHtml = (r.sample_stops || []).map(s => `
+        <div style="margin-top:6px; padding-top:6px; border-top:1px solid #1e2947;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span><strong>${escHtml(s.stop_name)}</strong> <span class="note">(${s.first_departure}–${s.last_departure}, ${s.dep_count} departures)</span></span>
+            <button type="button" class="brief-btn" onclick="zoomToStopLatLon(${s.stop_lat}, ${s.stop_lon}, '${escHtml(s.stop_name)}')">Map</button>
+          </div>
+          <div class="mono" style="margin-top:4px; color:#cbd5e1; line-height:1.6;">${(s.times || []).join(" · ")}</div>
+        </div>
+      `).join("");
+      return `<div class="compare-card" style="margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <div><span class="pill" style="background:${color}; color:#fff;">${escHtml(r.operator_id)} · ${escHtml(r.route_short_name)}</span> <strong>${escHtml(r.route_long_name)}</strong></div>
+          <span class="pct-pill pct-high">${hwTxt} · ${r.first_departure}–${r.last_departure}</span>
+        </div>
+        ${stopsHtml}
+      </div>`;
+    }).join("");
+  }
+  if (stops.length) {
+    html += `<h4 style="margin:12px 0 6px;">Stops &amp; Area Timetables (${stops.length})</h4>`;
+    html += stops.map(st => {
+      const rRows = (st.routes || []).map(r => {
+        const color = OP_COLORS[r.operator_id] || "#38bdf8";
+        const hw = r.avg_headway_min != null ? `~${r.avg_headway_min}m` : `${r.dep_count}/day`;
+        return `<tr>
+          <td><span style="color:${color}">●</span> <strong>${escHtml(r.route_short_name)}</strong><br/><span class="note">${escHtml(r.route_long_name)}</span></td>
+          <td style="white-space:nowrap;">${r.first_departure}–${r.last_departure}<br/><span class="note">${hw} (${r.dep_count} trips)</span></td>
+          <td class="mono" style="line-height:1.5;">${(r.times || []).slice(0, 18).join(" · ")}</td>
+        </tr>`;
+      }).join("");
+      return `<div class="compare-card" style="margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <strong>📍 ${escHtml(st.stop_name)} <span class="note">(${escHtml(st.stop_id)})</span></strong>
+          <button type="button" class="brief-btn" onclick="zoomToStopLatLon(${st.stop_lat}, ${st.stop_lon}, '${escHtml(st.stop_name)}')">Zoom on Map</button>
+        </div>
+        <table>
+          <thead><tr><th>Route</th><th>Hours / Freq</th><th>Sample Departures (HH:MM)</th></tr></thead>
+          <tbody>${rRows}</tbody>
+        </table>
+      </div>`;
+    }).join("");
+  }
+  resEl.innerHTML = html;
 }
 
 function downloadWardsCsv() {
@@ -1242,6 +1357,17 @@ document.querySelectorAll("#wardChips .chip").forEach(btn => {
     renderWardsTable();
   };
 });
+document.getElementById("ttSearchBtn").onclick = runTimetableSearch;
+document.getElementById("ttDaySel").onchange = runTimetableSearch;
+document.getElementById("ttQuery").addEventListener("keydown", e => {
+  if (e.key === "Enter") runTimetableSearch();
+});
+document.querySelectorAll("#ttExampleChips .chip").forEach(btn => {
+  btn.onclick = () => {
+    document.getElementById("ttQuery").value = btn.dataset.tt || "";
+    runTimetableSearch();
+  };
+});
 loadAll();
 loadCongestion();
 </script>
@@ -1703,6 +1829,14 @@ def make_handler(
                         for r in cur.fetchall()
                     ]
                     self._send_json({"type": "FeatureCollection", "features": features})
+                    return
+
+                if parsed.path == "/api/timetable":
+                    from lab.timetable_search import search_timetables
+
+                    q = qs.get("q", [""])[0]
+                    day_t = qs.get("day_type", ["weekday"])[0]
+                    self._send_json(search_timetables(db_path, q, day_type=day_t))
                     return
 
                 if parsed.path == "/api/proposed-feeders":
