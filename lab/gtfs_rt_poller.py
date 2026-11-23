@@ -565,7 +565,49 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Summarize stored GTFS-RT delay observations without ingesting",
     )
+    parser.add_argument(
+        "--watch-interval",
+        type=float,
+        default=0.0,
+        help="Optional polling interval in seconds for continuous live tracking (0 = single run)",
+    )
+    parser.add_argument(
+        "--max-polls",
+        type=int,
+        default=0,
+        help="Maximum poll iterations when --watch-interval > 0 (0 = unlimited)",
+    )
     return parser
+
+
+def run_watch_loop(
+    db_path: Path | str,
+    url: str | None = None,
+    input_json: Path | str | None = None,
+    timeout_seconds: float = 15.0,
+    interval_seconds: float = 30.0,
+    max_polls: int = 1,
+) -> list[dict[str, Any]]:
+    """Poll GTFS-RT repeatedly into DuckDB at ``interval_seconds`` intervals."""
+    import time
+
+    history: list[dict[str, Any]] = []
+    polls = 0
+    while True:
+        polls += 1
+        rec = ingest_gtfs_rt_snapshot(
+            db_path=db_path,
+            url=url,
+            input_json=input_json,
+            timeout_seconds=timeout_seconds,
+        )
+        history.append(rec)
+        if max_polls > 0 and polls >= max_polls:
+            break
+        if interval_seconds <= 0:
+            break
+        time.sleep(interval_seconds)
+    return history
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -582,16 +624,28 @@ def main(argv: list[str] | None = None) -> int:
     output: dict[str, Any] = {}
     if has_ingest_source:
         try:
-            receipt = ingest_gtfs_rt_snapshot(
-                db_path=args.db_path,
-                url=args.url,
-                input_json=args.input_json,
-                timeout_seconds=args.timeout,
-            )
+            if args.watch_interval and args.watch_interval > 0:
+                receipts = run_watch_loop(
+                    db_path=args.db_path,
+                    url=args.url,
+                    input_json=args.input_json,
+                    timeout_seconds=args.timeout,
+                    interval_seconds=args.watch_interval,
+                    max_polls=args.max_polls,
+                )
+                output["ingestion"] = receipts[-1] if receipts else {}
+                output["polls_completed"] = len(receipts)
+            else:
+                receipt = ingest_gtfs_rt_snapshot(
+                    db_path=args.db_path,
+                    url=args.url,
+                    input_json=args.input_json,
+                    timeout_seconds=args.timeout,
+                )
+                output["ingestion"] = receipt
         except (ValueError, FileNotFoundError) as exc:
             print(f"Error: {exc}", file=sys.stderr)
             return 2
-        output["ingestion"] = receipt
 
     output["summary"] = summarize_rt_delays(args.db_path)
     print(json.dumps(output, indent=2))

@@ -12,12 +12,39 @@ and supports fast queries by:
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import sys
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import duckdb
+
+CHENNAI_TZ = ZoneInfo("Asia/Kolkata")
+
+
+def get_chennai_now(now_dt: datetime | None = None) -> tuple[int, str, str]:
+    """Return (seconds_since_midnight_ist, 'HH:MM IST', day_type) for Chennai."""
+    dt = (now_dt or datetime.now(timezone.utc)).astimezone(CHENNAI_TZ)
+    sec = dt.hour * 3600 + dt.minute * 60 + dt.second
+    wd = dt.weekday()
+    day_t = "sunday" if wd == 6 else "saturday" if wd == 5 else "weekday"
+    return sec, dt.strftime("%H:%M IST"), day_t
+
+
+def _upcoming_from_secs(secs_list: list[int] | None, now_sec: int, count: int = 6) -> list[str]:
+    if not secs_list:
+        return []
+    upcoming = []
+    for t in secs_list:
+        ts = int(t)
+        if ts >= now_sec:
+            wait_m = max(0, int(round((ts - now_sec) / 60.0)))
+            upcoming.append(f"{_fmt_hhmm(ts)} ({'now' if wait_m == 0 else f'in {wait_m}m'})")
+            if len(upcoming) >= count:
+                break
+    return upcoming
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -312,13 +339,18 @@ def search_timetables(
     query: str,
     day_type: str = "weekday",
     limit: int = 25,
+    now_sec: int | None = None,
 ) -> dict[str, Any]:
     """Search routes and stop timetables by bus/train number, route name, or area."""
     q_clean = (query or "").strip()
-    day = day_type if day_type in ("weekday", "saturday", "sunday") else "weekday"
+    ist_sec, ist_label, ist_day = get_chennai_now()
+    cur_sec = now_sec if now_sec is not None else ist_sec
+    day = day_type if day_type in ("weekday", "saturday", "sunday") else ist_day
     base_resp = {
         "query": q_clean,
         "day_type": day,
+        "current_ist_time": ist_label,
+        "current_ist_seconds": cur_sec,
         "disclosure": "Scheduled static GTFS + official CMRL headway timetable (scheduled != observed arrivals).",
         "routes": [],
         "stops": [],
@@ -415,6 +447,7 @@ def search_timetables(
                             "first_departure": _fmt_hhmm(s[5]),
                             "last_departure": _fmt_hhmm(s[6]),
                             "avg_headway_min": float(s[7]) if s[7] is not None else None,
+                            "next_departures": _upcoming_from_secs(s[8], cur_sec, count=6),
                             "times": [_fmt_hhmm(t) for t in (s[8] or [])[:36]],
                         }
                         for s in stop_samples
@@ -489,6 +522,7 @@ def search_timetables(
                         "first_departure": _fmt_hhmm(f_sec),
                         "last_departure": _fmt_hhmm(l_sec),
                         "avg_headway_min": float(hw_min) if hw_min is not None else None,
+                        "next_departures": _upcoming_from_secs(secs_list, cur_sec, count=6),
                         "times": [_fmt_hhmm(t) for t in (secs_list or [])[:36]],
                     }
                 )
@@ -498,6 +532,92 @@ def search_timetables(
     base_resp["routes"] = routes_out
     base_resp["stops"] = list(stops_grouped.values())
     return base_resp
+
+
+def get_departing_now_board(
+    db_path: Path | str,
+    query: str = "",
+    horizon_minutes: int = 30,
+    now_sec: int | None = None,
+    day_type: str | None = None,
+    limit: int = 40,
+) -> dict[str, Any]:
+    """Return buses/trains scheduled to depart within ``horizon_minutes`` of Chennai IST now."""
+    ist_sec, ist_label, ist_day = get_chennai_now()
+    cur_sec = int(now_sec if now_sec is not None else ist_sec)
+    day = day_type if day_type in ("weekday", "saturday", "sunday") else ist_day
+    end_sec = cur_sec + max(1, int(horizon_minutes)) * 60
+
+    resp: dict[str, Any] = {
+        "mode": "scheduled_ist_clock",
+        "current_ist_time": ist_label,
+        "current_ist_seconds": cur_sec,
+        "day_type": day,
+        "horizon_minutes": int(horizon_minutes),
+        "disclosure": "Scheduled Timetable (IST Clock) — shows trips scheduled to depart in the next window; not live GPS.",
+        "departures": [],
+    }
+    target = Path(db_path)
+    if not target.exists():
+        return resp
+
+    con = duckdb.connect(str(target), read_only=True)
+    try:
+        if not _table_exists(con, "stop_route_timetables"):
+            return resp
+
+        q_clean = (query or "").strip().lower()
+        params: list[Any] = [day, cur_sec, end_sec]
+        filter_sql = ""
+        if q_clean:
+            like_p = f"%{q_clean}%"
+            filter_sql = "AND (LOWER(route_short_name) LIKE ? OR LOWER(route_long_name) LIKE ? OR LOWER(stop_name) LIKE ?)"
+            params.extend([like_p, like_p, like_p])
+        params.append(limit * 4)
+
+        rows = con.execute(
+            f"""
+            SELECT
+                stop_id, stop_name, stop_lat, stop_lon,
+                route_id, route_short_name, route_long_name, operator_id, mode,
+                dep_secs_list
+            FROM stop_route_timetables
+            WHERE day_type = ? AND last_dep_sec >= ? AND first_dep_sec <= ?
+            {filter_sql}
+            ORDER BY dep_count DESC
+            LIMIT ?
+            """,
+            params,
+        ).fetchall()
+
+        upcoming_rows: list[dict[str, Any]] = []
+        for sid, sname, slat, slon, rid, rshort, rlong, op_id, mode, secs_list in rows:
+            next_times = [int(t) for t in (secs_list or []) if cur_sec <= int(t) <= end_sec]
+            if not next_times:
+                continue
+            first_next = next_times[0]
+            wait_min = max(0, int(round((first_next - cur_sec) / 60.0)))
+            upcoming_rows.append(
+                {
+                    "stop_id": sid,
+                    "stop_name": sname,
+                    "stop_lat": float(slat),
+                    "stop_lon": float(slon),
+                    "route_id": rid,
+                    "route_short_name": rshort,
+                    "route_long_name": rlong,
+                    "operator_id": op_id,
+                    "mode": mode,
+                    "next_departure_time": _fmt_hhmm(first_next),
+                    "wait_minutes": wait_min,
+                    "upcoming_in_window": [_fmt_hhmm(t) for t in next_times[:5]],
+                }
+            )
+        upcoming_rows.sort(key=lambda r: (r["wait_minutes"], r["route_short_name"]))
+        resp["departures"] = upcoming_rows[:limit]
+    finally:
+        con.close()
+    return resp
 
 
 def main() -> None:

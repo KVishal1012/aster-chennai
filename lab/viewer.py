@@ -183,6 +183,7 @@ HTML_PAGE = """<!doctype html>
           <label class="toggle"><input type="checkbox" id="cmaGridToggle" /> Outer CMA 1 km² Grid</label>
           <label class="toggle"><input type="checkbox" id="phase2Toggle" /> CMRL Phase 2 (Planned)</label>
           <label class="toggle"><input type="checkbox" id="feederLoopsToggle" /> Proposed Feeders (OR-Tools)</label>
+          <label class="toggle"><input type="checkbox" id="departingNowToggle" /> Departing Now (IST)</label>
           <label class="toggle"><input type="checkbox" id="congestionToggle" /> Live Congestion (RT)</label>
         </div>
       </div>
@@ -230,6 +231,7 @@ HTML_PAGE = """<!doctype html>
             <option value="sunday">Sunday</option>
           </select>
           <button id="ttSearchBtn" class="btn" type="button">Show Timetable</button>
+          <button id="ttNowBtn" class="btn" type="button" style="color:var(--good);">⏱ Departing Next 30m (IST)</button>
         </div>
         <div class="chips" id="ttExampleChips">
           <button class="chip" data-tt="29A" type="button">Bus 29A</button>
@@ -622,15 +624,20 @@ async function runTimetableSearch() {
     html += routes.map(r => {
       const color = OP_COLORS[r.operator_id] || "#38bdf8";
       const hwTxt = r.avg_headway_min != null ? `Every ~${r.avg_headway_min} min` : `${r.daily_departures} trips/day`;
-      const stopsHtml = (r.sample_stops || []).map(s => `
+      const stopsHtml = (r.sample_stops || []).map(s => {
+        const nextRow = (s.next_departures && s.next_departures.length)
+          ? `<div style="margin-top:4px;"><span class="pct-pill pct-high" style="margin-right:4px;">Next (IST):</span> <span class="mono" style="color:#34d399;">${s.next_departures.join(" · ")}</span></div>`
+          : "";
+        return `
         <div style="margin-top:6px; padding-top:6px; border-top:1px solid #1e2947;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span><strong>${escHtml(s.stop_name)}</strong> <span class="note">(${s.first_departure}–${s.last_departure}, ${s.dep_count} departures)</span></span>
             <button type="button" class="brief-btn" onclick="zoomToStopLatLon(${s.stop_lat}, ${s.stop_lon}, '${escHtml(s.stop_name)}')">Map</button>
           </div>
+          ${nextRow}
           <div class="mono" style="margin-top:4px; color:#cbd5e1; line-height:1.6;">${(s.times || []).join(" · ")}</div>
         </div>
-      `).join("");
+      `;}).join("");
       return `<div class="compare-card" style="margin-bottom:10px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
           <div><span class="pill" style="background:${color}; color:#fff;">${escHtml(r.operator_id)} · ${escHtml(r.route_short_name)}</span> <strong>${escHtml(r.route_long_name)}</strong></div>
@@ -646,10 +653,13 @@ async function runTimetableSearch() {
       const rRows = (st.routes || []).map(r => {
         const color = OP_COLORS[r.operator_id] || "#38bdf8";
         const hw = r.avg_headway_min != null ? `~${r.avg_headway_min}m` : `${r.dep_count}/day`;
+        const nextHtml = (r.next_departures && r.next_departures.length)
+          ? `<div class="mono" style="color:#34d399; font-weight:600; margin-bottom:2px;">Next: ${r.next_departures.slice(0, 4).join(" · ")}</div>`
+          : "";
         return `<tr>
           <td><span style="color:${color}">●</span> <strong>${escHtml(r.route_short_name)}</strong><br/><span class="note">${escHtml(r.route_long_name)}</span></td>
           <td style="white-space:nowrap;">${r.first_departure}–${r.last_departure}<br/><span class="note">${hw} (${r.dep_count} trips)</span></td>
-          <td class="mono" style="line-height:1.5;">${(r.times || []).slice(0, 18).join(" · ")}</td>
+          <td class="mono" style="line-height:1.5;">${nextHtml}${(r.times || []).slice(0, 18).join(" · ")}</td>
         </tr>`;
       }).join("");
       return `<div class="compare-card" style="margin-bottom:10px;">
@@ -665,6 +675,63 @@ async function runTimetableSearch() {
     }).join("");
   }
   resEl.innerHTML = html;
+}
+
+let departingNowLayer = null;
+
+async function runDepartingNowBoard() {
+  const q = (document.getElementById("ttQuery").value || "").trim();
+  const statusEl = document.getElementById("ttStatus");
+  const resEl = document.getElementById("ttResults");
+  statusEl.textContent = "Loading live IST scheduled departure board…";
+  const data = await (await fetch(`/api/departing-now?q=${encodeURIComponent(q)}&horizon_min=30`)).json();
+  const deps = data.departures || [];
+  statusEl.innerHTML = `<strong>⏱ Chennai Clock: ${escHtml(data.current_ist_time || "IST")} (${escHtml(data.day_type)})</strong> · ${deps.length} route-stop departures scheduled in the next ${data.horizon_minutes} min. <span class="badge">Scheduled Timetable (IST) · Not Live GPS</span>`;
+  if (!deps.length) {
+    resEl.innerHTML = '<div class="note">No scheduled departures found in the next 30 minutes for this filter.</div>';
+    return;
+  }
+  const rows = deps.map(d => {
+    const color = OP_COLORS[d.operator_id] || "#38bdf8";
+    const waitTxt = d.wait_minutes === 0 ? "departing now" : `in ${d.wait_minutes} min`;
+    return `<tr>
+      <td><span style="color:${color}">●</span> <strong>${escHtml(d.route_short_name)}</strong><br/><span class="note">${escHtml(d.route_long_name)}</span></td>
+      <td><strong>${escHtml(d.stop_name)}</strong></td>
+      <td><span class="pct-pill pct-high">${d.next_departure_time} (${waitTxt})</span></td>
+      <td class="mono">${(d.upcoming_in_window || []).join(" · ")}</td>
+      <td><button type="button" class="brief-btn" onclick="zoomToStopLatLon(${d.stop_lat}, ${d.stop_lon}, '${escHtml(d.stop_name)}')">Map</button></td>
+    </tr>`;
+  }).join("");
+  resEl.innerHTML = `<table><thead><tr><th>Route</th><th>Stop</th><th>Next Departure (IST)</th><th>Next 30m Window</th><th>Map</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+async function updateDepartingNowLayer() {
+  initMap();
+  if (!map) return;
+  if (departingNowLayer) {
+    map.removeLayer(departingNowLayer);
+    departingNowLayer = null;
+  }
+  const toggle = document.getElementById("departingNowToggle");
+  if (!toggle || !toggle.checked) return;
+  const q = (document.getElementById("ttQuery") && document.getElementById("ttQuery").value) || "";
+  const data = await (await fetch(`/api/departing-now?q=${encodeURIComponent(q)}&horizon_min=15`)).json();
+  const deps = data.departures || [];
+  if (!deps.length) return;
+  departingNowLayer = L.layerGroup();
+  deps.forEach(d => {
+    const color = OP_COLORS[d.operator_id] || "#10b981";
+    L.circleMarker([d.stop_lat, d.stop_lon], {
+      radius: 7,
+      color: "#facc15",
+      fillColor: color,
+      fillOpacity: 0.92,
+      weight: 2.2
+    })
+      .bindTooltip(`<strong>⏱ ${escHtml(d.route_short_name)} @ ${escHtml(d.stop_name)}</strong><br/>Scheduled IST: ${d.next_departure_time} (in ${d.wait_minutes}m) · Not Live GPS`)
+      .addTo(departingNowLayer);
+  });
+  departingNowLayer.addTo(map);
 }
 
 function downloadWardsCsv() {
@@ -1254,6 +1321,7 @@ function drawMap() {
   if (document.getElementById("cmaGridToggle") && document.getElementById("cmaGridToggle").checked) updateCmaGridLayer();
   if (document.getElementById("phase2Toggle").checked) updatePhase2Layer();
   if (document.getElementById("feederLoopsToggle") && document.getElementById("feederLoopsToggle").checked) updateFeederLoopsLayer();
+  if (document.getElementById("departingNowToggle") && document.getElementById("departingNowToggle").checked) updateDepartingNowLayer();
   if (document.getElementById("congestionToggle").checked) updateCongestionLayer();
 
   if (!document.getElementById("presetSel").value && wardsLayer.getBounds().isValid() && !map._asterFitted) {
@@ -1271,6 +1339,7 @@ document.getElementById("cmaToggle").onchange = updateCmaLayer;
 if (document.getElementById("cmaGridToggle")) document.getElementById("cmaGridToggle").onchange = updateCmaGridLayer;
 document.getElementById("phase2Toggle").onchange = updatePhase2Layer;
 if (document.getElementById("feederLoopsToggle")) document.getElementById("feederLoopsToggle").onchange = updateFeederLoopsLayer;
+if (document.getElementById("departingNowToggle")) document.getElementById("departingNowToggle").onchange = updateDepartingNowLayer;
 document.getElementById("congestionToggle").onchange = updateCongestionLayer;
 document.getElementById("wardSearch").oninput = renderWardsTable;
 document.getElementById("zoneFilter").onchange = renderWardsTable;
@@ -1358,7 +1427,16 @@ document.querySelectorAll("#wardChips .chip").forEach(btn => {
   };
 });
 document.getElementById("ttSearchBtn").onclick = runTimetableSearch;
+if (document.getElementById("ttNowBtn")) document.getElementById("ttNowBtn").onclick = runDepartingNowBoard;
 document.getElementById("ttDaySel").onchange = runTimetableSearch;
+setInterval(() => {
+  if (document.getElementById("congestionToggle") && document.getElementById("congestionToggle").checked) {
+    loadCongestion();
+  }
+  if (document.getElementById("departingNowToggle") && document.getElementById("departingNowToggle").checked) {
+    updateDepartingNowLayer();
+  }
+}, 15000);
 document.getElementById("ttQuery").addEventListener("keydown", e => {
   if (e.key === "Enter") runTimetableSearch();
 });
@@ -1829,6 +1907,17 @@ def make_handler(
                         for r in cur.fetchall()
                     ]
                     self._send_json({"type": "FeatureCollection", "features": features})
+                    return
+
+                if parsed.path == "/api/departing-now":
+                    from lab.timetable_search import get_departing_now_board
+
+                    q = qs.get("q", [""])[0]
+                    try:
+                        h_min = int(qs.get("horizon_min", ["30"])[0])
+                    except ValueError:
+                        h_min = 30
+                    self._send_json(get_departing_now_board(db_path, query=q, horizon_minutes=h_min))
                     return
 
                 if parsed.path == "/api/timetable":
