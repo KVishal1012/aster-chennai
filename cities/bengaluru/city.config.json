@@ -1,0 +1,111 @@
+{
+  "schema_version": "aster-city-config/v1",
+  "city_id": "in-ka-bengaluru",
+  "display_name": "Bengaluru",
+  "display_name_local": "ಬೆಂಗಳೂರು",
+  "region_name": "Bengaluru Metropolitan Area (BMA)",
+  "country_code": "IN",
+  "timezone": "Asia/Kolkata",
+  "crs": {
+    "display_epsg": "EPSG:4326",
+    "metric_epsg": "EPSG:32643",
+    "metric_description": "WGS 84 / UTM zone 43N"
+  },
+  "extent": {
+    "bbmp_bbox_wgs84": [77.45, 12.83, 77.78, 13.14],
+    "bma_bbox_wgs84": [77.35, 12.73, 77.88, 13.25],
+    "default_center_wgs84": [77.5946, 12.9716],
+    "default_zoom": 11.2
+  },
+  "jurisdictions": [
+    {
+      "jurisdiction_id": "in-ka-bbmp",
+      "name": "Bruhat Bengaluru Mahanagara Palike",
+      "short_name": "BBMP",
+      "admin_unit_label": "Ward",
+      "expected_units": 243,
+      "parent_grouping_label": "Zone",
+      "expected_groups": 8,
+      "integration_status": "stage_1_target"
+    },
+    {
+      "jurisdiction_id": "in-ka-bma-other",
+      "name": "Rest of Bengaluru Metropolitan Area",
+      "short_name": "BMA Outer",
+      "admin_unit_label": "Local Body",
+      "integration_status": "planned"
+    }
+  ],
+  "transit_operators": [
+    {
+      "operator_id": "BMTC",
+      "name": "Bangalore Metropolitan Transport Corporation",
+      "mode": "bus",
+      "lifecycle": "operating",
+      "gtfs_prefix": "BMTC-"
+    },
+    {
+      "operator_id": "BMRCL_P1",
+      "name": "Bangalore Metro Rail Corporation Limited (Namma Metro Operating)",
+      "mode": "metro",
+      "lifecycle": "operating",
+      "gtfs_prefix": "BMRCL-"
+    },
+    {
+      "operator_id": "KSR_SUB",
+      "name": "South Western Railway Bengaluru Suburban Rail",
+      "mode": "suburban_rail",
+      "lifecycle": "operating",
+      "gtfs_prefix": "KSR-"
+    },
+    {
+      "operator_id": "BMRCL_P2A",
+      "name": "Namma Metro Phase 2A/2B (ORR–Airport Blue Line)",
+      "mode": "metro",
+      "lifecycle": "planned_under_construction",
+      "gtfs_prefix": "BMRCL2A-",
+      "notes": "Must never be merged with operating service frequency counts."
+    }
+  ],
+  "screening_defaults": {
+    "radii_metres": [400, 800, 1600],
+    "frequent_departures_per_hour_min": 4,
+    "windows": [
+      {
+        "window_id": "weekday_am",
+        "label": "Weekday Morning Peak",
+        "day_type": "weekday",
+        "start_hour": 7,
+        "end_hour": 9
+      },
+      {
+        "window_id": "weekday_pm",
+        "label": "Weekday Evening Peak",
+        "day_type": "weekday",
+        "start_hour": 17,
+        "end_hour": 19
+      },
+      {
+        "window_id": "saturday_midday",
+        "label": "Saturday Midday",
+        "day_type": "saturday",
+        "start_hour": 12,
+        "end_hour": 14
+      },
+      {
+        "window_id": "late_evening",
+        "label": "Weekday Late Evening",
+        "day_type": "weekday",
+        "start_hour": 21,
+        "end_hour": 23
+      }
+    ]
+  },
+  "companion_modules": {
+    "population_equity": {
+      "enabled_in_lab": true,
+      "enabled_in_public": false,
+      "description": "Population-weighted transit coverage using open gridded population (WorldPop/GHSL) and BBMP ward demographics."
+    }
+  }
+}

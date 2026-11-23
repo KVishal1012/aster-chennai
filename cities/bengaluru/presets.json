@@ -1,0 +1,38 @@
+{
+  "schema_version": "aster-presets/v1",
+  "city_id": "in-ka-bengaluru",
+  "presets": [
+    {
+      "preset_id": "central-majestic-kempegowda",
+      "label": "Central · Majestic–KSR Kempegowda Interchange",
+      "label_local": "ಮೆಜೆಸ್ಟಿಕ್ · ಕೆಂಪೇಗೌಡ ನಿಲ್ದಾಣ",
+      "center_wgs84": [77.5713, 12.9767],
+      "radius_m": 800,
+      "focus_question": "Tri-modal interchange across Namma Metro Purple/Green lines, KSR Bengaluru Suburban Rail, and BMTC central bus terminal."
+    },
+    {
+      "preset_id": "cbd-mg-road-indiranagar",
+      "label": "Central-East · MG Road–Indiranagar Corridor",
+      "label_local": "ಎಂ.ಜಿ. ರಸ್ತೆ · ಇಂದಿರಾನಗರ",
+      "center_wgs84": [77.6245, 12.9756],
+      "radius_m": 800,
+      "focus_question": "Purple Line high-frequency metro trunk connectivity and BMTC north-south feeder integration across central wards."
+    },
+    {
+      "preset_id": "south-jayanagar-banashankari",
+      "label": "South · Jayanagar–Banashankari Interchange",
+      "label_local": "ಜಯನಗರ · ಬನಶಂಕರಿ",
+      "center_wgs84": [77.5736, 12.9255],
+      "radius_m": 800,
+      "focus_question": "Green Line metro and BMTC TTMC bus terminal walkshed coverage vs. outer southern residential wards."
+    },
+    {
+      "preset_id": "orr-silk-board-bellandur",
+      "label": "ORR · Silk Board–Bellandur IT Corridor",
+      "label_local": "ಸಿಲ್ಕ್ ಬೋರ್ಡ್ · ಬೆಳ್ಳಂದೂರು (ORR)",
+      "center_wgs84": [77.6762, 12.9260],
+      "radius_m": 1600,
+      "focus_question": "High-density employment corridor currently dependent on BMTC trunk buses prior to Namma Metro Phase 2A Blue Line."
+    }
+  ]
+}

@@ -316,6 +316,12 @@ HTML_PAGE = """<!doctype html>
           <thead id="phase2WardsHead"><tr><th>Ward</th><th>Zone</th><th>Radius</th><th>Δ Area %</th><th>Δ Pop %</th></tr></thead>
           <tbody id="phase2WardsBody"></tbody>
         </table>
+        <h4 style="margin:16px 0 6px;">OSM Street-Network vs. Straight-Line Barrier Audit (ODbL-1.0)</h4>
+        <div id="osmAuditSummary" class="note" style="margin-bottom:8px;"></div>
+        <table>
+          <thead><tr><th>Corridor Preset</th><th>Walk Ring</th><th>Stops</th><th>Straight-Line km²</th><th>Street-Network km²</th><th>Barrier Penalty</th></tr></thead>
+          <tbody id="osmAuditBody"></tbody>
+        </table>
         <h4 style="margin:16px 0 6px;">Congestion (GTFS-RT Observed Speed &amp; Headway Delay)</h4>
         <div id="congestionSummary" class="note" style="margin-bottom:8px;">Loading observed feed status…</div>
         <table>
@@ -619,14 +625,52 @@ async function loadCompare() {
 
 async function loadInsights() {
   insightsLoaded = true;
-  const [feeder, impact, notes] = await Promise.all([
+  const [feeder, impact, osmAudit, notes] = await Promise.all([
     fetch("/api/feeder-audit").then(r => r.json()).catch(() => []),
     fetch("/api/phase2-impact").then(r => r.json()).catch(() => ({})),
+    fetch("/api/osm-walkshed-audit").then(r => r.json()).catch(() => []),
     fetch("/api/notes").then(r => r.json()).catch(() => [])
   ]);
   renderFeederAudit(Array.isArray(feeder) ? feeder : []);
   renderPhase2Impact(impact && typeof impact === "object" ? impact : {});
+  renderOsmAudit(Array.isArray(osmAudit) ? osmAudit : []);
   renderNotes(Array.isArray(notes) ? notes : []);
+}
+
+function renderOsmAudit(rows) {
+  const sumEl = document.getElementById("osmAuditSummary");
+  const tbody = document.getElementById("osmAuditBody");
+  if (!sumEl || !tbody) return;
+  if (!rows.length) {
+    sumEl.innerHTML = '<em>OSM corridor walkshed audit not attached in this snapshot.</em> Run: <code class="mono">.venv/bin/python lab/osm_corridor_audit.py --streets-geojson &lt;PATH&gt;</code>';
+    tbody.innerHTML = '<tr><td colspan="6" class="note">No OSM street-network walkshed audit rows in this snapshot.</td></tr>';
+    return;
+  }
+  const attr = rows[0].attribution || "© OpenStreetMap contributors (ODbL-1.0)";
+  const avgPenalty = (
+    rows.reduce((acc, r) => acc + Number(r.barrier_penalty_pct || 0), 0) / rows.length
+  ).toFixed(1);
+  sumEl.innerHTML = `<strong>${rows.length} corridor-ring audits</strong> · Mean barrier penalty: <strong>-${avgPenalty}%</strong> catchment vs. Euclidean circles · <span>${escHtml(attr)}</span>`;
+  tbody.innerHTML = rows.map(r => {
+    const label = r.label || r.preset_id || "—";
+    const ring = r.radius_m != null ? `${r.radius_m} m` : "—";
+    const stops = r.snapped_stops_count ?? r.stops_snapped ?? "—";
+    const eucKm2 = r.euclidean_area_km2 != null
+      ? Number(r.euclidean_area_km2).toFixed(2)
+      : (r.euclidean_area_m2 != null ? (Number(r.euclidean_area_m2) / 1e6).toFixed(2) : "—");
+    const netKm2 = r.network_area_km2 != null
+      ? Number(r.network_area_km2).toFixed(2)
+      : (r.network_area_m2 != null ? (Number(r.network_area_m2) / 1e6).toFixed(2) : "—");
+    const pen = r.barrier_penalty_pct != null ? `-${Number(r.barrier_penalty_pct).toFixed(1)}%` : "—";
+    return `<tr>
+      <td><strong>${escHtml(label)}</strong></td>
+      <td>${escHtml(ring)}</td>
+      <td>${escHtml(stops)}</td>
+      <td>${escHtml(eucKm2)}</td>
+      <td>${escHtml(netKm2)}</td>
+      <td><span class="pct-pill pct-gap">${escHtml(pen)}</span></td>
+    </tr>`;
+  }).join("");
 }
 
 function renderFeederAudit(rows) {
@@ -1590,6 +1634,17 @@ def make_handler(
                         self._send_json([])
                         return
                     self._send_json(fetch_dicts("SELECT * FROM feeder_audit"))
+                    return
+
+                if parsed.path == "/api/osm-walkshed-audit":
+                    if "osm_walkshed_audit" not in get_tables():
+                        self._send_json([])
+                        return
+                    self._send_json(
+                        fetch_dicts(
+                            "SELECT * FROM osm_walkshed_audit ORDER BY preset_id, radius_m"
+                        )
+                    )
                     return
 
                 if parsed.path == "/api/phase2-impact":

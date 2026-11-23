@@ -138,7 +138,14 @@ def fetch_overpass_bbox(
         },
         method="POST",
     )
-    with urlopen(req, timeout=timeout_s) as resp:
+    try:
+        import ssl
+        import certifi
+
+        ssl_ctx = ssl.create_default_context(cafile=certifi.where())
+    except ImportError:
+        ssl_ctx = None
+    with urlopen(req, timeout=timeout_s, context=ssl_ctx) as resp:
         raw_payload = json.loads(resp.read().decode("utf-8"))
     return overpass_json_to_geojson(raw_payload)
 
