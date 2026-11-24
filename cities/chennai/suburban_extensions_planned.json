@@ -1,0 +1,134 @@
+{
+  "schema_version": "aster-planned-transit/v1",
+  "city_id": "in-tn-chennai",
+  "source_key": "suburban_mrts_extensions_planned",
+  "operator_id": "SRR_MRTS_EXT",
+  "lifecycle": "planned_under_construction",
+  "original_status": "planned_under_construction",
+  "disclosure": "PLANNED / UNDER-CONSTRUCTION ASSETS ONLY: MRTS Phase II Extension (Velachery – St. Thomas Mount), Kilambakkam (KCBT) Suburban Halt, Tambaram–Chengalpattu 4th Line, and Avadi–Sriperumbudur–Guduvancheri corridors are planned or under construction and must NEVER be merged into operating service metrics.",
+  "corridors": [
+    {
+      "corridor_id": "MRTS_P2_EXT",
+      "name": "MRTS Phase II Extension: Velachery – Puzhuthivakkam – Adambakkam – St. Thomas Mount",
+      "length_km": 5.0,
+      "status_note": "Elevated 5 km missing link closing the southern loop between MRTS, South Line Suburban Rail, CMRL Green Line, and CMRL Phase 2 Corridor 5 (CMRL handover approved).",
+      "lifecycle": "planned_under_construction",
+      "polyline_latlon": [
+        [12.9692, 80.2194],
+        [12.9769, 80.2072],
+        [12.9875, 80.2036],
+        [12.9953, 80.1986]
+      ]
+    },
+    {
+      "corridor_id": "SRR_SOUTH_KCBT",
+      "name": "South Line Infill & 4th Line: Kilambakkam (KCBT) Halt & Tambaram – Chengalpattu 4th Track",
+      "length_km": 31.0,
+      "status_note": "Suburban rail halt between Vandalur and Urappakkam directly serving Kalaignar Centenary Bus Terminus (KCBT) plus Tambaram–Chengalpattu 4th line capacity expansion.",
+      "lifecycle": "planned_under_construction",
+      "polyline_latlon": [
+        [12.8924, 80.0848],
+        [12.8718, 80.0755],
+        [12.8631, 80.0706]
+      ]
+    },
+    {
+      "corridor_id": "SRR_WEST_SW_RING",
+      "name": "Planned Outer Ring Rail: Avadi – Sriperumbudur – Oragadam – Guduvancheri",
+      "length_km": 60.0,
+      "status_note": "Proposed industrial suburban rail corridor linking West Line (Avadi) with Sriperumbudur and South Line (Guduvancheri).",
+      "lifecycle": "planned_under_construction",
+      "polyline_latlon": [
+        [13.1169, 80.1018],
+        [12.9675, 79.9478],
+        [12.8439, 80.0597]
+      ]
+    }
+  ],
+  "stations": [
+    {
+      "station_id": "MRTS-EXT-VLCY",
+      "station_name": "Velachery (MRTS Phase II Junction)",
+      "ir_station_code": "VLCY",
+      "corridor_id": "MRTS_P2_EXT",
+      "corridor_name": "MRTS Phase II Extension: Velachery – St. Thomas Mount",
+      "lat": 12.9692,
+      "lon": 80.2194,
+      "jurisdiction_id": "in-tn-gcc",
+      "alignment_type": "elevated",
+      "interchanges": ["MRTS", "MTC"],
+      "lifecycle": "planned_under_construction",
+      "original_status": "planned_under_construction"
+    },
+    {
+      "station_id": "MRTS-EXT-PZVK",
+      "station_name": "Puzhuthivakkam (MRTS Extension)",
+      "ir_station_code": "PZVK",
+      "corridor_id": "MRTS_P2_EXT",
+      "corridor_name": "MRTS Phase II Extension: Velachery – St. Thomas Mount",
+      "lat": 12.9769,
+      "lon": 80.2072,
+      "jurisdiction_id": "in-tn-gcc",
+      "alignment_type": "elevated",
+      "interchanges": ["CMRL_P2_C5", "MTC"],
+      "lifecycle": "planned_under_construction",
+      "original_status": "planned_under_construction"
+    },
+    {
+      "station_id": "MRTS-EXT-ADBK",
+      "station_name": "Adambakkam (MRTS Extension)",
+      "ir_station_code": "ADBK",
+      "corridor_id": "MRTS_P2_EXT",
+      "corridor_name": "MRTS Phase II Extension: Velachery – St. Thomas Mount",
+      "lat": 12.9875,
+      "lon": 80.2036,
+      "jurisdiction_id": "in-tn-gcc",
+      "alignment_type": "elevated",
+      "interchanges": ["CMRL_P2_C5", "MTC"],
+      "lifecycle": "planned_under_construction",
+      "original_status": "planned_under_construction"
+    },
+    {
+      "station_id": "MRTS-EXT-STM",
+      "station_name": "St. Thomas Mount (MRTS ↔ Suburban ↔ Metro Hub)",
+      "ir_station_code": "STM",
+      "corridor_id": "MRTS_P2_EXT",
+      "corridor_name": "MRTS Phase II Extension: Velachery – St. Thomas Mount",
+      "lat": 12.9953,
+      "lon": 80.1986,
+      "jurisdiction_id": "in-tn-cma-other",
+      "alignment_type": "elevated",
+      "interchanges": ["SRR_SOUTH", "CMRL_P1_GREEN", "CMRL_P2_C5", "MRTS"],
+      "lifecycle": "planned_under_construction",
+      "original_status": "planned_under_construction"
+    },
+    {
+      "station_id": "SRR-EXT-KLMB",
+      "station_name": "Kilambakkam (KCBT Suburban Rail Halt)",
+      "ir_station_code": "KLMB",
+      "corridor_id": "SRR_SOUTH_KCBT",
+      "corridor_name": "South Line Infill: Vandalur – Kilambakkam (KCBT) – Urappakkam",
+      "lat": 12.8718,
+      "lon": 80.0755,
+      "jurisdiction_id": "in-tn-cma-other",
+      "alignment_type": "at_grade",
+      "interchanges": ["SRR_SOUTH", "KCBT_MOFUSSIL_TERMINUS", "MTC"],
+      "lifecycle": "planned_under_construction",
+      "original_status": "planned_under_construction"
+    },
+    {
+      "station_id": "SRR-EXT-SRIP",
+      "station_name": "Sriperumbudur (Planned Suburban Corridor)",
+      "ir_station_code": "SRIP",
+      "corridor_id": "SRR_WEST_SW_RING",
+      "corridor_name": "Planned Outer Ring Rail: Avadi – Sriperumbudur – Guduvancheri",
+      "lat": 12.9675,
+      "lon": 79.9478,
+      "jurisdiction_id": "in-tn-cma-other",
+      "alignment_type": "at_grade",
+      "interchanges": ["SRR_WEST", "MTC"],
+      "lifecycle": "planned_under_construction",
+      "original_status": "planned_under_construction"
+    }
+  ]
+}

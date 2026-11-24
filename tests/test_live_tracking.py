@@ -13,6 +13,7 @@ from lab.gtfs_rt_poller import run_watch_loop
 from lab.timetable_search import (
     attach_timetable_tables,
     get_departing_now_board,
+    plan_journey,
     search_timetables,
 )
 from lab.viewer import make_handler
@@ -87,6 +88,95 @@ class LiveTrackingTests(unittest.TestCase):
             _, body = out_buf.getvalue().decode("utf-8").split("\r\n\r\n", 1)
             payload = json.loads(body)
             self.assertEqual(payload["mode"], "scheduled_ist_clock")
+
+    def test_ordered_stop_sequences_ir_codes_journey_planner_and_suburban_extensions(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            qual_dir = tmp_path / "qualified"
+            qual_dir.mkdir()
+
+            (qual_dir / "gtfs_stops.json").write_text(
+                json.dumps(
+                    [
+                        {"stop_id": "SRR-MSB", "stop_name": "CHENNAI BEACH JN.", "stop_lat": 13.092, "stop_lon": 80.292, "operator_id": "SRR"},
+                        {"stop_id": "SRR-GDY", "stop_name": "GUINDY", "stop_lat": 13.008, "stop_lon": 80.213, "operator_id": "SRR"},
+                        {"stop_id": "SRR-TBM", "stop_name": "TAMBARAM", "stop_lat": 12.925, "stop_lon": 80.118, "operator_id": "SRR"},
+                        {"stop_id": "SRR-VLCY", "stop_name": "VELACHERY", "stop_lat": 12.969, "stop_lon": 80.219, "operator_id": "SRR"},
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            (qual_dir / "gtfs_routes.json").write_text(
+                json.dumps(
+                    [
+                        {"route_id": "SRR-40629", "route_short_name": "40629", "route_long_name": "MSB-TBM", "operator_id": "SRR", "mode": "rail"},
+                        {"route_id": "SRR-41003", "route_short_name": "41003", "route_long_name": "MSB-VLCY", "operator_id": "SRR", "mode": "rail"},
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            (qual_dir / "gtfs_calendar.json").write_text(
+                json.dumps([{"service_id": "SRR-WD", "monday": 1, "tuesday": 1, "wednesday": 1, "thursday": 1, "friday": 1, "saturday": 1, "sunday": 1}]),
+                encoding="utf-8",
+            )
+            with (qual_dir / "gtfs_stop_departures.csv").open("w", newline="", encoding="utf-8") as f:
+                w = csv.writer(f)
+                w.writerow(["stop_id", "trip_id", "route_id", "service_id", "operator_id", "mode", "lifecycle", "departure_seconds"])
+                # South Line trip: MSB (08:00) -> GDY (08:25) -> TBM (08:50)
+                w.writerow(["SRR-MSB", "T_S1", "SRR-40629", "SRR-WD", "SRR", "rail", "operating", 28800])
+                w.writerow(["SRR-GDY", "T_S1", "SRR-40629", "SRR-WD", "SRR", "rail", "operating", 30300])
+                w.writerow(["SRR-TBM", "T_S1", "SRR-40629", "SRR-WD", "SRR", "rail", "operating", 31800])
+                # MRTS trip: MSB (09:05) -> VLCY (09:45)
+                w.writerow(["SRR-MSB", "T_M1", "SRR-41003", "SRR-WD", "SRR", "rail", "operating", 32700])
+                w.writerow(["SRR-VLCY", "T_M1", "SRR-41003", "SRR-WD", "SRR", "rail", "operating", 35100])
+
+            db_path = tmp_path / "lab.duckdb"
+            attach_timetable_tables(db_path, qual_dir)
+
+            # 1. Verify South Line ordered stops, IR station codes, and adjacent stops
+            south = search_timetables(db_path, "South Line", day_type="weekday", now_sec=28000)
+            self.assertGreaterEqual(len(south["routes"]), 1)
+            seq = south["routes"][0]["ordered_stops"]
+            self.assertEqual([s["ir_station_code"] for s in seq], ["MSB", "GDY", "TBM"])
+            self.assertEqual(seq[1]["prev_stop_name"], "CHENNAI BEACH JN.")
+            self.assertEqual(seq[1]["next_stop_name"], "TAMBARAM")
+
+            # 2. Verify searching by IR code "TBM" returns IR code and Long-Distance Rail badge
+            tbm = search_timetables(db_path, "TBM", day_type="weekday", now_sec=28000)
+            self.assertEqual(tbm["stops"][0]["ir_station_code"], "TBM")
+            self.assertTrue(any(b["type"] == "rail_hub" for b in tbm["stops"][0]["interchange_badges"]))
+
+            # 3. Verify direct journey planner (MSB -> TBM) and 1-transfer journey planner (TBM -> VLCY via MSB)
+            j_direct = plan_journey(db_path, "MSB", "TBM", day_type="weekday", now_sec=28000)
+            self.assertGreaterEqual(len(j_direct["journeys"]), 1)
+            self.assertEqual(j_direct["journeys"][0]["transfers"], 0)
+            self.assertEqual(j_direct["journeys"][0]["next_departure_ist"], "08:00")
+
+            j_xfer = plan_journey(db_path, "TBM", "VLCY", day_type="weekday", now_sec=28000)
+            self.assertTrue(any(j["transfers"] == 1 for j in j_xfer["journeys"]))
+
+            # 4. Verify /api/journey-plan and /api/suburban-extensions viewer endpoints
+            handler_cls = make_handler(db_path, PRESETS_PATH)
+            for req_path in ("/api/journey-plan?from=MSB&to=TBM&day_type=weekday", "/api/suburban-extensions"):
+                out_buf = io.BytesIO()
+                h = handler_cls.__new__(handler_cls)
+                h.path = req_path
+                h.request_version = "HTTP/1.1"
+                h.requestline = f"GET {req_path} HTTP/1.1"
+                h.client_address = ("127.0.0.1", 0)
+                h.command = "GET"
+                h.headers = {}
+                h.rfile = io.BytesIO()
+                h.wfile = out_buf
+                h.close_connection = True
+                h.do_GET()
+                _, body = out_buf.getvalue().decode("utf-8").split("\r\n\r\n", 1)
+                doc = json.loads(body)
+                if "suburban-extensions" in req_path:
+                    self.assertEqual(doc["lifecycle"], "planned_under_construction")
+                    self.assertGreaterEqual(len(doc["stations"]), 5)
+                else:
+                    self.assertGreaterEqual(len(doc["journeys"]), 1)
 
 
 if __name__ == "__main__":

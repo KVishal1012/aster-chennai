@@ -182,6 +182,7 @@ HTML_PAGE = """<!doctype html>
           <label class="toggle"><input type="checkbox" id="cmaToggle" /> CMA Boundary</label>
           <label class="toggle"><input type="checkbox" id="cmaGridToggle" /> Outer CMA 1 km² Grid</label>
           <label class="toggle"><input type="checkbox" id="phase2Toggle" /> CMRL Phase 2 (Planned)</label>
+          <label class="toggle"><input type="checkbox" id="suburbanExtToggle" /> Suburban &amp; MRTS Ext (Planned)</label>
           <label class="toggle"><input type="checkbox" id="feederLoopsToggle" /> Proposed Feeders (OR-Tools)</label>
           <label class="toggle"><input type="checkbox" id="departingNowToggle" /> Departing Now (IST)</label>
           <label class="toggle"><input type="checkbox" id="congestionToggle" /> Live Congestion (RT)</label>
@@ -224,7 +225,7 @@ HTML_PAGE = """<!doctype html>
       </div>
       <div id="tab-timetable" class="scroll" style="display:none;">
         <div class="toolbar">
-          <input id="ttQuery" type="search" placeholder="Enter bus/train no. (29A, 21G, Blue Line) or area/stop (Adyar, Guindy, வேளச்சேரி)…" />
+          <input id="ttQuery" type="search" placeholder="Bus/train no. (29A, 21G, 40001), line (South Line, Blue Line), IR code (TBM, VLCY), or area…" />
           <select id="ttDaySel" aria-label="Timetable Day">
             <option value="weekday" selected>Weekday</option>
             <option value="saturday">Saturday</option>
@@ -234,16 +235,39 @@ HTML_PAGE = """<!doctype html>
           <button id="ttNowBtn" class="btn" type="button" style="color:var(--good);">⏱ Departing Next 30m (IST)</button>
         </div>
         <div class="chips" id="ttExampleChips">
-          <button class="chip" data-tt="29A" type="button">Bus 29A</button>
+          <button class="chip" data-tt="South Line" type="button" style="border-color:#059669;">S · South Line</button>
+          <button class="chip" data-tt="North Line" type="button" style="border-color:#ef4444;">N · North Line</button>
+          <button class="chip" data-tt="West Line" type="button" style="border-color:#22c55e;">W · West Line</button>
+          <button class="chip" data-tt="South West Line" type="button" style="border-color:#f97316;">SW · South West Line</button>
+          <button class="chip" data-tt="MRTS Line" type="button" style="border-color:#d97706;">M · MRTS Line</button>
+          <button class="chip" data-tt="Blue Line" type="button" style="border-color:#9333ea;">Metro Blue Line</button>
+          <button class="chip" data-tt="Green Line" type="button" style="border-color:#10b981;">Metro Green Line</button>
           <button class="chip" data-tt="21G" type="button">Bus 21G</button>
-          <button class="chip" data-tt="Blue Line" type="button">Metro Blue Line</button>
-          <button class="chip" data-tt="MRTS" type="button">MRTS Train</button>
-          <button class="chip" data-tt="Adyar" type="button">Adyar</button>
-          <button class="chip" data-tt="Guindy" type="button">Guindy</button>
-          <button class="chip" data-tt="Velachery" type="button">Velachery</button>
+          <button class="chip" data-tt="29A" type="button">Bus 29A</button>
+          <button class="chip" data-tt="TBM" type="button">Tambaram (TBM)</button>
+          <button class="chip" data-tt="VLCY" type="button">Velachery (VLCY)</button>
           <button class="chip" data-tt="தி. நகர்" type="button">தி. நகர் (T. Nagar)</button>
         </div>
-        <div id="ttStatus" class="note" style="margin-bottom:8px;">Type a bus/train number, route name, or neighbourhood above (or click a quick chip) to view scheduled departure times.</div>
+        <div class="note-form" style="margin-bottom:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <strong style="font-size:12px; color:var(--accent);">⇄ Point-to-Point Journey &amp; Next-Train Planner (From → To)</strong>
+            <span class="note" style="margin:0;">Direct &amp; 1-transfer multimodal routes with live IST departure countdowns</span>
+          </div>
+          <div class="note-form-row">
+            <input id="jpFromInput" type="text" placeholder="From station / stop / IR code (e.g. Tambaram, TBM)…" style="flex:1; min-width:140px;" />
+            <button id="jpSwapBtn" class="btn" type="button" title="Swap From and To">⇄</button>
+            <input id="jpToInput" type="text" placeholder="To station / stop / IR code (e.g. Guindy, Velachery, Airport)…" style="flex:1; min-width:140px;" />
+            <button id="jpPlanBtn" class="btn" type="button" style="color:var(--good);">Plan Journey (IST)</button>
+          </div>
+          <div class="chips" id="jpExampleChips" style="margin-bottom:0;">
+            <button class="chip" data-from="Tambaram" data-to="Guindy" type="button">Tambaram → Guindy</button>
+            <button class="chip" data-from="Tambaram" data-to="Velachery" type="button">Tambaram → Velachery</button>
+            <button class="chip" data-from="Wimco Nagar" data-to="Airport" type="button">Wimco Nagar → Airport</button>
+            <button class="chip" data-from="Chennai Beach" data-to="Tiruvanmiyur" type="button">Beach → Tiruvanmiyur</button>
+            <button class="chip" data-from="Adyar" data-to="T. Nagar" type="button">Adyar → T. Nagar</button>
+          </div>
+        </div>
+        <div id="ttStatus" class="note" style="margin-bottom:8px;">Type a bus/train number, line name, IR station code (TBM, MSB, VLCY), or plan an Origin → Destination journey above.</div>
         <div id="ttResults"></div>
       </div>
       <div id="tab-wards" class="scroll">
@@ -583,6 +607,9 @@ function zoomToWard(wardNo) {
 }
 
 let ttHighlightMarker = null;
+let journeyRouteLayer = null;
+let lastTimetableRoutes = [];
+let lastPlannedJourneys = [];
 
 function zoomToStopLatLon(lat, lon, label) {
   initMap();
@@ -598,13 +625,189 @@ function zoomToStopLatLon(lat, lon, label) {
   }).bindPopup(`<strong>${escHtml(label)}</strong>`).addTo(map).openPopup();
 }
 
+function renderBadgesHtml(badges, irCode) {
+  let out = "";
+  if (irCode) {
+    out += `<span class="pill" style="background:#1e3a8a; color:#93c5fd; border:1px solid #3b82f6;">IR: ${escHtml(irCode)}</span>`;
+  }
+  (badges || []).forEach(b => {
+    const bg = b.type === "airport" ? "rgba(245,158,11,0.2)" : b.type === "metro" ? "rgba(147,51,234,0.22)" : b.type === "rail_hub" ? "rgba(56,189,248,0.18)" : "rgba(16,185,129,0.18)";
+    const fg = b.type === "airport" ? "#fbbf24" : b.type === "metro" ? "#d8b4fe" : b.type === "rail_hub" ? "#7dd3fc" : "#6ee7b7";
+    out += `<span class="pill" style="background:${bg}; color:${fg};">${escHtml(b.label)}</span>`;
+  });
+  return out;
+}
+
+function setJourneyEndpoint(which, val) {
+  const el = document.getElementById(which === "from" ? "jpFromInput" : "jpToInput");
+  if (el) {
+    el.value = val;
+    el.focus();
+  }
+  const fVal = (document.getElementById("jpFromInput").value || "").trim();
+  const tVal = (document.getElementById("jpToInput").value || "").trim();
+  if (fVal && tVal && fVal.toLowerCase() !== tVal.toLowerCase()) {
+    runJourneyPlanner();
+  }
+}
+
+function plotRouteSequenceOnMap(routeIdx) {
+  initMap();
+  if (!map) return;
+  const r = lastTimetableRoutes[routeIdx];
+  if (!r || !Array.isArray(r.ordered_stops) || !r.ordered_stops.length) return;
+  if (journeyRouteLayer) {
+    map.removeLayer(journeyRouteLayer);
+    journeyRouteLayer = null;
+  }
+  journeyRouteLayer = L.layerGroup();
+  const color = OP_COLORS[r.operator_id] || "#38bdf8";
+  const latlngs = r.ordered_stops.map(s => [s.stop_lat, s.stop_lon]);
+  L.polyline(latlngs, {
+    color,
+    weight: 4.5,
+    opacity: 0.92
+  }).bindTooltip(`<strong>${escHtml(r.route_short_name)}</strong> · ${escHtml(r.route_long_name)}`).addTo(journeyRouteLayer);
+  r.ordered_stops.forEach((s, i) => {
+    const isEnd = i === 0 || i === r.ordered_stops.length - 1;
+    const hasXfer = (s.interchange_badges || []).length > 0;
+    const codeTxt = s.ir_station_code ? ` [${s.ir_station_code}]` : "";
+    const adjTxt = `${s.prev_stop_name ? "← " + escHtml(s.prev_stop_name) : "Terminus"} | ${s.next_stop_name ? escHtml(s.next_stop_name) + " →" : "Terminus"}`;
+    L.circleMarker([s.stop_lat, s.stop_lon], {
+      radius: isEnd ? 8 : hasXfer ? 6.5 : 5,
+      color: isEnd ? "#facc15" : hasXfer ? "#38bdf8" : "#ffffff",
+      fillColor: color,
+      fillOpacity: 0.96,
+      weight: isEnd || hasXfer ? 2.4 : 1.5
+    })
+      .bindPopup(`<strong>#${s.seq_no} ${escHtml(s.stop_name)}${escHtml(codeTxt)}</strong> (+${s.offset_minutes}m)<br/><span class="note">${adjTxt}</span>`)
+      .bindTooltip(`#${s.seq_no} ${escHtml(s.stop_name)}${escHtml(codeTxt)}`)
+      .addTo(journeyRouteLayer);
+  });
+  journeyRouteLayer.addTo(map);
+  if (latlngs.length > 1) {
+    map.fitBounds(L.latLngBounds(latlngs), { padding: [26, 26] });
+  }
+}
+
+function plotJourneyOnMap(journeyIdx) {
+  initMap();
+  if (!map) return;
+  const j = lastPlannedJourneys[journeyIdx];
+  if (!j || !Array.isArray(j.legs) || !j.legs.length) return;
+  if (journeyRouteLayer) {
+    map.removeLayer(journeyRouteLayer);
+    journeyRouteLayer = null;
+  }
+  journeyRouteLayer = L.layerGroup();
+  const allCoords = [];
+  j.legs.forEach((leg, legIdx) => {
+    const color = OP_COLORS[leg.operator_id] || (legIdx === 0 ? "#38bdf8" : "#a855f7");
+    const coords = (leg.stops || []).map(s => [s.stop_lat, s.stop_lon]);
+    coords.forEach(c => allCoords.push(c));
+    if (coords.length > 1) {
+      L.polyline(coords, {
+        color,
+        weight: 5,
+        opacity: 0.94,
+        dashArray: legIdx > 0 ? "8, 5" : null
+      })
+        .bindTooltip(`Leg ${legIdx + 1}: ${escHtml(leg.operator_id)} ${escHtml(leg.route_short_name)} (~${leg.travel_minutes} min)`)
+        .addTo(journeyRouteLayer);
+    }
+    (leg.stops || []).forEach((s, si) => {
+      const isOrigin = legIdx === 0 && si === 0;
+      const isDest = legIdx === j.legs.length - 1 && si === leg.stops.length - 1;
+      const isXfer = !isOrigin && !isDest && (si === 0 || si === leg.stops.length - 1);
+      const codeTxt = s.ir_station_code ? ` [${s.ir_station_code}]` : "";
+      L.circleMarker([s.stop_lat, s.stop_lon], {
+        radius: isOrigin || isDest ? 8.5 : isXfer ? 7.5 : 5,
+        color: isOrigin ? "#22c55e" : isDest ? "#f43f5e" : isXfer ? "#facc15" : "#ffffff",
+        fillColor: isOrigin ? "#16a34a" : isDest ? "#e11d48" : isXfer ? "#eab308" : color,
+        fillOpacity: 0.96,
+        weight: 2.2
+      })
+        .bindPopup(`<strong>${escHtml(s.stop_name)}${escHtml(codeTxt)}</strong><br/>${escHtml(leg.operator_id)} · ${escHtml(leg.route_short_name)}`)
+        .bindTooltip(`${escHtml(s.stop_name)}${escHtml(codeTxt)}`)
+        .addTo(journeyRouteLayer);
+    });
+  });
+  journeyRouteLayer.addTo(map);
+  if (allCoords.length > 1) {
+    map.fitBounds(L.latLngBounds(allCoords), { padding: [28, 28] });
+  }
+}
+
+async function runJourneyPlanner() {
+  const fromQ = (document.getElementById("jpFromInput").value || "").trim();
+  const toQ = (document.getElementById("jpToInput").value || "").trim();
+  const day = document.getElementById("ttDaySel").value;
+  const statusEl = document.getElementById("ttStatus");
+  const resEl = document.getElementById("ttResults");
+  if (!fromQ || !toQ) {
+    statusEl.textContent = "Enter both a From origin and a To destination stop, area, or IR station code (e.g. Tambaram → Guindy).";
+    return;
+  }
+  statusEl.textContent = `Planning journey from "${fromQ}" to "${toQ}" (${day}, IST clock)…`;
+  const data = await (
+    await fetch(`/api/journey-plan?from=${encodeURIComponent(fromQ)}&to=${encodeURIComponent(toQ)}&day_type=${encodeURIComponent(day)}`)
+  ).json();
+  const journeys = data.journeys || [];
+  lastPlannedJourneys = journeys;
+  if (!journeys.length) {
+    statusEl.textContent = `No direct or 1-transfer scheduled journey found between "${fromQ}" and "${toQ}". Try major station names or IR codes (e.g. Tambaram, Guindy, Velachery, Central).`;
+    resEl.innerHTML = "";
+    return;
+  }
+  statusEl.innerHTML = `<strong>⇄ Found ${journeys.length} journey option(s) for "${escHtml(fromQ)}" → "${escHtml(toQ)}"</strong> · Chennai Clock: <strong>${escHtml(data.current_ist_time || "IST")}</strong> <span class="badge">Scheduled Timetable (IST) · Not Live GPS</span>`;
+  resEl.innerHTML = journeys.map((j, idx) => {
+    const xferBadge = j.transfers === 0
+      ? '<span class="pct-pill pct-high">Direct (0 Transfers)</span>'
+      : `<span class="pct-pill pct-mid">1 Transfer @ ${escHtml(j.transfer_hub ? j.transfer_hub.hub_name : "Hub")}</span>`;
+    const legsHtml = (j.legs || []).map((leg, lIdx) => {
+      const color = OP_COLORS[leg.operator_id] || "#38bdf8";
+      const fCode = leg.from_ir_code ? ` [${leg.from_ir_code}]` : "";
+      const tCode = leg.to_ir_code ? ` [${leg.to_ir_code}]` : "";
+      const nextChips = (leg.next_departures && leg.next_departures.length)
+        ? `<div style="margin-top:4px;"><span class="pct-pill pct-high" style="margin-right:4px;">Next (IST):</span> <span class="mono" style="color:#34d399;">${leg.next_departures.join(" · ")}</span> · <span class="note">Est. Arrival: <strong>${escHtml(leg.estimated_arrival_hhmm || "—")}</strong></span></div>`
+        : "";
+      const chainHtml = (leg.stops || []).map((s, si) => {
+        const c = s.ir_station_code ? ` <span class="mono" style="color:#93c5fd;">[${escHtml(s.ir_station_code)}]</span>` : "";
+        return `<span class="chip" style="padding:2px 7px; font-size:10.5px;" onclick="zoomToStopLatLon(${s.stop_lat}, ${s.stop_lon}, '${escHtml(s.stop_name)}')">${si + 1}. ${escHtml(s.stop_name)}${c}</span>`;
+      }).join(' <span style="color:var(--muted);">→</span> ');
+      const xferDivider = (lIdx === 0 && j.transfer_hub)
+        ? `<div style="margin:6px 0; padding:5px 9px; border-radius:6px; background:rgba(251,191,36,0.12); border:1px dashed rgba(251,191,36,0.45); font-size:11px; color:#fde68a;">⇄ <strong>Multimodal Transfer @ ${escHtml(j.transfer_hub.hub_name)}</strong> (${escHtml(j.transfer_hub.arrive_stop_name)} → ${escHtml(j.transfer_hub.depart_stop_name)}, ~${j.transfer_hub.transfer_minutes} min walk)</div>`
+        : "";
+      return `
+        <div style="margin-top:6px; padding-top:6px; border-top:1px solid #1e2947;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+            <div><span class="pill" style="background:${color}; color:#fff;">${escHtml(leg.operator_id)} · ${escHtml(leg.route_short_name)}</span> <strong>${escHtml(leg.from_stop_name)}${escHtml(fCode)} → ${escHtml(leg.to_stop_name)}${escHtml(tCode)}</strong></div>
+            <span class="note">${leg.stops_count} stops · ~${leg.travel_minutes} min</span>
+          </div>
+          ${nextChips}
+          <div style="margin-top:6px; display:flex; flex-wrap:wrap; align-items:center; gap:4px;">${chainHtml}</div>
+        </div>
+        ${xferDivider}
+      `;
+    }).join("");
+    return `<div class="compare-card" style="margin-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+        <div>${xferBadge} <strong>~${j.total_travel_minutes} min total</strong> <span class="note">(${j.total_stops} stops · Dep ${escHtml(j.next_departure_ist || "—")} → Arr ${escHtml(j.estimated_arrival_ist || "—")} IST)</span></div>
+        <button type="button" class="brief-btn" onclick="plotJourneyOnMap(${idx})">🗺️ Show Journey on Map</button>
+      </div>
+      ${legsHtml}
+    </div>`;
+  }).join("");
+  plotJourneyOnMap(0);
+}
+
 async function runTimetableSearch() {
   const q = (document.getElementById("ttQuery").value || "").trim();
   const day = document.getElementById("ttDaySel").value;
   const statusEl = document.getElementById("ttStatus");
   const resEl = document.getElementById("ttResults");
   if (!q) {
-    statusEl.textContent = "Enter a bus/train number, route name, or neighbourhood to search.";
+    statusEl.textContent = "Enter a bus/train number, line name, IR station code (TBM, VLCY), or neighbourhood to search.";
     resEl.innerHTML = "";
     return;
   }
@@ -612,6 +815,7 @@ async function runTimetableSearch() {
   const data = await (await fetch(`/api/timetable?q=${encodeURIComponent(q)}&day_type=${encodeURIComponent(day)}`)).json();
   const routes = data.routes || [];
   const stops = data.stops || [];
+  lastTimetableRoutes = routes;
   if (!routes.length && !stops.length) {
     statusEl.textContent = `No routes or stops found matching "${q}" on ${day}.`;
     resEl.innerHTML = "";
@@ -620,18 +824,35 @@ async function runTimetableSearch() {
   statusEl.textContent = `Found ${routes.length} matching route(s) and ${stops.length} stop(s) for "${q}" (${day}). Scheduled static timetable (scheduled ≠ observed).`;
   let html = "";
   if (routes.length) {
-    html += `<h4 style="margin:6px 0;">Matching Bus / Train Routes (${routes.length})</h4>`;
-    html += routes.map(r => {
+    html += `<h4 style="margin:6px 0;">Matching Bus / Train Lines &amp; Routes (${routes.length})</h4>`;
+    html += routes.map((r, rIdx) => {
       const color = OP_COLORS[r.operator_id] || "#38bdf8";
       const hwTxt = r.avg_headway_min != null ? `Every ~${r.avg_headway_min} min` : `${r.daily_departures} trips/day`;
+      const seqStops = r.ordered_stops || [];
+      const seqHtml = seqStops.length ? `
+        <div style="margin-top:8px; padding:7px 9px; background:#0b1020; border:1px solid #1e2947; border-radius:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
+            <strong style="font-size:11px; color:var(--accent);">Ordered Stop Sequence (${seqStops.length} stops · Terminus → Terminus)</strong>
+            <button type="button" class="brief-btn" onclick="plotRouteSequenceOnMap(${rIdx})">🗺️ Plot Line on Map</button>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px;">
+            ${seqStops.map(sq => {
+              const irTxt = sq.ir_station_code ? ` <span class="mono" style="color:#93c5fd;">[${escHtml(sq.ir_station_code)}]</span>` : "";
+              const bIcons = (sq.interchange_badges || []).map(b => b.label.split(" ")[0]).join("");
+              const adjTip = `${sq.prev_stop_name ? "← " + sq.prev_stop_name : "Start"} | ${sq.next_stop_name ? sq.next_stop_name + " →" : "End"} (+${sq.offset_minutes}m)`;
+              return `<span class="chip" style="padding:2px 7px; font-size:10.5px;" title="${escHtml(adjTip)}" onclick="zoomToStopLatLon(${sq.stop_lat}, ${sq.stop_lon}, '${escHtml(sq.stop_name)}')">${sq.seq_no}. ${escHtml(sq.stop_name)}${irTxt}${bIcons ? " " + bIcons : ""}</span>`;
+            }).join(' <span style="color:var(--muted);">→</span> ')}
+          </div>
+        </div>
+      ` : "";
       const stopsHtml = (r.sample_stops || []).map(s => {
         const nextRow = (s.next_departures && s.next_departures.length)
           ? `<div style="margin-top:4px;"><span class="pct-pill pct-high" style="margin-right:4px;">Next (IST):</span> <span class="mono" style="color:#34d399;">${s.next_departures.join(" · ")}</span></div>`
           : "";
         return `
         <div style="margin-top:6px; padding-top:6px; border-top:1px solid #1e2947;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span><strong>${escHtml(s.stop_name)}</strong> <span class="note">(${s.first_departure}–${s.last_departure}, ${s.dep_count} departures)</span></span>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
+            <span><strong>${escHtml(s.stop_name)}</strong> ${renderBadgesHtml(s.interchange_badges, s.ir_station_code)} <span class="note">(${s.first_departure}–${s.last_departure}, ${s.dep_count} departures)</span></span>
             <button type="button" class="brief-btn" onclick="zoomToStopLatLon(${s.stop_lat}, ${s.stop_lon}, '${escHtml(s.stop_name)}')">Map</button>
           </div>
           ${nextRow}
@@ -643,13 +864,24 @@ async function runTimetableSearch() {
           <div><span class="pill" style="background:${color}; color:#fff;">${escHtml(r.operator_id)} · ${escHtml(r.route_short_name)}</span> <strong>${escHtml(r.route_long_name)}</strong></div>
           <span class="pct-pill pct-high">${hwTxt} · ${r.first_departure}–${r.last_departure}</span>
         </div>
+        ${seqHtml}
         ${stopsHtml}
       </div>`;
     }).join("");
   }
   if (stops.length) {
-    html += `<h4 style="margin:12px 0 6px;">Stops &amp; Area Timetables (${stops.length})</h4>`;
+    html += `<h4 style="margin:12px 0 6px;">Stations, Stops &amp; Area Timetables (${stops.length})</h4>`;
     html += stops.map(st => {
+      const badgesHtml = renderBadgesHtml(st.interchange_badges, st.ir_station_code);
+      const adjHtml = (st.adjacent_stops && st.adjacent_stops.length)
+        ? `<div style="margin:6px 0; display:flex; flex-direction:column; gap:4px;">` + st.adjacent_stops.map(a => `
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#0b1020; border:1px solid #1e2947; border-radius:6px; padding:4px 8px; font-size:11px;">
+              <span style="color:var(--muted);">← ${a.prev_stop_name ? `<a href="#" class="brief-link" onclick="document.getElementById('ttQuery').value='${escHtml(a.prev_stop_name)}'; runTimetableSearch(); return false;">${escHtml(a.prev_stop_name)}</a>` : "<em>Terminus</em>"}</span>
+              <span class="pill" style="margin:0;">${escHtml(a.route_short_name)}</span>
+              <span style="color:var(--muted);">${a.next_stop_name ? `<a href="#" class="brief-link" onclick="document.getElementById('ttQuery').value='${escHtml(a.next_stop_name)}'; runTimetableSearch(); return false;">${escHtml(a.next_stop_name)}</a>` : "<em>Terminus</em>"} →</span>
+            </div>
+          `).join("") + `</div>`
+        : "";
       const rRows = (st.routes || []).map(r => {
         const color = OP_COLORS[r.operator_id] || "#38bdf8";
         const hw = r.avg_headway_min != null ? `~${r.avg_headway_min}m` : `${r.dep_count}/day`;
@@ -663,10 +895,15 @@ async function runTimetableSearch() {
         </tr>`;
       }).join("");
       return `<div class="compare-card" style="margin-bottom:10px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <strong>📍 ${escHtml(st.stop_name)} <span class="note">(${escHtml(st.stop_id)})</span></strong>
-          <button type="button" class="brief-btn" onclick="zoomToStopLatLon(${st.stop_lat}, ${st.stop_lon}, '${escHtml(st.stop_name)}')">Zoom on Map</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+          <div><strong>📍 ${escHtml(st.stop_name)} <span class="note">(${escHtml(st.stop_id)})</span></strong> ${badgesHtml}</div>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="brief-btn" onclick="setJourneyEndpoint('from', '${escHtml(st.stop_name)}')">Journey from here</button>
+            <button type="button" class="brief-btn" onclick="setJourneyEndpoint('to', '${escHtml(st.stop_name)}')">Journey to here</button>
+            <button type="button" class="brief-btn" onclick="zoomToStopLatLon(${st.stop_lat}, ${st.stop_lon}, '${escHtml(st.stop_name)}')">Zoom on Map</button>
+          </div>
         </div>
+        ${adjHtml}
         <table>
           <thead><tr><th>Route</th><th>Hours / Freq</th><th>Sample Departures (HH:MM)</th></tr></thead>
           <tbody>${rRows}</tbody>
@@ -675,6 +912,9 @@ async function runTimetableSearch() {
     }).join("");
   }
   resEl.innerHTML = html;
+  if (routes.length && routes[0].ordered_stops && routes[0].ordered_stops.length > 1) {
+    plotRouteSequenceOnMap(0);
+  }
 }
 
 let departingNowLayer = null;
@@ -1109,6 +1349,62 @@ async function updatePhase2Layer() {
   }
 }
 
+let suburbanExtData = null;
+let suburbanExtLayer = null;
+
+async function updateSuburbanExtLayer() {
+  initMap();
+  if (!map) return;
+  if (suburbanExtLayer) {
+    map.removeLayer(suburbanExtLayer);
+    suburbanExtLayer = null;
+  }
+  const toggle = document.getElementById("suburbanExtToggle");
+  const banner = document.getElementById("phase2Disclosure");
+  if (!toggle || !toggle.checked) {
+    if (!document.getElementById("phase2Toggle").checked && banner) banner.style.display = "none";
+    return;
+  }
+  if (!suburbanExtData) {
+    suburbanExtData = await (await fetch("/api/suburban-extensions")).json();
+  }
+  const disclosure = suburbanExtData.disclosure || "PLANNED / UNDER CONSTRUCTION — excluded from operating transit metrics.";
+  if (banner) {
+    banner.textContent = disclosure;
+    banner.style.display = "block";
+  }
+  suburbanExtLayer = L.layerGroup();
+  (suburbanExtData.corridors || []).forEach(c => {
+    if (Array.isArray(c.polyline_latlon) && c.polyline_latlon.length > 1) {
+      L.polyline(c.polyline_latlon, {
+        color: "#f59e0b",
+        weight: 4,
+        opacity: 0.92,
+        dashArray: "8, 6"
+      })
+        .bindTooltip(`<strong>${escHtml(c.name)}</strong> (${c.length_km} km)<br/><em>PLANNED / UNDER CONSTRUCTION</em><br/>${escHtml(c.status_note || "")}`)
+        .addTo(suburbanExtLayer);
+    }
+  });
+  (suburbanExtData.stations || []).forEach(st => {
+    const codeTxt = st.ir_station_code ? ` [${st.ir_station_code}]` : "";
+    const xfers = Array.isArray(st.interchanges) && st.interchanges.length ? `Interchanges: ${st.interchanges.join(", ")}<br/>` : "";
+    const tip = `<strong>${escHtml(st.station_name)}${escHtml(codeTxt)}</strong> (${escHtml(st.corridor_id)})<br/>${xfers}<em>PLANNED / UNDER CONSTRUCTION</em><br/>${escHtml(disclosure)}`;
+    L.circleMarker([st.lat, st.lon], {
+      radius: 7,
+      color: "#f59e0b",
+      fillColor: "#0b1020",
+      fillOpacity: 0.92,
+      weight: 2.5,
+      dashArray: "3, 2"
+    })
+      .bindTooltip(tip)
+      .bindPopup(tip)
+      .addTo(suburbanExtLayer);
+  });
+  suburbanExtLayer.addTo(map);
+}
+
 let congestionData = null;
 let congestionLayer = null;
 
@@ -1320,6 +1616,7 @@ function drawMap() {
   if (document.getElementById("cmaToggle").checked) updateCmaLayer();
   if (document.getElementById("cmaGridToggle") && document.getElementById("cmaGridToggle").checked) updateCmaGridLayer();
   if (document.getElementById("phase2Toggle").checked) updatePhase2Layer();
+  if (document.getElementById("suburbanExtToggle") && document.getElementById("suburbanExtToggle").checked) updateSuburbanExtLayer();
   if (document.getElementById("feederLoopsToggle") && document.getElementById("feederLoopsToggle").checked) updateFeederLoopsLayer();
   if (document.getElementById("departingNowToggle") && document.getElementById("departingNowToggle").checked) updateDepartingNowLayer();
   if (document.getElementById("congestionToggle").checked) updateCongestionLayer();
@@ -1338,6 +1635,7 @@ document.getElementById("basemapSel").onchange = () => { applyBasemap(); drawMap
 document.getElementById("cmaToggle").onchange = updateCmaLayer;
 if (document.getElementById("cmaGridToggle")) document.getElementById("cmaGridToggle").onchange = updateCmaGridLayer;
 document.getElementById("phase2Toggle").onchange = updatePhase2Layer;
+if (document.getElementById("suburbanExtToggle")) document.getElementById("suburbanExtToggle").onchange = updateSuburbanExtLayer;
 if (document.getElementById("feederLoopsToggle")) document.getElementById("feederLoopsToggle").onchange = updateFeederLoopsLayer;
 if (document.getElementById("departingNowToggle")) document.getElementById("departingNowToggle").onchange = updateDepartingNowLayer;
 document.getElementById("congestionToggle").onchange = updateCongestionLayer;
@@ -1446,6 +1744,28 @@ document.querySelectorAll("#ttExampleChips .chip").forEach(btn => {
     runTimetableSearch();
   };
 });
+if (document.getElementById("jpPlanBtn")) document.getElementById("jpPlanBtn").onclick = runJourneyPlanner;
+if (document.getElementById("jpSwapBtn")) {
+  document.getElementById("jpSwapBtn").onclick = () => {
+    const fEl = document.getElementById("jpFromInput");
+    const tEl = document.getElementById("jpToInput");
+    const tmp = fEl.value;
+    fEl.value = tEl.value;
+    tEl.value = tmp;
+    if (fEl.value.trim() && tEl.value.trim()) runJourneyPlanner();
+  };
+}
+["jpFromInput", "jpToInput"].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("keydown", e => { if (e.key === "Enter") runJourneyPlanner(); });
+});
+document.querySelectorAll("#jpExampleChips .chip").forEach(btn => {
+  btn.onclick = () => {
+    document.getElementById("jpFromInput").value = btn.dataset.from || "";
+    document.getElementById("jpToInput").value = btn.dataset.to || "";
+    runJourneyPlanner();
+  };
+});
 loadAll();
 loadCongestion();
 </script>
@@ -1470,6 +1790,7 @@ def make_handler(
     presets_path: Path,
     cma_path: Path | None = None,
     cmrl_phase2_path: Path | None = None,
+    suburban_ext_path: Path | None = None,
 ):
     presets = json.loads(presets_path.read_text(encoding="utf-8")).get("presets", [])
     cma_file = cma_path if cma_path is not None else ROOT / "data" / "raw" / "boundaries" / "CMA.geojson"
@@ -1477,6 +1798,11 @@ def make_handler(
         cmrl_phase2_path
         if cmrl_phase2_path is not None
         else ROOT / "data" / "qualified" / "cmrl_phase2_planned.json"
+    )
+    suburban_ext_file = (
+        suburban_ext_path
+        if suburban_ext_path is not None
+        else ROOT / "cities" / "chennai" / "suburban_extensions_planned.json"
     )
 
     class LabHandler(BaseHTTPRequestHandler):
@@ -1525,6 +1851,13 @@ def make_handler(
                     self._send_json(json.loads(phase2_file.read_text(encoding="utf-8")))
                 else:
                     self._send_json({"stations": [], "disclosure": ""})
+                return
+
+            if parsed.path == "/api/suburban-extensions":
+                if suburban_ext_file.exists():
+                    self._send_json(json.loads(suburban_ext_file.read_text(encoding="utf-8")))
+                else:
+                    self._send_json({"corridors": [], "stations": [], "disclosure": ""})
                 return
 
             if parsed.path == "/api/brief":
@@ -1926,6 +2259,15 @@ def make_handler(
                     q = qs.get("q", [""])[0]
                     day_t = qs.get("day_type", ["weekday"])[0]
                     self._send_json(search_timetables(db_path, q, day_type=day_t))
+                    return
+
+                if parsed.path == "/api/journey-plan":
+                    from lab.timetable_search import plan_journey
+
+                    from_q = qs.get("from", [""])[0]
+                    to_q = qs.get("to", [""])[0]
+                    day_t = qs.get("day_type", ["weekday"])[0]
+                    self._send_json(plan_journey(db_path, from_q, to_q, day_type=day_t))
                     return
 
                 if parsed.path == "/api/proposed-feeders":
