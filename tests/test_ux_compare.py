@@ -96,14 +96,15 @@ class ViewerUxCompareTests(unittest.TestCase):
         self.assertIn('id="exportCsvBtn"', body)
         self.assertIn("/api/export-wards.csv", body)
         self.assertIn("function zoomToWard", body)
-        self.assertIn("layer.openPopup()", body)
+        self.assertIn("showWardInspector()", body)
+        self.assertIn('id="wardInspector"', body)
 
         # Compare tab & Insights tab
-        self.assertIn('data-tab="compare"', body)
+        self.assertIn('data-workspace="wards"', body)
         self.assertIn('id="compareWardA"', body)
         self.assertIn('id="compareWardB"', body)
         self.assertIn("/api/compare", body)
-        self.assertIn('data-tab="insights"', body)
+        self.assertIn('data-workspace="planning"', body)
         self.assertIn("/api/feeder-audit", body)
         self.assertIn("/api/phase2-impact", body)
         self.assertIn("/api/notes", body)

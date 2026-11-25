@@ -117,7 +117,7 @@ class ViewerOverlaysTests(unittest.TestCase):
         self.assertIn('id="phase2Toggle"', body)
         self.assertIn("CMRL Phase 2 (Planned)", body)
         self.assertIn("PLANNED / UNDER CONSTRUCTION", body)
-        self.assertIn('data-tab="operators"', body)
+        self.assertIn('data-workspace="data"', body)
         self.assertIn("/api/operators", body)
         self.assertIn("/api/cma", body)
         self.assertIn("/api/cmrl-phase2", body)

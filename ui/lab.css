@@ -1,0 +1,23 @@
+body { height:100dvh; overflow:hidden; }
+header .header-top { display:contents; }
+.screening-controls { display:flex; gap:12px; padding:10px 16px; border-bottom:1px solid var(--border); background:var(--bg); overflow-x:auto; flex-wrap:nowrap; flex-shrink:0; }
+.screening-controls .ctrl-group { flex:1; min-width:160px; }
+main { height:calc(100dvh - 124px); grid-template-columns:minmax(0,1.2fr) minmax(430px,1fr); gap:12px; padding:12px 16px; }
+main>.card { min-height:0; min-width:0; padding:12px; }
+.kpis { gap:6px; margin-bottom:10px; }
+.kpi { padding:8px; min-width:0; }
+.kpi .val { font-size:19px; }
+.kpi .sub { font-size:10px; }
+.workspace-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; margin-bottom:10px; }
+.workspace-tabs button { white-space:normal; font-size:12px; min-height:42px; padding:6px; }
+.workspace-tabs button.active { background:var(--surface); border-color:var(--accent); color:var(--accent); }
+#tab-timetable { min-height:0; }
+#ttResults { overflow:auto; flex:1; min-height:0; }
+#ttExampleChips { flex-wrap:nowrap; overflow:auto; padding-bottom:4px; }
+#ttExampleChips button { flex-shrink:0; }
+#hoverInfo { display:none; }
+#mapContainer { position:absolute; inset:0; }
+#tab-insights h4 { font-size:14px; }
+#guideBox { margin:0; }
+@media(max-width:1050px) { main { grid-template-columns:minmax(0,1fr) minmax(360px,1fr); } .kpi .sub { display:none; } .kpi .val { font-size:16px; } }
+@media(max-width:800px) { body { height:auto; overflow:auto; } main { height:auto; grid-template-columns:1fr; padding:10px; } .map-shell { flex:none; height:45dvh; } main>.card:last-child { min-height:500px; } .scroll { max-height:65dvh; } .screening-controls { padding:8px 10px; } .kpi .label { font-size:10px; } .workspace-tabs button { font-size:11px; } }

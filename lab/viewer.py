@@ -12,6 +12,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
+import os
 from pathlib import Path
 import re
 import sys
@@ -117,18 +118,18 @@ HTML_PAGE = """<!doctype html>
   </style>
 </head>
 <body>
-  <header>
+  <header class="app-header">
     <div class="header-top">
       <div>
-        <div class="brand-title">ASTER Chennai · Transit Coverage Explorer <span style="font-weight:400; color:var(--muted);">(சென்னை)</span></div>
+        <div class="brand-title">ASTER Chennai · Lab <span style="font-weight:400; color:var(--muted);">(சென்னை)</span></div>
         <div class="brand-sub">How close do Chennai residents live to frequent MTC buses, Metro, Suburban Rail, and MRTS?</div>
       </div>
-      <div style="display:flex; align-items:center; gap:8px;">
+      <div class="header-actions">
         <span class="badge">Lab Private · Scheduled Timetables</span>
-        <button id="guideBtn" class="btn" type="button">? How to Read This</button>
+        <button id="themeToggle" class="btn" aria-label="Toggle light or dark theme">☀ Light</button><button id="guideBtn" class="btn" type="button">? How to Read This</button>
       </div>
     </div>
-    <div id="guideBox" class="guide-box">
+    <div id="guideBox" class="guide-box guide-popover">
       <strong>Quick Guide to Metrics</strong>
       <div class="guide-grid">
         <div class="guide-item"><strong>Any Transit:</strong> % of ward land within walking distance of at least 1 scheduled trip in this window.</div>
@@ -139,7 +140,8 @@ HTML_PAGE = """<!doctype html>
         <div class="guide-item"><strong>Live Congestion (RT):</strong> Optional Lab-only observed vehicle speeds &amp; delays (separate from schedules).</div>
       </div>
     </div>
-    <div class="controls">
+  </header>
+    <div class="controls screening-controls">
       <div class="ctrl-group">
         <span class="ctrl-label">Time Window</span>
         <select id="windowSel">
@@ -162,18 +164,24 @@ HTML_PAGE = """<!doctype html>
         <select id="presetSel"><option value="">All Chennai (200 Wards)</option></select>
       </div>
       <div class="ctrl-group">
+        <span class="ctrl-label">Timetable Scope</span>
+        <select id="calendarSel">
+          <option value="all_including_expired" selected>Include 2021 Metro (CMRL-WD)</option>
+          <option value="active_only">Active Only (Excl. 2021 Metro)</option>
+        </select>
+      </div>
+    </div>
+
+  <main>
+    <section class="card">
+      <div class="kpis" id="kpis"></div>
+      <div class="map-shell">
+        <div id="mapContainer"></div><div class="map-tools"><button id="resetView" type="button">↺ Reset / Clear Route</button><details class="layers-drawer"><summary>Map Layers</summary><div class="layers-content">      <div class="ctrl-group">
         <span class="ctrl-label">Map Style</span>
         <select id="basemapSel">
           <option value="street" selected>Street Map (OSM)</option>
           <option value="satellite">Satellite (Esri)</option>
           <option value="none">Dark Minimal</option>
-        </select>
-      </div>
-      <div class="ctrl-group">
-        <span class="ctrl-label">Timetable Scope</span>
-        <select id="calendarSel">
-          <option value="all_including_expired" selected>Include 2021 Metro (CMRL-WD)</option>
-          <option value="active_only">Active Only (Excl. 2021 Metro)</option>
         </select>
       </div>
       <div class="ctrl-group">
@@ -188,15 +196,10 @@ HTML_PAGE = """<!doctype html>
           <label class="toggle"><input type="checkbox" id="congestionToggle" /> Live Congestion (RT)</label>
         </div>
       </div>
-    </div>
-  </header>
-  <main>
-    <section class="card">
-      <div class="kpis" id="kpis"></div>
-      <div style="position:relative; flex:1; min-height:320px;">
-        <div id="mapContainer"></div>
+<label><input id="stopsToggle" type="checkbox" /> Transit stops</label><p id="basemapStatus" class="note" role="status"></p></div></details></div>
         <div id="hoverInfo" class="note" style="position:absolute; left:10px; bottom:10px; z-index:1000; background:rgba(11,16,32,0.92); padding:7px 11px; border-radius:6px; border:1px solid var(--border); max-width:90%;">Hover or click any ward on the map or table to inspect coverage</div>
       </div>
+      <section id="wardInspector" class="inspector" aria-label="Selected ward" hidden></section>
       <div class="legend-bar">
         <span><strong>Coverage:</strong>
           <span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#e11d48;vertical-align:middle;margin-left:4px;"></span> &lt;35%
@@ -215,14 +218,12 @@ HTML_PAGE = """<!doctype html>
       <div id="phase2Disclosure" class="disclosure-banner"></div>
     </section>
     <section class="card">
-      <div class="tabs">
-        <button class="tab active" data-tab="wards">Wards (200)</button>
-        <button class="tab" data-tab="timetable">Timetable Search</button>
-        <button class="tab" data-tab="compare">Compare 2 Wards</button>
-        <button class="tab" data-tab="operators">By Mode &amp; CMA</button>
-        <button class="tab" data-tab="insights">Feeder, Phase 2 &amp; Traffic</button>
-        <button class="tab" data-tab="receipts">Data Sources</button>
-      </div>
+      <nav class="workspace-tabs" aria-label="Workspaces">
+<button class="tab active" data-workspace="wards">Wards &amp; Compare</button>
+<button class="tab" data-workspace="transit">Transit &amp; Journey</button>
+<button class="tab" data-workspace="planning">Planning &amp; Live Labs</button>
+<button class="tab" data-workspace="data">Data &amp; Receipts</button>
+</nav><div id="workspaceSubnav" class="segmented" aria-label="Workspace views"></div>
       <div id="tab-timetable" class="scroll" style="display:none;">
         <div class="toolbar">
           <input id="ttQuery" type="search" placeholder="Bus/train no. (29A, 21G, 40001), line (South Line, Blue Line), IR code (TBM, VLCY), or area…" />
@@ -447,23 +448,6 @@ function escHtml(v) {
     .replace(/"/g, "&quot;");
 }
 
-document.querySelectorAll(".tab").forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    ["wards", "timetable", "compare", "operators", "insights", "receipts"].forEach(name => {
-      const el = document.getElementById(`tab-${name}`);
-      if (el) el.style.display = btn.dataset.tab === name ? "block" : "none";
-    });
-    if (btn.dataset.tab === "compare") loadCompare();
-    if (btn.dataset.tab === "insights" && !insightsLoaded) loadInsights();
-    if (btn.dataset.tab === "timetable" && !document.getElementById("ttQuery").value) {
-      document.getElementById("ttQuery").value = "29A";
-      runTimetableSearch();
-    }
-  };
-});
-
 async function loadAll() {
   if (!overviewData) {
     overviewData = await (await fetch("/api/overview")).json();
@@ -490,6 +474,7 @@ async function loadAll() {
   renderOperatorsTable();
   renderOuterCmaComparison(win, rad, calMode);
   drawMap();
+  showWardInspector();
   if (document.getElementById("tab-compare").style.display === "block") {
     loadCompare();
   }
@@ -602,7 +587,7 @@ function zoomToWard(wardNo) {
     if (layer.getBounds && layer.getBounds().isValid()) {
       map.fitBounds(layer.getBounds(), { padding: [24, 24], maxZoom: 15 });
     }
-    if (layer.openPopup) layer.openPopup();
+    showWardInspector();
   }
 }
 
@@ -610,6 +595,7 @@ let ttHighlightMarker = null;
 let journeyRouteLayer = null;
 let lastTimetableRoutes = [];
 let lastPlannedJourneys = [];
+let transitRequestId = 0;
 
 function zoomToStopLatLon(lat, lon, label) {
   initMap();
@@ -641,6 +627,7 @@ function renderBadgesHtml(badges, irCode) {
 function setJourneyEndpoint(which, val) {
   const el = document.getElementById(which === "from" ? "jpFromInput" : "jpToInput");
   if (el) {
+    selectTransitView("journey");
     el.value = val;
     el.focus();
   }
@@ -739,6 +726,7 @@ function plotJourneyOnMap(journeyIdx) {
 }
 
 async function runJourneyPlanner() {
+  const requestId = ++transitRequestId;
   const fromQ = (document.getElementById("jpFromInput").value || "").trim();
   const toQ = (document.getElementById("jpToInput").value || "").trim();
   const day = document.getElementById("ttDaySel").value;
@@ -752,6 +740,7 @@ async function runJourneyPlanner() {
   const data = await (
     await fetch(`/api/journey-plan?from=${encodeURIComponent(fromQ)}&to=${encodeURIComponent(toQ)}&day_type=${encodeURIComponent(day)}`)
   ).json();
+  if(requestId !== transitRequestId) return;
   const journeys = data.journeys || [];
   lastPlannedJourneys = journeys;
   if (!journeys.length) {
@@ -802,6 +791,7 @@ async function runJourneyPlanner() {
 }
 
 async function runTimetableSearch() {
+  const requestId = ++transitRequestId;
   const q = (document.getElementById("ttQuery").value || "").trim();
   const day = document.getElementById("ttDaySel").value;
   const statusEl = document.getElementById("ttStatus");
@@ -813,6 +803,7 @@ async function runTimetableSearch() {
   }
   statusEl.textContent = `Searching "${q}" (${day})…`;
   const data = await (await fetch(`/api/timetable?q=${encodeURIComponent(q)}&day_type=${encodeURIComponent(day)}`)).json();
+  if(requestId !== transitRequestId) return;
   const routes = data.routes || [];
   const stops = data.stops || [];
   lastTimetableRoutes = routes;
@@ -829,22 +820,7 @@ async function runTimetableSearch() {
       const color = OP_COLORS[r.operator_id] || "#38bdf8";
       const hwTxt = r.avg_headway_min != null ? `Every ~${r.avg_headway_min} min` : `${r.daily_departures} trips/day`;
       const seqStops = r.ordered_stops || [];
-      const seqHtml = seqStops.length ? `
-        <div style="margin-top:8px; padding:7px 9px; background:#0b1020; border:1px solid #1e2947; border-radius:6px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px;">
-            <strong style="font-size:11px; color:var(--accent);">Ordered Stop Sequence (${seqStops.length} stops · Terminus → Terminus)</strong>
-            <button type="button" class="brief-btn" onclick="plotRouteSequenceOnMap(${rIdx})">🗺️ Plot Line on Map</button>
-          </div>
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:4px;">
-            ${seqStops.map(sq => {
-              const irTxt = sq.ir_station_code ? ` <span class="mono" style="color:#93c5fd;">[${escHtml(sq.ir_station_code)}]</span>` : "";
-              const bIcons = (sq.interchange_badges || []).map(b => b.label.split(" ")[0]).join("");
-              const adjTip = `${sq.prev_stop_name ? "← " + sq.prev_stop_name : "Start"} | ${sq.next_stop_name ? sq.next_stop_name + " →" : "End"} (+${sq.offset_minutes}m)`;
-              return `<span class="chip" style="padding:2px 7px; font-size:10.5px;" title="${escHtml(adjTip)}" onclick="zoomToStopLatLon(${sq.stop_lat}, ${sq.stop_lon}, '${escHtml(sq.stop_name)}')">${sq.seq_no}. ${escHtml(sq.stop_name)}${irTxt}${bIcons ? " " + bIcons : ""}</span>`;
-            }).join(' <span style="color:var(--muted);">→</span> ')}
-          </div>
-        </div>
-      ` : "";
+      const seqHtml = renderStopTimeline(seqStops, rIdx, color);
       const stopsHtml = (r.sample_stops || []).map(s => {
         const nextRow = (s.next_departures && s.next_departures.length)
           ? `<div style="margin-top:4px;"><span class="pct-pill pct-high" style="margin-right:4px;">Next (IST):</span> <span class="mono" style="color:#34d399;">${s.next_departures.join(" · ")}</span></div>`
@@ -920,11 +896,13 @@ async function runTimetableSearch() {
 let departingNowLayer = null;
 
 async function runDepartingNowBoard() {
+  const requestId = ++transitRequestId;
   const q = (document.getElementById("ttQuery").value || "").trim();
   const statusEl = document.getElementById("ttStatus");
   const resEl = document.getElementById("ttResults");
   statusEl.textContent = "Loading live IST scheduled departure board…";
   const data = await (await fetch(`/api/departing-now?q=${encodeURIComponent(q)}&horizon_min=30`)).json();
+  if(requestId !== transitRequestId) return;
   const deps = data.departures || [];
   statusEl.innerHTML = `<strong>⏱ Chennai Clock: ${escHtml(data.current_ist_time || "IST")} (${escHtml(data.day_type)})</strong> · ${deps.length} route-stop departures scheduled in the next ${data.horizon_minutes} min. <span class="badge">Scheduled Timetable (IST) · Not Live GPS</span>`;
   if (!deps.length) {
@@ -1016,13 +994,13 @@ async function loadCompare() {
   document.getElementById("compareSummary").innerHTML = `
     <div class="compare-card">
       <strong>Ward #${wa.ward_no}</strong> · ${escHtml(wa.zone_no)} (${escHtml(wa.zone_name)})<br/>
-      <span class="note">Area: ${wa.area_km2} km²</span> ·
+      <span class="note">Area: ${Number(wa.area_km2).toFixed(2)} km²</span> ·
       <a class="brief-link" href="/api/brief?ward=${wa.ward_no}" target="_blank" rel="noopener">Brief</a> ·
       <a href="#" class="brief-link" onclick="zoomToWard(${wa.ward_no}); return false;">Zoom</a>
     </div>
     <div class="compare-card">
       <strong>Ward #${wb.ward_no}</strong> · ${escHtml(wb.zone_no)} (${escHtml(wb.zone_name)})<br/>
-      <span class="note">Area: ${wb.area_km2} km²</span> ·
+      <span class="note">Area: ${Number(wb.area_km2).toFixed(2)} km²</span> ·
       <a class="brief-link" href="/api/brief?ward=${wb.ward_no}" target="_blank" rel="noopener">Brief</a> ·
       <a href="#" class="brief-link" onclick="zoomToWard(${wb.ward_no}); return false;">Zoom</a>
     </div>
@@ -1239,6 +1217,7 @@ function renderReceipts() {
 let map = null;
 let streetLayer = null;
 let satelliteLayer = null;
+let cartoLayer = null;
 let wardsLayer = null;
 let stopsLayer = null;
 let cmaLayer = null;
@@ -1266,7 +1245,12 @@ function applyBasemap() {
   const mode = document.getElementById("basemapSel").value;
   if (map.hasLayer(streetLayer)) map.removeLayer(streetLayer);
   if (map.hasLayer(satelliteLayer)) map.removeLayer(satelliteLayer);
-  if (mode === "street") streetLayer.addTo(map);
+  if (cartoLayer) { map.removeLayer(cartoLayer); cartoLayer = null; }
+  if (mode.startsWith("carto-")) {
+    cartoLayer = makeCartoLayer(mode);
+    if (cartoLayer) cartoLayer.addTo(map); else streetLayer.addTo(map);
+  }
+  else if (mode === "street") streetLayer.addTo(map);
   else if (mode === "satellite") satelliteLayer.addTo(map);
 }
 
@@ -1461,7 +1445,7 @@ async function updateCmaGridLayer() {
   const gridFc = await (await fetch(`/api/outer-cma-grid?window_id=${encodeURIComponent(win)}&radius_m=${encodeURIComponent(rad)}`)).json();
   if (!gridFc || !Array.isArray(gridFc.features) || !gridFc.features.length) return;
   const baseMode = document.getElementById("basemapSel").value;
-  const darkOrSat = baseMode === "satellite" || baseMode === "none";
+  const darkOrSat = baseMode === "satellite" || baseMode === "none" || baseMode === "carto-dark";
   cmaGridLayer = L.geoJSON(gridFc, {
     style: f => {
       const p = f.properties;
@@ -1560,7 +1544,7 @@ function drawMap() {
   if (stopsLayer) map.removeLayer(stopsLayer);
 
   const baseMode = document.getElementById("basemapSel").value;
-  const darkOrSat = baseMode === "satellite" || baseMode === "none";
+  const darkOrSat = baseMode === "satellite" || baseMode === "none" || baseMode === "carto-dark";
   wardLayersByNo = {};
   wardsLayer = L.geoJSON(wardsData, {
     style: f => {
@@ -1580,7 +1564,7 @@ function drawMap() {
       const popTxt = p.frequent_service_pop_pct != null ? `${p.frequent_service_pop_pct}%` : "N/A";
       const summaryHtml = `<strong>Ward #${p.ward_no}</strong> (${p.zone_no} · ${p.zone_name})<br/>Area: ${Number(p.area_km2).toFixed(2)} km² · Any: ${p.any_service_area_pct}% · Frequent: ${p.frequent_service_area_pct}% · Residents: ${popTxt}`;
       const popupHtml = `${summaryHtml}<br/><a class="brief-link" href="/api/brief?ward=${p.ward_no}" target="_blank" rel="noopener">Print Ward Brief</a>`;
-      layer.bindPopup(popupHtml);
+      layer.on("click", () => zoomToWard(p.ward_no));
       layer.on("mouseover", () => {
         document.getElementById("hoverInfo").innerHTML = summaryHtml;
         layer.setStyle({ weight: 2.5, color: "#facc15", fillOpacity: 0.62 });
@@ -1611,7 +1595,7 @@ function drawMap() {
       .bindTooltip(`<strong>${s.stop_name}</strong><br/>${s.operator_id} · ${s.departures} scheduled departures`)
       .addTo(stopsLayer);
   });
-  stopsLayer.addTo(map);
+  if (document.getElementById("stopsToggle").checked) stopsLayer.addTo(map);
 
   if (document.getElementById("cmaToggle").checked) updateCmaLayer();
   if (document.getElementById("cmaGridToggle") && document.getElementById("cmaGridToggle").checked) updateCmaGridLayer();
@@ -1766,12 +1750,17 @@ document.querySelectorAll("#jpExampleChips .chip").forEach(btn => {
     runJourneyPlanner();
   };
 });
+/*UI_ENHANCEMENTS*/
 loadAll();
 loadCongestion();
 </script>
 </body>
 </html>
 """
+
+HTML_PAGE = HTML_PAGE.replace("</style>", (ROOT / "ui/shared.css").read_text(encoding="utf-8") + (ROOT / "ui/lab.css").read_text(encoding="utf-8") + "</style>", 1)
+HTML_PAGE = HTML_PAGE.replace("/*UI_ENHANCEMENTS*/", (ROOT / "ui/shared.js").read_text(encoding="utf-8") + (ROOT / "ui/lab.js").read_text(encoding="utf-8"))
+HTML_PAGE = HTML_PAGE.replace("/*BASEMAP_CONFIG*/", "const CARTO_KEY = " + json.dumps(os.environ.get("ASTER_CARTO_BASEMAP_KEY", "")).replace("<", "\\u003c") + ";")
 
 COMPARE_WINDOWS = (
     "weekday_am",

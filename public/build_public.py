@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -26,6 +27,7 @@ from pyproj import Transformer
 from shapely.geometry import Point, shape
 from shapely.ops import transform as shapely_transform
 
+from public.transit_catalog import build_transit_catalog
 from core.boundary_check import check_public_build
 from core.contracts import CityConfig, load_city_config
 from core.gtfs_screening import compute_stop_window_departures, run_spatial_screening
@@ -423,13 +425,14 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
   </style>
 </head>
 <body>
-  <header>
+  <header class="app-header">
     <h1>
       <span>ASTER Public · {display_name} · {display_name_local}</span>
-      <span class="badge">Static Explorer · EPSG:4326 Map</span>
-    </h1>
+      <span class="badge">Scheduled service · Static explorer</span>
+    </h1><div class="header-actions"><button id="themeToggle" class="brief-btn" aria-label="Toggle light or dark theme">☀ Light</button><button id="guideBtn" class="brief-btn" aria-controls="metric-guide" aria-expanded="false">? How to Read This</button></div>
   </header>
 
+  <div class="guide-box guide-popover" id="metric-guide" hidden>
   <div class="disclosure" id="disclosure-banner">
     <strong>Scheduled vs. Observed Disclosure:</strong> Metrics shown are computed from
     scheduled static GTFS timetables in <code>EPSG:32644</code> and projected to
@@ -437,7 +440,6 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
     positions or traffic delays.
   </div>
 
-  <div class="guide-box" id="metric-guide">
     <strong>Quick Guide to Metrics</strong>
     <div class="guide-grid">
       <div class="guide-item"><strong>Any Transit:</strong> % of ward land within walking distance of at least 1 scheduled trip in this window.</div>
@@ -448,6 +450,9 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
 
   <main class="layout">
     <section class="card controls">
+      <div class="segmented"><button data-public-view="wards" aria-pressed="true">Wards</button><button data-public-view="transit" aria-pressed="false">Lines &amp; Stations</button></div>
+      <div id="publicTransit" hidden><label for="transitQuery">Find line, station or stop code</label><input id="transitQuery" type="search" placeholder="South Line, TBM, Blue, 29A…"/><label for="transitMode">Mode</label><select id="transitMode"><option value="">All modes</option><option value="MTC">MTC</option><option value="CMRL_P1">Metro</option><option value="SRR">Suburban / MRTS</option></select><label for="transitCorridor">Suburban corridor</label><select id="transitCorridor"><option value="">All corridors</option><option>South Line</option><option>North Line</option><option>West Line</option><option>South West Line</option><option>MRTS Line</option></select><p id="transitStatus" role="status" class="item-sub">Open this view to load qualified static transit data.</p><div id="transitResults"></div></div>
+      <div id="publicWards">
       <div>
         <label for="search-input">Search Ward or Locality (English / தமிழ்)</label>
         <input id="search-input" type="search" placeholder="e.g. Ward 12, வேளச்சேரி, Adyar..." />
@@ -468,15 +473,6 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       </div>
 
       <div>
-        <label for="basemap-select">Map Style</label>
-        <select id="basemap-select">
-          <option value="street" selected>Street Map (OSM)</option>
-          <option value="satellite">Satellite (Esri)</option>
-          <option value="svg">Minimal Offline SVG</option>
-        </select>
-      </div>
-
-      <div>
         <label for="cal-select">Calendar Validity</label>
         <select id="cal-select">
           <option value="all_including_expired">All scheduled calendars (incl. expired)</option>
@@ -489,18 +485,30 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
         <div id="preset-list" class="preset-list"></div>
       </div>
 
+      <div class="public-filter-row"><select id="zoneFilter" aria-label="Filter wards by zone"><option value="">All 15 Zones</option></select><select id="wardSort" aria-label="Sort wards"><option value="number">Ward number</option><option value="frequent">Least frequent coverage</option><option value="gap">Largest wait-time gap</option></select></div><div class="segmented"><button data-ward-filter="all" aria-pressed="true">All</button><button data-ward-filter="underserved" aria-pressed="false">Underserved &lt;60%</button><button data-ward-filter="gap" aria-pressed="false">Gap ≥15%</button></div>
       <div>
         <label>Matching Wards (<span id="ward-count">0</span>)</label>
         <div id="ward-list" class="ward-list"></div>
       </div>
+      </div><details><summary>Data sources &amp; receipts</summary><div class="receipts" id="receipts-panel"></div></details>
     </section>
 
     <section class="card">
       <div class="summary-grid" id="summary-grid"></div>
-      <div id="map-wrap">
+      <div id="map-wrap"><div class="map-tools"><button id="resetView">↺ Reset View / Clear Route</button><details class="layers-drawer"><summary>Map Layers</summary><div class="layers-content">      <div>
+        <label for="basemap-select">Map Style</label>
+        <select id="basemap-select">
+          <option value="street" selected>Street Map (OSM)</option>
+          <option value="satellite">Satellite (Esri)</option>
+          <option value="svg">Minimal Offline SVG</option>
+        </select>
+      </div>
+
+<p id="basemapStatus" role="status" class="item-sub"></p><p class="item-sub">Ward colour shows frequent land coverage. Planned and live layers belong to Lab.</p></div></details></div>
         <div id="leaflet-map" aria-label="Chennai Wards Interactive Map"></div>
         <svg id="ward-map" viewBox="0 0 800 600" role="img" aria-label="Chennai Wards EPSG:4326 Map" style="display:none;"></svg>
       </div>
+      <section id="wardInspector" class="inspector" aria-label="Selected ward" hidden></section>
       <div class="legend-bar" id="coverage-legend" aria-label="Frequent (≥4/hr) coverage color scale">
         <span><strong>Frequent (≥4/hr) Coverage:</strong></span>
         <span class="legend-item"><span class="legend-swatch" style="background:#e11d48"></span>&lt;35%</span>
@@ -516,7 +524,6 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
           <span>Display CRS: EPSG:4326 · Metric CRS: EPSG:32644</span>
         </span>
       </div>
-      <div class="receipts" id="receipts-panel"></div>
     </section>
   </main>
 
@@ -537,6 +544,9 @@ def _render_app_js() -> str:
   calMode: "all_including_expired",
   basemap: "street",
   query: "",
+  zone: "",
+  wardFilter: "all",
+  wardSort: "number",
   selectedWardNo: null,
   selectedPresetId: null,
 };
@@ -544,6 +554,7 @@ def _render_app_js() -> str:
 let leafMap = null;
 let streetTiles = null;
 let satTiles = null;
+let cartoTiles = null;
 let wardsGeoLayer = null;
 let presetsLayer = null;
 
@@ -694,13 +705,18 @@ function renderWardsList() {
   const countEl = document.getElementById("ward-count");
   const q = state.query.trim().toLowerCase();
   const wards = (state.wardsData?.wards || []).filter((w) => {
+    const metric=getWardMetric(w);
+    if(state.zone && w.zone_no!==state.zone) return false;
+    if(state.wardFilter==='underserved' && !(metric.frequent_service_area_pct<60)) return false;
+    if(state.wardFilter==='gap' && !(waitTimeGapPct(metric.any_service_area_pct,metric.frequent_service_area_pct)>=15)) return false;
     if (!q) return true;
     const text = `ward ${w.ward_no} ${w.zone_name} ${w.zone_no} ${w.unit_id} ${w.localities_search || ""} ${(w.localities || []).join(" ")}`.toLowerCase();
     return text.includes(q);
   });
+  wards.sort((a,b)=>state.wardSort==='frequent' ? getWardMetric(a).frequent_service_area_pct-getWardMetric(b).frequent_service_area_pct : state.wardSort==='gap' ? waitTimeGapPct(getWardMetric(b).any_service_area_pct,getWardMetric(b).frequent_service_area_pct)-waitTimeGapPct(getWardMetric(a).any_service_area_pct,getWardMetric(a).frequent_service_area_pct) : a.ward_no-b.ward_no);
   countEl.textContent = String(wards.length);
   wrap.innerHTML = "";
-  for (const w of wards.slice(0, 60)) {
+  for (const w of wards) {
     const m = getWardMetric(w);
     const gap = waitTimeGapPct(m.any_service_area_pct, m.frequent_service_area_pct);
     const dotColor = colorForPct(m.frequent_service_area_pct);
@@ -715,13 +731,16 @@ function renderWardsList() {
       selectWard(w);
       renderAll();
     };
-    wrap.appendChild(btn);
+    const entry=document.createElement('div'); entry.className='ward-entry'; entry.appendChild(btn);
+    const print=document.createElement('button'); print.className='brief-btn';print.textContent='Print Ward Brief';print.setAttribute('aria-label',`Print Ward ${w.ward_no} brief`); print.onclick=()=>openWardBrief(w);entry.appendChild(print);wrap.appendChild(entry);
   }
+  if(!wards.length)wrap.textContent='No wards match these filters.';
 }
 
 function selectWard(ward) {
   if (!ward) return;
   state.selectedWardNo = ward.ward_no;
+  renderWardInspector(ward);
   const m = getWardMetric(ward);
   const gap = waitTimeGapPct(m.any_service_area_pct, m.frequent_service_area_pct);
   document.getElementById("selected-detail").textContent =
@@ -763,7 +782,9 @@ function renderMap() {
     initLeafletMap();
     if (leafMap.hasLayer(streetTiles)) leafMap.removeLayer(streetTiles);
     if (leafMap.hasLayer(satTiles)) leafMap.removeLayer(satTiles);
-    if (state.basemap === "satellite") satTiles.addTo(leafMap);
+    if (cartoTiles) {leafMap.removeLayer(cartoTiles); cartoTiles=null;}
+    if (state.basemap.startsWith("carto-")) {cartoTiles=makeCartoLayer(state.basemap); if(cartoTiles)cartoTiles.addTo(leafMap);else streetTiles.addTo(leafMap);}
+    else if (state.basemap === "satellite") satTiles.addTo(leafMap);
     else streetTiles.addTo(leafMap);
 
     if (wardsGeoLayer) leafMap.removeLayer(wardsGeoLayer);
@@ -795,7 +816,7 @@ function renderMap() {
         const m = getWardMetric(w);
         const gap = waitTimeGapPct(m.any_service_area_pct, m.frequent_service_area_pct);
         const html = `<strong>Ward #${w.ward_no}</strong> (${w.zone_name})<br/>Frequent (≥4/hr): ${m.frequent_service_area_pct}% · Any: ${m.any_service_area_pct}% · Gap: ${gap}%<br/><button type="button" onclick="window.__asterOpenWardBrief(${w.ward_no})" style="margin-top:6px;padding:3px 8px;background:#0284c7;color:#fff;border:none;border-radius:4px;cursor:pointer;font-weight:600;">Print Ward Brief</button>`;
-        layer.bindPopup(html);
+        // Ward details are rendered in the docked inspector.
         layer.on("click", () => {
           selectWard(w);
           renderWardsList();
@@ -920,6 +941,8 @@ function renderAll() {
   renderWardsList();
   renderMap();
   renderReceipts();
+  const selected=state.wardsData?.wards.find(w=>w.ward_no===state.selectedWardNo);
+  if(selected)selectWard(selected);
 }
 
 async function init() {
@@ -945,6 +968,7 @@ async function init() {
   winSel.onchange = (e) => {
     state.windowId = e.target.value;
     renderAll();
+    renderTransit();
   };
 
   const radSel = document.getElementById("radius-select");
@@ -968,6 +992,7 @@ async function init() {
   document.getElementById("cal-select").onchange = (e) => {
     state.calMode = e.target.value;
     renderAll();
+    renderTransit();
   };
 
   document.getElementById("search-input").oninput = (e) => {
@@ -976,11 +1001,14 @@ async function init() {
     renderWardsList();
   };
 
+  setupPublicUI();
   renderAll();
 }
 
+/*PUBLIC_UI*/
 init().catch((err) => {
   console.error("Failed to initialize ASTER Public explorer:", err);
+  document.getElementById("selected-detail").textContent="Unable to load public data. Reload or try again later.";
 });
 """
 
@@ -1136,9 +1164,18 @@ def build_public_dist(
 
     display_name_local = cfg.raw.get("display_name_local", "சென்னை")
     (dist_dir / "index.html").write_text(
-        _render_index_html(cfg.display_name, display_name_local), encoding="utf-8"
+        _render_index_html(cfg.display_name, display_name_local).replace("</style>", (ROOT / "ui/shared.css").read_text(encoding="utf-8") + (ROOT / "ui/public.css").read_text(encoding="utf-8") + "</style>", 1), encoding="utf-8"
     )
-    (dist_dir / "assets" / "app.js").write_text(_render_app_js(), encoding="utf-8")
+    ui_js = (ROOT / "ui/shared.js").read_text(encoding="utf-8") + (ROOT / "ui/public.js").read_text(encoding="utf-8")
+    ui_js = ui_js.replace("/*BASEMAP_CONFIG*/", "const CARTO_KEY = " + json.dumps(os.environ.get("ASTER_CARTO_BASEMAP_KEY", "")) + ";")
+    (dist_dir / "assets" / "app.js").write_text(_render_app_js().replace("/*PUBLIC_UI*/", ui_js), encoding="utf-8")
+    transit_catalog = build_transit_catalog(qualified_dir)
+    for stop in transit_catalog["stops"]:
+        stop["windows"] = {
+            mode: {win: metric["operators"] for win, metric in metrics.get(stop["id"], {}).items() if metric["departures"] > 0}
+            for mode, metrics in (("all_including_expired", stop_window_all), ("active_only", stop_window_active))
+        }
+    (dist_dir / "data-public" / "transit_catalog.json").write_text(json.dumps(transit_catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     wards_summary_payload = {
         "schema_version": "aster-public-wards/v1",

@@ -1,0 +1,30 @@
+body { height:100dvh; overflow:hidden; }
+.layout { display:grid; grid-template-columns:380px minmax(0,1fr); gap:12px; height:calc(100dvh - 56px); max-width:none; margin:0; padding:12px; }
+.layout>.card { min-height:0; min-width:0; margin:0; }
+.layout>.controls { overflow:auto; padding:16px; display:block; }
+.controls>div,.controls>details { margin-bottom:14px; }
+.layout>.card:last-child { display:flex; flex-direction:column; padding:12px; }
+.summary-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; flex-shrink:0; margin:0 0 10px; }
+.stat { padding:8px; background:var(--surface); min-width:0; }
+.stat-val { font-size:20px; }
+.stat-sub { font-size:10px; }
+#map-wrap { flex:1; min-height:200px; height:auto; aspect-ratio:auto; position:relative; }
+#leaflet-map,#ward-map { position:absolute; width:100%; height:100%; inset:0; }
+.ward-list,.preset-list { max-height:none; overflow:visible; }
+.item-btn { background:var(--surface); color:var(--text); }
+.map-caption { padding:6px 0 0; font-size:11px; }
+.map-caption>span:last-child>span { display:none; }
+#selected-detail { font-size:12px; }
+#receipts-panel { word-break:break-word; font-size:11px; }
+.public-filter-row { display:flex; gap:6px; }
+.public-filter-row select { min-width:0; width:50%; }
+.ward-entry { margin-bottom:8px; border:1px solid var(--border); border-radius:8px; padding:8px; }
+.ward-entry .item-btn { border:0; padding:0; }
+.ward-entry .brief-btn { margin-top:8px; }
+.transit-result { border:1px solid var(--border); border-radius:8px; padding:10px; margin:8px 0; font-size:12px; }
+.transit-result h4 { margin:0 0 5px; }
+@media(max-width:800px) { body { height:auto; overflow:auto; } .layout { height:auto; grid-template-columns:1fr; } .layout>.controls { max-height:55dvh; order:2; } .layout>.card:last-child { min-height:65dvh; } #map-wrap { flex:none; height:45dvh; } .stat-val { font-size:16px; } .stat-sub { display:none; } .app-header h1 .badge { display:none; } }
+.layout { align-items:stretch; }
+.legend-bar { background:var(--surface); color:var(--muted); }
+.guide-box,.disclosure { color:var(--text); }
+@media(max-width:600px) { .app-header h1 { min-width:0; flex:1; overflow:hidden; display:block; text-overflow:ellipsis; } .app-header h1>span:first-child { white-space:nowrap; } .header-actions { flex-shrink:0; } }
