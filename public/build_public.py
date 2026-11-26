@@ -440,19 +440,29 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
     positions or traffic delays.
   </div>
 
-    <strong>Quick Guide to Metrics</strong>
+    <strong>Quick Guide · What these numbers mean &amp; how to use this</strong>
     <div class="guide-grid">
-      <div class="guide-item"><strong>Any Transit:</strong> % of ward land within walking distance of at least 1 scheduled trip in this window.</div>
-      <div class="guide-item"><strong>Frequent (≥4/hr):</strong> % of ward land near stops with a bus or train every 15 min or better.</div>
-      <div class="guide-item"><strong>Wait-Time Gap:</strong> Any Transit minus Frequent (≥4/hr). High gap means stops exist, but riders face long waits.</div>
+      <div class="guide-item"><strong>Frequent (≥4/hr):</strong> % of ward land within walking distance of stops served <strong>every 15 min or faster</strong> — the benchmark for reliable everyday commuting.</div>
+      <div class="guide-item"><strong>Any Transit:</strong> % of ward land within walking distance of <strong>at least 1 scheduled trip</strong> in this window, even if infrequent.</div>
+      <div class="guide-item"><strong>Wait-Time Gap:</strong> Any Transit minus Frequent (≥4/hr). A <strong>high gap</strong> means bus stops exist nearby, but riders face long waits or infrequent routes.</div>
+      <div class="guide-item"><strong>Why use this tool:</strong> Check transit equity in your neighbourhood (English / தமிழ்), compare morning vs. late-evening drop-offs, and print a 1-page <strong>Ward Brief</strong> for RWAs, MTC, or CUMTA.</div>
     </div>
   </div>
 
   <main class="layout">
     <section class="card controls">
       <div class="segmented"><button data-public-view="wards" aria-pressed="true">Wards</button><button data-public-view="transit" aria-pressed="false">Lines &amp; Stations</button></div>
-      <div id="publicTransit" hidden><label for="transitQuery">Find line, station or stop code</label><input id="transitQuery" type="search" placeholder="South Line, TBM, Blue, 29A…"/><label for="transitMode">Mode</label><select id="transitMode"><option value="">All modes</option><option value="MTC">MTC</option><option value="CMRL_P1">Metro</option><option value="SRR">Suburban / MRTS</option></select><label for="transitCorridor">Suburban corridor</label><select id="transitCorridor"><option value="">All corridors</option><option>South Line</option><option>North Line</option><option>West Line</option><option>South West Line</option><option>MRTS Line</option></select><p id="transitStatus" role="status" class="item-sub">Open this view to load qualified static transit data.</p><div id="transitResults"></div></div>
+      <div id="publicTransit" hidden><label for="transitQuery">Find line, station or stop code</label><input id="transitQuery" type="search" placeholder="South Line, TBM, Blue, 29A…"/><label for="transitMode">Mode</label><select id="transitMode"><option value="">All modes</option><option value="MTC">MTC</option><option value="CMRL_P1">Metro</option><option value="SRR">Suburban / MRTS</option></select><label for="transitCorridor">Corridor filter</label><select id="transitCorridor"><option value="">All corridors</option><option>South Line</option><option>North Line</option><option>West Line</option><option>South West Line</option><option>MRTS Line</option><option>Blue Line (C1)</option><option>Green Line (C2)</option></select><p id="transitStatus" role="status" class="item-sub">Open this view to load qualified static transit data.</p><div id="transitResults"></div></div>
       <div id="publicWards">
+      <details class="purpose-card" open>
+        <summary>Why use this explorer?</summary>
+        <p>Check how easily residents can walk to frequent buses, Metro, Suburban Rail, and MRTS in any of Chennai&apos;s 200 wards:</p>
+        <ul>
+          <li><strong>Check walk access:</strong> Search any ward or locality (English / தமிழ்).</li>
+          <li><strong>Spot long-wait gaps:</strong> Find areas with stops but waits over 15 min.</li>
+          <li><strong>Print evidence:</strong> Share a 1-page <strong>Ward Brief</strong> with RWAs, MTC, or CUMTA.</li>
+        </ul>
+      </details>
       <div>
         <label for="search-input">Search Ward or Locality (English / தமிழ்)</label>
         <input id="search-input" type="search" placeholder="e.g. Ward 12, வேளச்சேரி, Adyar..." />
@@ -494,6 +504,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
     </section>
 
     <section class="card">
+      <div id="summary-scope" class="summary-scope">Chennai-Wide Snapshot (200 GCC Wards)</div>
       <div class="summary-grid" id="summary-grid"></div>
       <div id="map-wrap"><div class="map-tools"><button id="resetView">↺ Reset View / Clear Route</button><details class="layers-drawer"><summary>Map Layers</summary><div class="layers-content">      <div>
         <label for="basemap-select">Map Style</label>
@@ -504,18 +515,18 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
         </select>
       </div>
 
-<p id="basemapStatus" role="status" class="item-sub"></p><p class="item-sub">Ward colour shows frequent land coverage. Planned and live layers belong to Lab.</p></div></details></div>
+<p id="basemapStatus" role="status" class="item-sub"></p><p class="item-sub">Ward colour shows frequent land coverage. Planned and live layers stay internal.</p></div></details></div>
         <div id="leaflet-map" aria-label="Chennai Wards Interactive Map"></div>
         <svg id="ward-map" viewBox="0 0 800 600" role="img" aria-label="Chennai Wards EPSG:4326 Map" style="display:none;"></svg>
       </div>
       <section id="wardInspector" class="inspector" aria-label="Selected ward" hidden></section>
       <div class="legend-bar" id="coverage-legend" aria-label="Frequent (≥4/hr) coverage color scale">
-        <span><strong>Frequent (≥4/hr) Coverage:</strong></span>
-        <span class="legend-item"><span class="legend-swatch" style="background:#e11d48"></span>&lt;35%</span>
-        <span class="legend-item"><span class="legend-swatch" style="background:#f97316"></span>35–54%</span>
-        <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>55–74%</span>
-        <span class="legend-item"><span class="legend-swatch" style="background:#06b6d4"></span>75–89%</span>
-        <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span>≥90%</span>
+        <span><strong>Frequent (≥4/hr) Access Tiers:</strong></span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#e11d48"></span>&lt;35% Critical</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#f97316"></span>35–54% Low</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#f59e0b"></span>55–74% Moderate</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#06b6d4"></span>75–89% Good</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#10b981"></span>≥90% Strong</span>
       </div>
       <div class="map-caption">
         <span id="selected-detail">Tap a ward or preset to inspect coverage.</span>
@@ -636,38 +647,48 @@ function getWardMetric(ward) {
 }
 
 function renderSummary() {
+  const scopeEl = document.getElementById("summary-scope");
   const grid = document.getElementById("summary-grid");
   const rows = state.wardsData.city_summary?.[state.calMode] || [];
   const match = rows.find(
     (r) => r.window_id === state.windowId && Number(r.radius_m) === Number(state.radiusM)
   );
   if (!match) {
+    if (scopeEl) scopeEl.textContent = "Chennai-Wide Snapshot (200 GCC Wards)";
     grid.innerHTML = "";
     return;
   }
-  const gapPct = waitTimeGapPct(match.admin_area_any_pct, match.admin_area_frequent_pct);
+  const winObj = (state.wardsData?.windows || []).find((w) => w.window_id === state.windowId);
+  const winLbl = winObj ? winObj.label : state.windowId;
   const walkLbl = walkRadiusLabel(state.radiusM);
+  if (scopeEl) {
+    scopeEl.textContent = `Chennai-Wide Snapshot (200 GCC Wards) · ${winLbl} · ${walkLbl}`;
+  }
+  const gapPct = waitTimeGapPct(match.admin_area_any_pct, match.admin_area_frequent_pct);
   const freqColor = colorForPct(match.admin_area_frequent_pct);
+  const activeStops = Number(match.active_stops_count || 0);
+  const freqStops = Number(match.frequent_stops_count || 0);
+  const stopShare = activeStops > 0 ? Math.round((freqStops / activeStops) * 100) : 0;
   grid.innerHTML = `
-    <div class="stat">
-      <div class="stat-val">${match.admin_area_any_pct}%</div>
-      <div class="stat-lbl">Any Transit</div>
-      <div class="stat-sub">${walkLbl}</div>
-    </div>
     <div class="stat">
       <div class="stat-val" style="color:${freqColor}">${match.admin_area_frequent_pct}%</div>
       <div class="stat-lbl">Frequent (≥4/hr)</div>
-      <div class="stat-sub">Every 15 min or better</div>
+      <div class="stat-sub">Walkable to a bus/train every ≤15 min</div>
+    </div>
+    <div class="stat">
+      <div class="stat-val">${match.admin_area_any_pct}%</div>
+      <div class="stat-lbl">Any Transit</div>
+      <div class="stat-sub">Within ${walkLbl} of ≥1 scheduled trip</div>
     </div>
     <div class="stat">
       <div class="stat-val">${gapPct}%</div>
       <div class="stat-lbl">Wait-Time Gap</div>
-      <div class="stat-sub">Any Transit − Frequent</div>
+      <div class="stat-sub">Stops exist nearby, but waits &gt;15 min</div>
     </div>
     <div class="stat">
-      <div class="stat-val">${match.active_stops_count} / ${match.frequent_stops_count}</div>
-      <div class="stat-lbl">Active / Frequent Stops</div>
-      <div class="stat-sub">Scheduled in window</div>
+      <div class="stat-val">${freqStops.toLocaleString()} / ${activeStops.toLocaleString()}</div>
+      <div class="stat-lbl">Frequent / Active Stops</div>
+      <div class="stat-sub">${stopShare}% of active stops run ≤15 min</div>
     </div>
   `;
 }
@@ -720,13 +741,19 @@ function renderWardsList() {
     const m = getWardMetric(w);
     const gap = waitTimeGapPct(m.any_service_area_pct, m.frequent_service_area_pct);
     const dotColor = colorForPct(m.frequent_service_area_pct);
+    const grade = typeof wardAssessment === "function"
+      ? wardAssessment(m.frequent_service_area_pct, gap)
+      : { tier: "", tone: "" };
+    const tierHtml = grade.tier
+      ? `<span class="ward-tier-badge ${grade.tone}" style="margin-left:6px;">${grade.tier}</span>`
+      : "";
     const locTags = (w.localities || [])
       .map((loc) => `<span class="loc-tag">${loc}</span>`)
       .join(" ");
     const locRow = locTags ? `<span class="item-locs">${locTags}</span>` : "";
     const btn = document.createElement("button");
     btn.className = "item-btn" + (state.selectedWardNo === w.ward_no ? " active" : "");
-    btn.innerHTML = `<span class="ward-dot" style="background:${dotColor}"></span><strong>Ward ${w.ward_no}</strong> (${w.zone_name})${locRow}<span class="item-sub">Frequent (≥4/hr): ${m.frequent_service_area_pct}% · Any Transit: ${m.any_service_area_pct}% · Wait-Time Gap: ${gap}%</span>`;
+    btn.innerHTML = `<span class="ward-dot" style="background:${dotColor}"></span><strong>Ward ${w.ward_no}</strong> (${w.zone_name})${tierHtml}${locRow}<span class="item-sub">Frequent (≤15m): ${m.frequent_service_area_pct}% · Any Transit: ${m.any_service_area_pct}% · Wait Gap: ${gap}%</span>`;
     btn.onclick = () => {
       selectWard(w);
       renderAll();
@@ -746,8 +773,10 @@ function selectWard(ward) {
   document.getElementById("selected-detail").textContent =
     `Ward ${ward.ward_no} (${ward.zone_name}) · Area ${ward.area_km2} km² · Frequent (≥4/hr) ${m.frequent_service_area_pct}% · Any Transit ${m.any_service_area_pct}% · Wait-Time Gap ${gap}%`;
   const briefBtn = document.getElementById("print-brief-btn");
+  const inspector = document.getElementById("wardInspector");
   if (briefBtn) {
-    briefBtn.style.display = "inline-block";
+    const inspectorVisible = inspector && !inspector.hidden;
+    briefBtn.style.display = inspectorVisible ? "none" : "inline-block";
     briefBtn.textContent = `Print Ward #${ward.ward_no} Brief`;
     briefBtn.onclick = () => openWardBrief(ward);
   }

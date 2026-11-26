@@ -10,8 +10,19 @@ from typing import Any
 
 
 def corridor_name(route: dict[str, Any]) -> str | None:
-    """Group identifiable suburban endpoint codes; unknown routes stay ungrouped."""
-    if not str(route.get('route_id', '')).startswith('SRR-'):
+    """Group identifiable suburban and Metro corridor routes; unknown routes stay ungrouped."""
+    rid = str(route.get('route_id', ''))
+    op = str(route.get('operator_id', ''))
+    if rid.startswith('CMRL-') or op == 'CMRL_P1':
+        hay = f"{route.get('route_short_name', '')} {route.get('route_long_name', '')}".upper()
+        if 'WIMCO' in hay or 'SWN' in hay or 'BLUE' in hay:
+            return 'Blue Line (C1)'
+        if 'ST.THOMAS' in hay or 'SMM' in hay or 'GREEN' in hay:
+            return 'Green Line (C2)'
+        if 'CENTRAL' in hay and 'AIRPORT' in hay:
+            return 'Inter-Corridor (Blue/Green)'
+        return None
+    if not rid.startswith('SRR-'):
         return None
     codes = set(re.findall(r'[A-Z]+', route.get('route_long_name', '').upper()))
     for name, endpoints in (

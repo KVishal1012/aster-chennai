@@ -12,6 +12,9 @@ class PublicTransitCatalogTests(unittest.TestCase):
         for name, expected in cases.items():
             with self.subTest(name=name):
                 self.assertEqual(corridor_name({'route_id':'SRR-1','route_long_name':name}),expected)
+        self.assertEqual(corridor_name({'route_id':'CMRL-141142','operator_id':'CMRL_P1','route_short_name':'SWN-SAP','route_long_name':'Wimco Nagar Metro - Airport'}),'Blue Line (C1)')
+        self.assertEqual(corridor_name({'route_id':'CMRL-17201','operator_id':'CMRL_P1','route_short_name':'SCC-SMM','route_long_name':'Central Metro - St.Thomas Mount'}),'Green Line (C2)')
+        self.assertIsNone(corridor_name({'route_id':'CMRL-999','operator_id':'CMRL_P1','route_short_name':'UNK','route_long_name':'Unknown'}))
         self.assertIsNone(corridor_name({'route_id':'MTC-1','route_long_name':'Velachery MRTS'}))
 
     def test_export_excludes_planned_unknown_stops_and_private_fields(self):

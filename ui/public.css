@@ -4,10 +4,26 @@ body { height:100dvh; overflow:hidden; }
 .layout>.controls { overflow:auto; padding:16px; display:block; }
 .controls>div,.controls>details { margin-bottom:14px; }
 .layout>.card:last-child { display:flex; flex-direction:column; padding:12px; }
+.summary-scope { font-size:11px; color:var(--muted); margin:0 0 6px; font-weight:600; letter-spacing:0.01em; }
 .summary-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; flex-shrink:0; margin:0 0 10px; }
-.stat { padding:8px; background:var(--surface); min-width:0; }
-.stat-val { font-size:20px; }
+.stat { padding:8px 10px; background:var(--surface); min-width:0; }
+.stat-val { font-size:18px; line-height:1.2; }
 .stat-sub { font-size:10px; }
+.purpose-card { border:1px solid var(--border); border-radius:8px; background:var(--surface); padding:9px 11px; font-size:12px; }
+.purpose-card summary { font-weight:700; color:var(--accent); }
+.purpose-card p { margin:6px 0 4px; color:var(--text); }
+.purpose-card ul { margin:4px 0 0 16px; padding:0; color:var(--muted); display:grid; gap:3px; }
+.inspector { max-height:none; overflow:visible; padding:11px 13px; }
+.inspector-title-row { display:flex; flex-wrap:wrap; align-items:center; gap:7px; min-width:0; }
+.inspector-head-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+.inspector-takeaway { margin:0 0 9px; font-size:12px; color:var(--text); line-height:1.4; }
+.inspector-footnote { margin:7px 0 0; font-size:11px; }
+.inspector-area-card small { display:block; margin-top:4px; font-size:11px; color:var(--text); }
+.ward-tier-badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:var(--surface); border:1px solid var(--border); }
+.ward-tier-badge.pct-high { color:#34d399; border-color:rgba(52,211,153,0.4); background:rgba(52,211,153,0.12); }
+.ward-tier-badge.pct-mid { color:#fbbf24; border-color:rgba(251,191,36,0.4); background:rgba(251,191,36,0.12); }
+.ward-tier-badge.pct-gap { color:#fb923c; border-color:rgba(249,115,22,0.4); background:rgba(249,115,22,0.12); }
+.ward-tier-badge.pct-low { color:#fb7185; border-color:rgba(244,63,94,0.4); background:rgba(244,63,94,0.12); }
 #map-wrap { flex:1; min-height:200px; height:auto; aspect-ratio:auto; position:relative; }
 #leaflet-map,#ward-map { position:absolute; width:100%; height:100%; inset:0; }
 .ward-list,.preset-list { max-height:none; overflow:visible; }
@@ -27,4 +43,8 @@ body { height:100dvh; overflow:hidden; }
 .layout { align-items:stretch; }
 .legend-bar { background:var(--surface); color:var(--muted); }
 .guide-box,.disclosure { color:var(--text); }
+:root[data-theme="light"] .ward-tier-badge.pct-high { color:#047857; border-color:rgba(4,120,87,0.35); background:rgba(4,120,87,0.1); }
+:root[data-theme="light"] .ward-tier-badge.pct-mid { color:#92400e; border-color:rgba(146,64,14,0.35); background:rgba(217,119,6,0.12); }
+:root[data-theme="light"] .ward-tier-badge.pct-gap { color:#9a3412; border-color:rgba(154,52,18,0.35); background:rgba(234,88,12,0.12); }
+:root[data-theme="light"] .ward-tier-badge.pct-low { color:#be123c; border-color:rgba(190,18,60,0.35); background:rgba(225,29,72,0.1); }
 @media(max-width:600px) { .app-header h1 { min-width:0; flex:1; overflow:hidden; display:block; text-overflow:ellipsis; } .app-header h1>span:first-child { white-space:nowrap; } .header-actions { flex-shrink:0; } }

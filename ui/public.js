@@ -73,16 +73,60 @@ function plotPublicStops(ids) {
   transitOverlay.addTo(leafMap);if(selected.length)leafMap.fitBounds(transitOverlay.getBounds(),{padding:[32,32],maxZoom:16});
   document.getElementById('selected-detail').textContent=`${selected.length} qualified GTFS stops shown. Connections and track alignments are not inferred.`;
 }
+function wardAssessment(freqPct, gapPct) {
+  const f = Number(freqPct) || 0;
+  const g = Number(gapPct) || 0;
+  if (f >= 90) {
+    return {
+      tier: 'Strong Access',
+      tone: 'pct-high',
+      summary: 'Strong walk-access: nearly all of this ward can walk to a bus or train running every 15 minutes or faster.',
+    };
+  }
+  if (f >= 75) {
+    return {
+      tier: 'Good Access',
+      tone: 'pct-high',
+      summary: g >= 15
+        ? 'Mostly well served, though pockets of the ward still rely on infrequent routes (>15 min wait).'
+        : 'Good everyday coverage, with most areas near frequent scheduled transit.',
+    };
+  }
+  if (g >= 20) {
+    return {
+      tier: 'Long-Wait Bottleneck',
+      tone: 'pct-gap',
+      summary: 'Stops exist nearby, but scheduled waits exceed 15 minutes — adding peak/feeder frequency would quickly raise reliable access.',
+    };
+  }
+  if (f >= 55) {
+    return {
+      tier: 'Moderate Access',
+      tone: 'pct-mid',
+      summary: 'Moderate walk-access: parts of the ward have frequent transit while outer pockets rely on longer walks or rarer service.',
+    };
+  }
+  return {
+    tier: 'Underserved Area',
+    tone: 'pct-low',
+    summary: 'Limited walkable transit in this window — use Print Ward Brief to document gaps for feeder buses or frequency improvements.',
+  };
+}
+
 function renderWardInspector(ward) {
-  const m=getWardMetric(ward);const el=document.getElementById('wardInspector');el.hidden=false;
-  el.innerHTML=`<div class="inspector-head"><h3>Ward ${ward.ward_no} · ${escapeText(ward.zone_name)}</h3><button class="brief-btn" id="closeInspector" aria-label="Close ward inspector">×</button></div><div class="inspector-metrics">${metricBar('Any Transit',m.any_service_area_pct)}${metricBar('Frequent (≥4/hr)',m.frequent_service_area_pct)}${metricBar('Wait-Time Gap',waitTimeGapPct(m.any_service_area_pct,m.frequent_service_area_pct))}${metricBar('Residents Covered',null)}</div><p class="item-sub">Straight-line proximity · Scheduled service, not observed waits.</p><p id="wardModes" class="item-sub">Loading scheduled modes…</p><button class="brief-btn" id="inspectorPrint">Print Ward Brief</button>`;
+  const m=getWardMetric(ward);
+  const gap=waitTimeGapPct(m.any_service_area_pct,m.frequent_service_area_pct);
+  const grade=wardAssessment(m.frequent_service_area_pct,gap);
+  const el=document.getElementById('wardInspector');
+  el.hidden=false;
+  el.innerHTML=`<div class="inspector-head"><div class="inspector-title-row"><h3>Ward ${ward.ward_no} · ${escapeText(ward.zone_name)}</h3><span class="ward-tier-badge ${grade.tone}">${grade.tier}</span></div><div class="inspector-head-actions"><button class="brief-btn" id="inspectorPrint">Print Ward Brief</button><button class="brief-btn" id="closeInspector" aria-label="Close ward inspector">×</button></div></div><p class="inspector-takeaway">${grade.summary}</p><div class="inspector-metrics">${metricBar('Frequent (≥4/hr) · ≤15 min wait',m.frequent_service_area_pct)}${metricBar('Any Transit · within walk',m.any_service_area_pct)}${metricBar('Wait-Time Gap · waits >15 min',gap)}<div class="metric inspector-area-card"><div class="metric-label"><span>Area &amp; Modes</span><strong>${Number(ward.area_km2||0).toFixed(2)} km²</strong></div><small id="wardModes">Loading scheduled modes…</small></div></div><p class="item-sub inspector-footnote">Land-area coverage from official static GTFS timetables (straight-line walk zone; not live arrivals).</p>`;
   document.getElementById('inspectorPrint').onclick=()=>openWardBrief(ward);
-  document.getElementById('closeInspector').onclick=()=>{state.selectedWardNo=null;el.hidden=true;document.getElementById('print-brief-btn').style.display='none';document.getElementById('selected-detail').textContent='Tap a ward to inspect coverage.';leafMap?.invalidateSize();};
+  document.getElementById('closeInspector').onclick=()=>{state.selectedWardNo=null;el.hidden=true;document.getElementById('print-brief-btn').style.display='none';document.getElementById('selected-detail').textContent='Tap a ward or preset to inspect coverage.';leafMap?.invalidateSize();};
   const windowId=state.windowId,calMode=state.calMode;
   loadTransitCatalog().then(()=>{
     if(state.selectedWardNo!==ward.ward_no||state.windowId!==windowId||state.calMode!==calMode)return;
     const modes=transitCatalog.stops.filter(s=>(s.windows?.[calMode]?.[windowId]?.length||0)>0&&pointInWard(s.lon,s.lat,ward.geometry)).flatMap(s=>s.windows[calMode][windowId]);
-    document.getElementById('wardModes').textContent=`Scheduled modes with stops inside ward: ${modeNames(modes)||'None in this window'}.`;
+    document.getElementById('wardModes').textContent=`Modes in ward: ${modeNames(modes)||'None in this window'}`;
   }).catch(()=>{if(document.getElementById('wardModes'))document.getElementById('wardModes').textContent='Mode detail unavailable.';});
   if(leafMap){leafMap.invalidateSize();const layer=wardsGeoLayer?.getLayers().find(l=>l.feature.properties.ward_no===ward.ward_no);if(layer)leafMap.fitBounds(layer.getBounds(),{padding:[30,30],maxZoom:15});}
 }
