@@ -2,7 +2,7 @@ body { height:100dvh; overflow:hidden; }
 header .header-top { display:contents; }
 .screening-controls { display:flex; gap:12px; padding:10px 16px; border-bottom:1px solid var(--border); background:var(--bg); overflow-x:auto; flex-wrap:nowrap; flex-shrink:0; }
 .screening-controls .ctrl-group { flex:1; min-width:160px; }
-main { height:calc(100dvh - 124px); grid-template-columns:minmax(0,1.2fr) minmax(430px,1fr); gap:12px; padding:12px 16px; }
+main { height:calc(100dvh - 124px); grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:12px; padding:12px 16px; }
 main>.card { min-height:0; min-width:0; padding:12px; }
 .kpis { gap:6px; margin-bottom:10px; }
 .kpi { padding:8px; min-width:0; }

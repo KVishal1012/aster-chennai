@@ -35,6 +35,8 @@ HTML_PAGE = """<!doctype html>
   <title>ASTER Lab · Chennai Transit Screening</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="/assets/map3d.js" defer></script>
+  <script src="/assets/hub3d.js" defer></script>
   <style>
     :root { --bg:#0b1020; --panel:#131b31; --border:#253256; --text:#e6ecf8; --muted:#95a4c7; --accent:#38bdf8; --good:#34d399; --warn:#fbbf24; }
     * { box-sizing: border-box; }
@@ -88,6 +90,8 @@ HTML_PAGE = """<!doctype html>
     .kpi .label { font-size:11px; color:var(--muted); }
     .kpi .val { font-size:20px; font-weight:700; margin-top:4px; color:var(--accent); }
     #mapContainer { width:100%; height:100%; background:#080d1a; border-radius:8px; border:1px solid var(--border); }
+    #map3dContainer, #hub3dContainer { position:absolute; inset:0; width:100%; height:100%; background:#080d1a; border-radius:8px; border:1px solid var(--border); overflow:hidden; }
+    .view-mode-switcher { margin-bottom:0; box-shadow:var(--shadow); }
     .leaflet-container { background:#080d1a; font-family:inherit; }
     .tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
     .tab { background:#0f162b; border:1px solid var(--border); color:var(--muted); padding:6px 11px; border-radius:6px; cursor:pointer; font-size:12px; }
@@ -175,8 +179,12 @@ HTML_PAGE = """<!doctype html>
   <main>
     <section class="card">
       <div class="kpis" id="kpis"></div>
+      <div class="map-mode-bar"><div class="segmented view-mode-switcher" role="group" aria-label="Map View Mode"><button id="view2dBtn" type="button" aria-pressed="true">🗺 2D Map</button><button id="view3dCityBtn" type="button" aria-pressed="false">🌆 3D City Twin</button><button id="view3dHubBtn" type="button" aria-pressed="false">🏛 3D Hub Diorama</button></div></div>
       <div class="map-shell">
-        <div id="mapContainer"></div><div class="map-tools"><button id="resetView" type="button">↺ Reset / Clear Route</button><details class="layers-drawer"><summary>Map Layers</summary><div class="layers-content">      <div class="ctrl-group">
+        <div id="mapContainer"></div>
+        <div id="map3dContainer" hidden></div>
+        <div id="hub3dContainer" hidden></div>
+        <div class="map-tools"><button id="resetView" type="button">↺ Reset / Clear Route</button><details class="layers-drawer"><summary>Map Layers</summary><div class="layers-content">      <div class="ctrl-group">
         <span class="ctrl-label">Map Style</span>
         <select id="basemapSel">
           <option value="street" selected>Street Map (OSM)</option>
@@ -475,6 +483,7 @@ async function loadAll() {
   renderOuterCmaComparison(win, rad, calMode);
   drawMap();
   showWardInspector();
+  if (typeof refresh3dTwinData === "function") refresh3dTwinData();
   if (document.getElementById("tab-compare").style.display === "block") {
     loadCompare();
   }
@@ -1758,7 +1767,9 @@ loadCongestion();
 </html>
 """
 
-HTML_PAGE = HTML_PAGE.replace("</style>", (ROOT / "ui/shared.css").read_text(encoding="utf-8") + (ROOT / "ui/lab.css").read_text(encoding="utf-8") + "</style>", 1)
+_studio3d_css_path = ROOT / "ui/studio3d.css"
+_studio3d_css = _studio3d_css_path.read_text(encoding="utf-8") if _studio3d_css_path.is_file() else ""
+HTML_PAGE = HTML_PAGE.replace("</style>", (ROOT / "ui/shared.css").read_text(encoding="utf-8") + (ROOT / "ui/lab.css").read_text(encoding="utf-8") + _studio3d_css + "</style>", 1)
 HTML_PAGE = HTML_PAGE.replace("/*UI_ENHANCEMENTS*/", (ROOT / "ui/shared.js").read_text(encoding="utf-8") + (ROOT / "ui/lab.js").read_text(encoding="utf-8"))
 HTML_PAGE = HTML_PAGE.replace("/*BASEMAP_CONFIG*/", "const CARTO_KEY = " + json.dumps(os.environ.get("ASTER_CARTO_BASEMAP_KEY", "")).replace("<", "\\u003c") + ";")
 
@@ -1807,6 +1818,7 @@ def make_handler(
             body = html_text.encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-cache")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
@@ -1820,12 +1832,36 @@ def make_handler(
             self.end_headers()
             self.wfile.write(body)
 
+        def _send_asset(self, file_path: Path, content_type: str) -> None:
+            if not file_path.is_file():
+                self._send_json({"error": f"Asset not found: {file_path.name}"}, status=404)
+                return
+            body = file_path.read_bytes()
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Cache-Control", "no-cache")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
         def do_GET(self) -> None:  # noqa: N802
             parsed = urlparse(self.path)
             qs = parse_qs(parsed.query)
 
             if parsed.path == "/":
                 self._send_html(HTML_PAGE, status=HTTPStatus.OK)
+                return
+
+            if parsed.path == "/assets/map3d.js":
+                self._send_asset(ROOT / "ui" / "map3d.js", "application/javascript; charset=utf-8")
+                return
+
+            if parsed.path == "/assets/hub3d.js":
+                self._send_asset(ROOT / "ui" / "hub3d.js", "application/javascript; charset=utf-8")
+                return
+
+            if parsed.path == "/assets/studio3d.css":
+                self._send_asset(ROOT / "ui" / "studio3d.css", "text/css; charset=utf-8")
                 return
 
             if parsed.path == "/api/cma":

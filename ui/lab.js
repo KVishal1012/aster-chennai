@@ -64,8 +64,9 @@ function showWardInspector() {
   inspector.hidden=!ward; if(!ward) return;
   const p=ward.properties;
   inspector.innerHTML=`<div class="inspector-head"><h3>Ward ${p.ward_no} · ${escHtml(p.zone_name)}</h3><button class="btn" id="closeInspector" aria-label="Close ward inspector">×</button></div><div class="inspector-metrics">${metricBar('Any Transit',p.any_service_area_pct)}${metricBar('Frequent (≥4/hr)',p.frequent_service_area_pct)}${metricBar('Wait-Time Gap',wardGapPct(p))}${metricBar('Residents Covered',p.frequent_service_pop_pct)}</div><p class="note">${Number(p.area_km2).toFixed(2)} km² · Scheduled coverage · Straight-line proximity, not a verified walking route.</p><p class="note">Scheduled modes with stops inside ward: ${modeNames((stopsData||[]).filter(s=>s.departures>0&&pointInWard(s.stop_lon,s.stop_lat,ward.geometry)).map(s=>s.operator_id))||'None in this window'} (includes historical source calendars; independent of coverage scope).</p><a class="btn brief-link" href="/api/brief?ward=${p.ward_no}" target="_blank" rel="noopener">Print Ward Brief</a>`;
-  document.getElementById('closeInspector').onclick=()=>{ selectedWardNo=null; inspector.hidden=true; map.invalidateSize(); };
+  document.getElementById('closeInspector').onclick=()=>{ selectedWardNo=null; inspector.hidden=true; map?.invalidateSize(); if (typeof resizeActive3dView === 'function') resizeActive3dView(); };
   map?.invalidateSize();
+  if (typeof resizeActive3dView === 'function') resizeActive3dView();
 }
 function renderStopTimeline(stops,routeIndex,color) {
   if(!stops.length) return '';
@@ -85,3 +86,152 @@ for(const select of document.querySelectorAll('.ctrl-group select')) select.setA
 document.getElementById('guideBtn').setAttribute('aria-controls','guideBox');
 document.getElementById('guideBtn').addEventListener('click',()=>document.getElementById('guideBtn').setAttribute('aria-expanded',String(document.getElementById('guideBox').style.display==='block')));
 showWorkspace('wards');
+
+let activeMapMode = '2d';
+let map3dMounted = false;
+let hub3dMounted = false;
+let feederLoopsCache = null;
+let lab3dOverlaysPromise = null;
+
+function resizeActive3dView() {
+  if (activeMapMode === '3d-city' && map3dMounted && window.AsterMap3D) {
+    window.AsterMap3D.resize();
+  } else if (activeMapMode === '3d-hub' && hub3dMounted && window.AsterHub3D) {
+    window.AsterHub3D.resize();
+  }
+}
+
+function buildLabWardsGeoJson() {
+  if (!wardsData || !Array.isArray(wardsData.features)) return null;
+  return {
+    type: 'FeatureCollection',
+    features: wardsData.features.map(f => ({
+      type: 'Feature',
+      properties: {
+        ...f.properties,
+        gap_pct: wardGapPct(f.properties)
+      },
+      geometry: f.geometry
+    }))
+  };
+}
+
+function refresh3dTwinData() {
+  if (activeMapMode !== '3d-city' || !map3dMounted || !window.AsterMap3D) return;
+  const wardsGeoJson = buildLabWardsGeoJson();
+  if (!wardsGeoJson) return;
+  const plannedStations = [
+    ...(Array.isArray(phase2Data?.stations) ? phase2Data.stations : []),
+    ...(Array.isArray(suburbanExtData?.stations) ? suburbanExtData.stations : [])
+  ];
+  const plannedCorridors = [
+    ...(Array.isArray(phase2Data?.corridors) ? phase2Data.corridors : []),
+    ...(Array.isArray(suburbanExtData?.corridors) ? suburbanExtData.corridors : [])
+  ];
+  const feederLoops = Array.isArray(feederLoopsCache?.features) ? feederLoopsCache.features : [];
+  window.AsterMap3D.updateData({
+    wardsGeoJson,
+    stops: Array.isArray(stopsData) ? stopsData : [],
+    corridors: [],
+    plannedStations,
+    plannedCorridors,
+    feederLoops
+  });
+}
+
+function ensureLab3dOverlays() {
+  if (lab3dOverlaysPromise) return lab3dOverlaysPromise;
+  const tasks = [];
+  if (!phase2Data) {
+    tasks.push(fetch('/api/cmrl-phase2').then(r => r.json()).then(d => { phase2Data = d; }).catch(() => null));
+  }
+  if (!suburbanExtData) {
+    tasks.push(fetch('/api/suburban-extensions').then(r => r.json()).then(d => { suburbanExtData = d; }).catch(() => null));
+  }
+  if (!feederLoopsCache) {
+    tasks.push(fetch('/api/proposed-feeders').then(r => r.json()).then(d => { feederLoopsCache = d; }).catch(() => null));
+  }
+  if (!tasks.length) return Promise.resolve();
+  lab3dOverlaysPromise = Promise.all(tasks).finally(() => { lab3dOverlaysPromise = null; });
+  return lab3dOverlaysPromise;
+}
+
+function setMapViewMode(mode) {
+  activeMapMode = mode;
+  const mapEl = document.getElementById('mapContainer');
+  const map3dEl = document.getElementById('map3dContainer');
+  const hub3dEl = document.getElementById('hub3dContainer');
+  const hoverEl = document.getElementById('hoverInfo');
+  const toolsEl = document.querySelector('.map-tools');
+  const btnMap = { '2d': 'view2dBtn', '3d-city': 'view3dCityBtn', '3d-hub': 'view3dHubBtn' };
+  for (const [m, id] of Object.entries(btnMap)) {
+    const btn = document.getElementById(id);
+    if (btn) btn.setAttribute('aria-pressed', String(m === mode));
+  }
+  if (toolsEl) toolsEl.hidden = mode !== '2d';
+  if (mode === '2d') {
+    if (mapEl) { mapEl.hidden = false; mapEl.style.display = ''; }
+    if (map3dEl) { map3dEl.hidden = true; map3dEl.style.display = 'none'; }
+    if (hub3dEl) { hub3dEl.hidden = true; hub3dEl.style.display = 'none'; }
+    if (hoverEl) hoverEl.style.display = '';
+    if (typeof map !== 'undefined' && map) map.invalidateSize();
+    return;
+  }
+  if (mode === '3d-city') {
+    if (mapEl) { mapEl.hidden = true; mapEl.style.display = 'none'; }
+    if (hub3dEl) { hub3dEl.hidden = true; hub3dEl.style.display = 'none'; }
+    if (map3dEl) { map3dEl.hidden = false; map3dEl.style.display = 'block'; }
+    if (hoverEl) hoverEl.style.display = 'none';
+    if (window.AsterMap3D && map3dEl) {
+      if (!map3dMounted) {
+        window.AsterMap3D.mount(map3dEl, {
+          edition: 'lab',
+          onWardClick: (wno) => {
+            zoomToWard(wno);
+            showWardInspector();
+            resizeActive3dView();
+          }
+        });
+        map3dMounted = true;
+      } else {
+        window.AsterMap3D.resize();
+      }
+      refresh3dTwinData();
+      ensureLab3dOverlays().then(() => {
+        if (activeMapMode === '3d-city') refresh3dTwinData();
+      });
+    } else if (map3dEl) {
+      map3dEl.innerHTML = '<div class="aster-3d-fallback" style="padding:24px;color:var(--muted);">3D City Twin module is unavailable.</div>';
+    }
+    return;
+  }
+  if (mode === '3d-hub') {
+    if (mapEl) { mapEl.hidden = true; mapEl.style.display = 'none'; }
+    if (map3dEl) { map3dEl.hidden = true; map3dEl.style.display = 'none'; }
+    if (hub3dEl) { hub3dEl.hidden = false; hub3dEl.style.display = 'block'; }
+    if (hoverEl) hoverEl.style.display = 'none';
+    if (window.AsterHub3D && hub3dEl) {
+      if (!hub3dMounted) {
+        window.AsterHub3D.mount(hub3dEl, {
+          edition: 'lab',
+          initialHub: 'st_thomas_mount'
+        });
+        hub3dMounted = true;
+      } else {
+        window.AsterHub3D.resize();
+      }
+    } else if (hub3dEl) {
+      hub3dEl.innerHTML = '<div class="aster-3d-fallback" style="padding:24px;color:var(--muted);">3D Hub Diorama module is unavailable.</div>';
+    }
+  }
+}
+
+document.getElementById('view2dBtn')?.addEventListener('click', () => setMapViewMode('2d'));
+document.getElementById('view3dCityBtn')?.addEventListener('click', () => setMapViewMode('3d-city'));
+document.getElementById('view3dHubBtn')?.addEventListener('click', () => setMapViewMode('3d-hub'));
+document.getElementById('presetSel')?.addEventListener('change', (e) => {
+  if (activeMapMode === '3d-city' && map3dMounted && window.AsterMap3D && e.target.value) {
+    window.AsterMap3D.flyToPreset(e.target.value);
+  }
+});
+window.addEventListener('resize', resizeActive3dView);

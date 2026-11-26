@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -330,6 +331,18 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       height: 100%;
       display: block;
     }}
+    #map3dContainer, #hub3dContainer {{
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #090e1a;
+      overflow: hidden;
+    }}
+    .view-mode-switcher {{
+      margin-bottom: 0;
+      box-shadow: var(--shadow);
+    }}
     #leaflet-map {{
       background: #090e1a;
     }}
@@ -506,6 +519,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
     <section class="card">
       <div id="summary-scope" class="summary-scope">Chennai-Wide Snapshot (200 GCC Wards)</div>
       <div class="summary-grid" id="summary-grid"></div>
+      <div class="map-mode-bar"><div class="segmented view-mode-switcher" role="group" aria-label="Map View Mode"><button id="view2dBtn" type="button" aria-pressed="true">🗺 2D Map</button><button id="view3dCityBtn" type="button" aria-pressed="false">🌆 3D City Twin</button><button id="view3dHubBtn" type="button" aria-pressed="false">🏛 3D Hub Diorama</button></div></div>
       <div id="map-wrap"><div class="map-tools"><button id="resetView">↺ Reset View / Clear Route</button><details class="layers-drawer"><summary>Map Layers</summary><div class="layers-content">      <div>
         <label for="basemap-select">Map Style</label>
         <select id="basemap-select">
@@ -518,6 +532,8 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
 <p id="basemapStatus" role="status" class="item-sub"></p><p class="item-sub">Ward colour shows frequent land coverage. Planned and live layers stay internal.</p></div></details></div>
         <div id="leaflet-map" aria-label="Chennai Wards Interactive Map"></div>
         <svg id="ward-map" viewBox="0 0 800 600" role="img" aria-label="Chennai Wards EPSG:4326 Map" style="display:none;"></svg>
+        <div id="map3dContainer" hidden></div>
+        <div id="hub3dContainer" hidden></div>
       </div>
       <section id="wardInspector" class="inspector" aria-label="Selected ward" hidden></section>
       <div class="legend-bar" id="coverage-legend" aria-label="Frequent (≥4/hr) coverage color scale">
@@ -538,6 +554,8 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
     </section>
   </main>
 
+  <script defer src="./assets/map3d.js"></script>
+  <script defer src="./assets/hub3d.js"></script>
   <script type="module" src="./assets/app.js"></script>
 </body>
 </html>
@@ -716,6 +734,7 @@ function renderPresets() {
       document.getElementById("selected-detail").textContent =
         `${p.label} (${p.label_local || ""}) — ${p.focus_question}`;
       renderAll();
+      if (typeof flyPublic3dToPreset === "function") flyPublic3dToPreset(p.preset_id);
     };
     wrap.appendChild(btn);
   }
@@ -799,6 +818,7 @@ function initLeafletMap() {
 }
 
 function renderMap() {
+  if (typeof activePublicViewMode !== "undefined" && activePublicViewMode !== "2d") return;
   const svg = document.getElementById("ward-map");
   const leafEl = document.getElementById("leaflet-map");
   const wards = state.wardsData?.wards || [];
@@ -969,6 +989,7 @@ function renderAll() {
   renderPresets();
   renderWardsList();
   renderMap();
+  if (typeof refreshPublic3dTwin === "function") refreshPublic3dTwin();
   renderReceipts();
   const selected=state.wardsData?.wards.find(w=>w.ward_no===state.selectedWardNo);
   if(selected)selectWard(selected);
@@ -1192,12 +1213,33 @@ def build_public_dist(
     )
 
     display_name_local = cfg.raw.get("display_name_local", "சென்னை")
-    (dist_dir / "index.html").write_text(
-        _render_index_html(cfg.display_name, display_name_local).replace("</style>", (ROOT / "ui/shared.css").read_text(encoding="utf-8") + (ROOT / "ui/public.css").read_text(encoding="utf-8") + "</style>", 1), encoding="utf-8"
-    )
+    studio3d_css_path = ROOT / "ui/studio3d.css"
+    studio3d_css = studio3d_css_path.read_text(encoding="utf-8") if studio3d_css_path.is_file() else ""
     ui_js = (ROOT / "ui/shared.js").read_text(encoding="utf-8") + (ROOT / "ui/public.js").read_text(encoding="utf-8")
     ui_js = ui_js.replace("/*BASEMAP_CONFIG*/", "const CARTO_KEY = " + json.dumps(os.environ.get("ASTER_CARTO_BASEMAP_KEY", "")) + ";")
-    (dist_dir / "assets" / "app.js").write_text(_render_app_js().replace("/*PUBLIC_UI*/", ui_js), encoding="utf-8")
+    app_js_text = _render_app_js().replace("/*PUBLIC_UI*/", ui_js)
+    (dist_dir / "assets" / "app.js").write_text(app_js_text, encoding="utf-8")
+    asset_hashes: dict[str, str] = {
+        "app.js": hashlib.sha256(app_js_text.encode("utf-8")).hexdigest()[:8],
+    }
+    for asset_name in ("map3d.js", "hub3d.js"):
+        src_asset = ROOT / "ui" / asset_name
+        if src_asset.is_file():
+            dst_asset = dist_dir / "assets" / asset_name
+            shutil.copy2(src_asset, dst_asset)
+            asset_hashes[asset_name] = hashlib.sha256(dst_asset.read_bytes()).hexdigest()[:8]
+
+    index_html = _render_index_html(cfg.display_name, display_name_local).replace(
+        "</style>",
+        (ROOT / "ui/shared.css").read_text(encoding="utf-8")
+        + (ROOT / "ui/public.css").read_text(encoding="utf-8")
+        + studio3d_css
+        + "</style>",
+        1,
+    )
+    for asset_name, short_sha in asset_hashes.items():
+        index_html = index_html.replace(f"./assets/{asset_name}", f"./assets/{asset_name}?v={short_sha}")
+    (dist_dir / "index.html").write_text(index_html, encoding="utf-8")
     transit_catalog = build_transit_catalog(qualified_dir)
     for stop in transit_catalog["stops"]:
         stop["windows"] = {
