@@ -211,6 +211,8 @@ function setPublicViewMode(mode) {
     if (btn) btn.setAttribute('aria-pressed', String(m === mode));
   }
   if (toolsEl) toolsEl.hidden = mode !== '2d';
+  const liveStatusEl = document.getElementById('liveTrafficStatus');
+  if (liveStatusEl) liveStatusEl.hidden = mode !== '2d';
   if (mode === '2d') {
     if (map3dEl) { map3dEl.hidden = true; map3dEl.style.display = 'none'; }
     if (hub3dEl) { hub3dEl.hidden = true; hub3dEl.style.display = 'none'; }

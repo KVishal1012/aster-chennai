@@ -11,39 +11,44 @@
     'https://c.tile.openstreetmap.org/{z}/{x}/{y}.png',
   ];
   const OPENFREEMAP_URL = 'https://tiles.openfreemap.org/planet';
+  const LIVE_TRAFFIC_API = 'https://api.reclaim.city/traffic/v1/chennai';
+  const LIVE_TRAFFIC_POLL_MS = 60000;
 
   const DEFAULT_CAMERA = {
-    center: [80.2207, 13.025],
-    zoom: 11.8,
-    pitch: 58,
-    bearing: -24,
+    center: [80.2755, 13.0825],
+    zoom: 15.4,
+    pitch: 64,
+    bearing: 18,
   };
 
   const CAMERA_PRESETS = {
-    chennai: { label: 'Chennai', center: [80.2207, 13.025], zoom: 11.8, pitch: 58, bearing: -24 },
-    st_thomas_mount: { label: 'St. Thomas Mount', center: [80.1994, 12.9951], zoom: 15.2, pitch: 64, bearing: -35 },
-    guindy: { label: 'Guindy', center: [80.2125, 13.0086], zoom: 14.8, pitch: 62, bearing: -18 },
-    central: { label: 'Central', center: [80.2755, 13.0825], zoom: 15.1, pitch: 60, bearing: 22 },
-    velachery: { label: 'Velachery', center: [80.2206, 12.9792], zoom: 14.6, pitch: 60, bearing: -30 },
-    omr: { label: 'OMR', center: [80.2272, 12.9012], zoom: 14.2, pitch: 62, bearing: -12 },
+    chennai: { label: 'Chennai', center: [80.2207, 13.025], zoom: 12.2, pitch: 58, bearing: -24 },
+    central: { label: 'Central', center: [80.2755, 13.0825], zoom: 15.4, pitch: 64, bearing: 18 },
+    t_nagar: { label: 'T. Nagar', center: [80.2341, 13.0418], zoom: 15.5, pitch: 64, bearing: -22 },
+    guindy: { label: 'Guindy', center: [80.2125, 13.0086], zoom: 15.3, pitch: 63, bearing: -18 },
+    st_thomas_mount: { label: 'St. Thomas Mount', center: [80.1994, 12.9951], zoom: 15.3, pitch: 64, bearing: -35 },
+    velachery: { label: 'Velachery', center: [80.2206, 12.9792], zoom: 15.2, pitch: 62, bearing: -30 },
+    omr: { label: 'OMR', center: [80.2272, 12.9012], zoom: 15.2, pitch: 63, bearing: -12 },
   };
 
   const PRESET_ALIASES = {
-    '': 'chennai',
+    '': 'central',
     all: 'chennai',
-    default: 'chennai',
+    default: 'central',
     'st-thomas-mount': 'st_thomas_mount',
     stm: 'st_thomas_mount',
     'central-guindy-alandur': 'guindy',
     chennai_central: 'central',
     mas: 'central',
+    tnagar: 't_nagar',
+    't-nagar': 't_nagar',
     'south-velachery-mrts': 'velachery',
     'omr-sholinganallur': 'omr',
-    'north-chennai-tondiarpet': { center: [80.289, 13.126], zoom: 14.4, pitch: 58, bearing: -20 },
-    'west-ambattur-porur': { center: [80.156, 13.081], zoom: 14.4, pitch: 58, bearing: 15 },
+    'north-chennai-tondiarpet': { center: [80.289, 13.126], zoom: 15.2, pitch: 62, bearing: -20 },
+    'west-ambattur-porur': { center: [80.156, 13.081], zoom: 15.2, pitch: 62, bearing: 15 },
   };
 
-  const HUD_PRESET_ORDER = ['chennai', 'st_thomas_mount', 'guindy', 'central', 'velachery', 'omr'];
+  const HUD_PRESET_ORDER = ['central', 't_nagar', 'guindy', 'st_thomas_mount', 'velachery', 'omr', 'chennai'];
 
   const LIGHTING_CONFIGS = {
     golden: {
@@ -59,14 +64,15 @@
       light: {
         anchor: 'viewport',
         color: '#ffdfa8',
-        intensity: 0.65,
+        intensity: 0.72,
         position: [1.4, 225, 74],
       },
       raster: { max: 0.96, min: 0.0, sat: 0.14, contrast: 0.06 },
-      buildingBase: '#d6c7b8',
-      buildingMid: '#e8d5bf',
-      buildingTop: '#fde68a',
+      buildingBase: '#c8b6a2',
+      buildingMid: '#ead6bf',
+      buildingTop: '#fef08a',
       wardOpacity: 0.78,
+      flatWardOpacity: 0.24,
       wardEdgeColor: '#fef3c7',
       wardEdgeOpacity: 0.55,
       wardEdgeWidth: 1.1,
@@ -86,7 +92,7 @@
       light: {
         anchor: 'viewport',
         color: '#ffffff',
-        intensity: 0.45,
+        intensity: 0.52,
         position: [1.15, 165, 22],
       },
       raster: { max: 1.0, min: 0.0, sat: 0.0, contrast: 0.02 },
@@ -94,6 +100,7 @@
       buildingMid: '#e2e8f0',
       buildingTop: '#bae6fd',
       wardOpacity: 0.74,
+      flatWardOpacity: 0.24,
       wardEdgeColor: '#0f172a',
       wardEdgeOpacity: 0.45,
       wardEdgeWidth: 1.0,
@@ -113,7 +120,7 @@
       light: {
         anchor: 'viewport',
         color: '#60a5fa',
-        intensity: 0.38,
+        intensity: 0.44,
         position: [1.2, 45, 35],
       },
       raster: { max: 0.42, min: 0.02, sat: -0.35, contrast: 0.18 },
@@ -121,6 +128,7 @@
       buildingMid: '#334155',
       buildingTop: '#38bdf8',
       wardOpacity: 0.82,
+      flatWardOpacity: 0.24,
       wardEdgeColor: '#38bdf8',
       wardEdgeOpacity: 0.88,
       wardEdgeWidth: 1.6,
@@ -158,10 +166,13 @@
     edition: 'public',
     onWardClick: null,
     lighting: 'golden',
-    metric: 'gap',
+    metric: 'flat',
     basemap: 'satellite',
     buildingsEnabled: true,
-    activePreset: 'chennai',
+    liveTrafficEnabled: false,
+    liveTrafficTimer: null,
+    liveTrafficStatus: '',
+    activePreset: 'central',
     selectedWardNo: null,
     pendingData: null,
     pendingPreset: null,
@@ -246,8 +257,8 @@
   }
 
   function sanitizeMetric(metric) {
-    const m = VALID_METRICS.has(metric) ? metric : 'gap';
-    if (m === 'population' && state.edition !== 'lab') return 'gap';
+    const m = VALID_METRICS.has(metric) ? metric : 'flat';
+    if (m === 'population' && state.edition !== 'lab') return 'flat';
     return m;
   }
 
@@ -559,6 +570,9 @@
         'aster-stop-markers': { type: 'geojson', data: emptyFeatureCollection() },
         'aster-planned-pillars': { type: 'geojson', data: emptyFeatureCollection() },
         'aster-planned-markers': { type: 'geojson', data: emptyFeatureCollection() },
+        'aster-live-traffic-speeds': { type: 'geojson', data: emptyFeatureCollection() },
+        'aster-live-traffic-alerts': { type: 'geojson', data: emptyFeatureCollection() },
+        'aster-live-traffic-alert-pillars': { type: 'geojson', data: emptyFeatureCollection() },
       },
       layers: [
         {
@@ -598,7 +612,7 @@
             'fill-extrusion-color': buildWardColorExpression(),
             'fill-extrusion-height': buildHeightExpression(state.metric),
             'fill-extrusion-base': 0,
-            'fill-extrusion-opacity': state.metric === 'flat' ? 0.14 : lightCfg.wardOpacity,
+            'fill-extrusion-opacity': state.metric === 'flat' ? lightCfg.flatWardOpacity : lightCfg.wardOpacity,
             'fill-extrusion-vertical-gradient': true,
           },
         },
@@ -746,12 +760,73 @@
             'circle-opacity': 0.95,
           },
         },
+        {
+          id: 'live-traffic-speeds-glow',
+          type: 'line',
+          source: 'aster-live-traffic-speeds',
+          layout: {
+            visibility: state.liveTrafficEnabled ? 'visible' : 'none',
+            'line-cap': 'round',
+            'line-join': 'round',
+          },
+          paint: {
+            'line-color': ['coalesce', ['get', 'color'], '#64748b'],
+            'line-width': ['interpolate', ['linear'], ['zoom'], 10, 5, 14, 10, 17, 14],
+            'line-opacity': 0.35,
+            'line-blur': 4,
+          },
+        },
+        {
+          id: 'live-traffic-speeds-line',
+          type: 'line',
+          source: 'aster-live-traffic-speeds',
+          layout: {
+            visibility: state.liveTrafficEnabled ? 'visible' : 'none',
+            'line-cap': 'round',
+            'line-join': 'round',
+          },
+          paint: {
+            'line-color': ['coalesce', ['get', 'color'], '#64748b'],
+            'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2.5, 14, 4.5, 17, 6.5],
+            'line-opacity': 0.95,
+          },
+        },
+        {
+          id: 'live-traffic-alert-pillars',
+          type: 'fill-extrusion',
+          source: 'aster-live-traffic-alert-pillars',
+          layout: {
+            visibility: state.liveTrafficEnabled ? 'visible' : 'none',
+          },
+          paint: {
+            'fill-extrusion-color': '#dc2626',
+            'fill-extrusion-height': 95,
+            'fill-extrusion-base': 0,
+            'fill-extrusion-opacity': 0.88,
+          },
+        },
+        {
+          id: 'live-traffic-alerts-markers',
+          type: 'circle',
+          source: 'aster-live-traffic-alerts',
+          layout: {
+            visibility: state.liveTrafficEnabled ? 'visible' : 'none',
+          },
+          paint: {
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 6, 15, 9],
+            'circle-color': '#dc2626',
+            'circle-stroke-color': '#ffffff',
+            'circle-stroke-width': 2.2,
+            'circle-opacity': 0.98,
+          },
+        },
       ],
     };
   }
 
   function addOpenFreeMapBuildings(map) {
     const cfg = LIGHTING_CONFIGS[state.lighting] || LIGHTING_CONFIGS.golden;
+    const beforeId = map.getLayer('stops-3d-pillars') ? 'stops-3d-pillars' : undefined;
     try {
       if (!map.getSource('openfreemap')) {
         map.addSource('openfreemap', {
@@ -766,7 +841,7 @@
             type: 'fill-extrusion',
             source: 'openfreemap',
             'source-layer': 'building',
-            minzoom: 12.8,
+            minzoom: 12.0,
             layout: {
               visibility: state.buildingsEnabled ? 'visible' : 'none',
             },
@@ -784,11 +859,11 @@
               ],
               'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12],
               'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-              'fill-extrusion-opacity': 0.85,
+              'fill-extrusion-opacity': state.metric === 'flat' ? 0.95 : 0.55,
               'fill-extrusion-vertical-gradient': true,
             },
           },
-          'wards-3d-extrusion'
+          beforeId
         );
       }
     } catch (_) {
@@ -827,7 +902,7 @@
         map.setPaintProperty(
           'wards-3d-extrusion',
           'fill-extrusion-opacity',
-          state.metric === 'flat' ? 0.14 : cfg.wardOpacity
+          state.metric === 'flat' ? cfg.flatWardOpacity : cfg.wardOpacity
         );
       }
       if (map.getLayer('wards-3d-outline')) {
@@ -852,6 +927,7 @@
           80,
           cfg.buildingTop,
         ]);
+        map.setPaintProperty('osm-buildings-3d', 'fill-extrusion-opacity', state.metric === 'flat' ? 0.95 : 0.55);
       }
     } catch (_) {}
   }
@@ -864,8 +940,11 @@
     map.setPaintProperty(
       'wards-3d-extrusion',
       'fill-extrusion-opacity',
-      state.metric === 'flat' ? 0.14 : cfg.wardOpacity
+      state.metric === 'flat' ? cfg.flatWardOpacity : cfg.wardOpacity
     );
+    if (map.getLayer('osm-buildings-3d')) {
+      map.setPaintProperty('osm-buildings-3d', 'fill-extrusion-opacity', state.metric === 'flat' ? 0.95 : 0.55);
+    }
   }
 
   function applyBasemapToMap() {
@@ -883,6 +962,133 @@
     const map = state.map;
     if (!map || !state.ready || !map.getLayer('osm-buildings-3d')) return;
     map.setLayoutProperty('osm-buildings-3d', 'visibility', state.buildingsEnabled ? 'visible' : 'none');
+  }
+
+  function trafficCongestionColor(c) {
+    if (c == null || !Number.isFinite(Number(c))) return '#64748b';
+    const v = Number(c);
+    if (v >= 0.6) return '#dc2626';
+    if (v >= 0.4) return '#f97316';
+    if (v >= 0.2) return '#eab308';
+    return '#22c55e';
+  }
+
+  function applyLiveTrafficVisibility() {
+    const map = state.map;
+    if (!map || !state.ready) return;
+    const vis = state.liveTrafficEnabled ? 'visible' : 'none';
+    for (const id of [
+      'live-traffic-speeds-glow',
+      'live-traffic-speeds-line',
+      'live-traffic-alert-pillars',
+      'live-traffic-alerts-markers',
+    ]) {
+      if (map.getLayer(id)) {
+        map.setLayoutProperty(id, 'visibility', vis);
+      }
+    }
+  }
+
+  async function refreshLiveTraffic() {
+    const map = state.map;
+    if (!map || !state.ready || !state.liveTrafficEnabled || state.destroyed) return;
+    try {
+      const [sp, al] = await Promise.all([
+        fetch(LIVE_TRAFFIC_API + '/speeds?min_buses=1&limit=3000').then((r) => r.json()),
+        fetch(LIVE_TRAFFIC_API + '/alerts?limit=100').then((r) => r.json()),
+      ]);
+      if (!state.liveTrafficEnabled || state.destroyed || state.map !== map) return;
+
+      const speedFeatures = [];
+      for (const f of sp.features || []) {
+        if (!f || !f.geometry) continue;
+        const p = f.properties || {};
+        const cong = p.congestion != null && Number.isFinite(Number(p.congestion)) ? Number(p.congestion) : null;
+        speedFeatures.push({
+          type: 'Feature',
+          properties: {
+            from_stop: String(p.from_stop || 'Stop'),
+            to_stop: String(p.to_stop || 'Stop'),
+            speed_kmph_now: p.speed_kmph_now != null ? Number(p.speed_kmph_now) : null,
+            speed_kmph_typical: p.speed_kmph_typical != null ? Number(p.speed_kmph_typical) : null,
+            free_flow_kmph: p.free_flow_kmph != null ? Number(p.free_flow_kmph) : null,
+            buses_last_hour: p.buses_last_hour != null ? Number(p.buses_last_hour) : 0,
+            congestion_pct: cong != null ? Math.round(cong * 100) : null,
+            color: trafficCongestionColor(cong),
+          },
+          geometry: f.geometry,
+        });
+      }
+
+      const alertMarkers = [];
+      const alertPillars = [];
+      for (const f of al.features || []) {
+        if (!f || !f.geometry) continue;
+        const g =
+          f.geometry.type === 'GeometryCollection' && Array.isArray(f.geometry.geometries)
+            ? f.geometry.geometries.find((x) => x && x.type === 'Point')
+            : f.geometry;
+        if (!g || g.type !== 'Point' || !Array.isArray(g.coordinates)) continue;
+        const lon = Number(g.coordinates[0]);
+        const lat = Number(g.coordinates[1]);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+        const p = f.properties || {};
+        const props = {
+          type: String(p.type || 'alert').replace(/_/g, ' '),
+          place: String(p.place || 'Chennai'),
+          agency: String(p.agency || 'Greater Chennai Traffic Police'),
+          text: String(p.text || '').slice(0, 260),
+        };
+        alertMarkers.push({ type: 'Feature', properties: props, geometry: { type: 'Point', coordinates: [lon, lat] } });
+        alertPillars.push({
+          type: 'Feature',
+          properties: props,
+          geometry: { type: 'Polygon', coordinates: makeCirclePolygonCoords(lon, lat, 28, 8) },
+        });
+      }
+
+      if (map.getSource('aster-live-traffic-speeds')) {
+        map.getSource('aster-live-traffic-speeds').setData({ type: 'FeatureCollection', features: speedFeatures });
+      }
+      if (map.getSource('aster-live-traffic-alerts')) {
+        map.getSource('aster-live-traffic-alerts').setData({ type: 'FeatureCollection', features: alertMarkers });
+      }
+      if (map.getSource('aster-live-traffic-alert-pillars')) {
+        map.getSource('aster-live-traffic-alert-pillars').setData({ type: 'FeatureCollection', features: alertPillars });
+      }
+
+      const t = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      state.liveTrafficStatus =
+        `🚦 Live Traffic: ${alertMarkers.length} alert${alertMarkers.length === 1 ? '' : 's'} · ` +
+        `${speedFeatures.length} bus-speed road${speedFeatures.length === 1 ? '' : 's'} · ${t} (Reclaim City)`;
+      syncHudState();
+    } catch (_) {
+      if (state.liveTrafficEnabled && !state.destroyed) {
+        state.liveTrafficStatus = '🚦 Live Traffic unavailable right now';
+        syncHudState();
+      }
+    }
+  }
+
+  function setLiveTraffic(enabled) {
+    state.liveTrafficEnabled = Boolean(enabled);
+    if (state.liveTrafficTimer) {
+      clearInterval(state.liveTrafficTimer);
+      state.liveTrafficTimer = null;
+    }
+    if (state.liveTrafficEnabled) {
+      state.liveTrafficStatus = '🚦 Loading live traffic…';
+      applyLiveTrafficVisibility();
+      syncHudState();
+      if (state.ready) {
+        refreshLiveTraffic();
+      }
+      state.liveTrafficTimer = setInterval(refreshLiveTraffic, LIVE_TRAFFIC_POLL_MS);
+    } else {
+      state.liveTrafficStatus = '';
+      applyLiveTrafficVisibility();
+      syncHudState();
+    }
   }
 
   function applyDataToMap() {
@@ -943,6 +1149,18 @@
       refs.buildingsCheckbox.checked = state.buildingsEnabled;
     }
 
+    if (refs.liveTrafficBtn) {
+      refs.liveTrafficBtn.setAttribute('aria-pressed', String(state.liveTrafficEnabled));
+      refs.liveTrafficBtn.classList.toggle('active', state.liveTrafficEnabled);
+      refs.liveTrafficBtn.textContent = state.liveTrafficEnabled ? '🚦 Live Traffic: On' : '🚦 Live Traffic';
+    }
+
+    if (refs.disclosure) {
+      refs.disclosure.textContent = state.liveTrafficEnabled
+        ? state.liveTrafficStatus || '🚦 Live Traffic (Reclaim City)'
+        : 'Scheduled Timetable 3D Visualization · Not Live GPS';
+    }
+
     if (refs.presetButtons) {
       for (const btn of refs.presetButtons) {
         const active = btn.dataset.preset === state.activePreset;
@@ -972,13 +1190,13 @@
     metricSelect.className = 'aster-3d-select';
     metricSelect.setAttribute('aria-label', '3D Ward Extrusion Height Metric');
     const metricOptions = [
+      ['flat', '3D Buildings + Ward Tint'],
       ['gap', 'Wait-Time Gap Spikes'],
       ['frequent', 'Frequent Access Height'],
     ];
     if (state.edition === 'lab') {
       metricOptions.push(['population', 'Residents / Population']);
     }
-    metricOptions.push(['flat', 'Flat (Satellite + 3D Buildings)']);
     for (const [val, label] of metricOptions) {
       metricSelect.add(new Option(label, val));
     }
@@ -1038,6 +1256,16 @@
     bldgLabel.appendChild(document.createTextNode('3D Buildings'));
     controlsGroup.appendChild(bldgLabel);
 
+    // Live Traffic toggle pill (Reclaim City API)
+    const liveTrafficBtn = document.createElement('button');
+    liveTrafficBtn.type = 'button';
+    liveTrafficBtn.className = 'aster-3d-pill';
+    liveTrafficBtn.dataset.liveTraffic = '1';
+    liveTrafficBtn.textContent = '🚦 Live Traffic';
+    liveTrafficBtn.setAttribute('aria-pressed', 'false');
+    liveTrafficBtn.onclick = () => setLiveTraffic(!state.liveTrafficEnabled);
+    controlsGroup.appendChild(liveTrafficBtn);
+
     topRow.appendChild(controlsGroup);
 
     // Top-right: Honest disclosure badge
@@ -1089,6 +1317,8 @@
       lightingButtons,
       basemapButtons,
       buildingsCheckbox: bldgCheckbox,
+      liveTrafficBtn,
+      disclosure,
       presetButtons,
     };
     syncHudState();
@@ -1153,6 +1383,43 @@
       }
     });
 
+    map.on('mousemove', 'osm-buildings-3d', (e) => {
+      if (!e.features || !e.features.length) return;
+      map.getCanvas().style.cursor = 'pointer';
+      const bp = e.features[0].properties || {};
+      const hM = Math.max(3, Math.round(Number(bp.render_height || bp.height || 12)));
+      const lvls = bp.levels != null ? Number(bp.levels) : Math.max(1, Math.round(hM / 3.2));
+      const wardHits = map.queryRenderedFeatures(e.point, { layers: ['wards-3d-extrusion'] });
+      const wp = wardHits && wardHits[0] ? wardHits[0].properties : null;
+      const wardLine = wp
+        ? `<br/>Ward #${escHtml(wp.ward_no)} (${escHtml(wp.zone_name)}) · Frequent: <strong>${escHtml(wp.freq_pct)}%</strong>`
+        : '';
+      popup
+        .setLngLat(e.lngLat)
+        .setHTML(`<strong>3D Building</strong> · ~${hM} m (~${lvls} storeys)${wardLine}`)
+        .addTo(map);
+    });
+
+    map.on('mouseleave', 'osm-buildings-3d', () => {
+      map.getCanvas().style.cursor = '';
+      popup.remove();
+    });
+
+    map.on('click', 'osm-buildings-3d', (e) => {
+      const wardHits = map.queryRenderedFeatures(e.point, { layers: ['wards-3d-extrusion'] });
+      if (!wardHits || !wardHits.length) return;
+      const wardNo = Number(wardHits[0].properties.ward_no);
+      state.selectedWardNo = wardNo;
+      if (map.getLayer('wards-3d-selected')) {
+        map.setFilter('wards-3d-selected', ['==', ['get', 'ward_no'], wardNo]);
+      }
+      if (typeof state.onWardClick === 'function') {
+        try {
+          state.onWardClick(wardNo);
+        } catch (_) {}
+      }
+    });
+
     const hoverConfigs = [
       [
         'stops-3d-markers',
@@ -1182,6 +1449,28 @@
       [
         'corridors-line',
         (p) => `<strong>${escHtml(p.name)}</strong> · ${escHtml(p.operator_id)}`,
+      ],
+      [
+        'live-traffic-speeds-line',
+        (p) =>
+          `<strong>🚦 ${escHtml(p.from_stop)} → ${escHtml(p.to_stop)}</strong>` +
+          `<br/>Bus speed now: <strong>${p.speed_kmph_now != null ? `${escHtml(p.speed_kmph_now)} km/h` : '–'}</strong>` +
+          `${p.speed_kmph_typical != null ? ` · Typical: ${escHtml(p.speed_kmph_typical)} km/h` : ''}` +
+          `<br/>Slowdown vs free-flow: <strong>${p.congestion_pct != null ? `${escHtml(p.congestion_pct)}%` : '–'}</strong> · ${escHtml(p.buses_last_hour ?? 0)} buses/hr`,
+      ],
+      [
+        'live-traffic-alerts-markers',
+        (p) =>
+          `<strong>🚨 ${escHtml(p.type)} · ${escHtml(p.place)}</strong>` +
+          `<br/>${escHtml(p.agency)}` +
+          `${p.text ? `<br/>${escHtml(p.text)}` : ''}`,
+      ],
+      [
+        'live-traffic-alert-pillars',
+        (p) =>
+          `<strong>🚨 ${escHtml(p.type)} · ${escHtml(p.place)}</strong>` +
+          `<br/>${escHtml(p.agency)}` +
+          `${p.text ? `<br/>${escHtml(p.text)}` : ''}`,
       ],
     ];
 
@@ -1225,10 +1514,16 @@
     state.edition = nextEdition;
     state.onWardClick = typeof opts.onWardClick === 'function' ? opts.onWardClick : null;
     state.lighting = sanitizeLighting(opts.initialLighting || 'golden');
-    state.metric = sanitizeMetric(opts.initialMetric || 'gap');
+    state.metric = sanitizeMetric(opts.initialMetric || 'flat');
     state.basemap = 'satellite';
     state.buildingsEnabled = true;
-    state.activePreset = 'chennai';
+    state.liveTrafficEnabled = false;
+    state.liveTrafficStatus = '';
+    if (state.liveTrafficTimer) {
+      clearInterval(state.liveTrafficTimer);
+      state.liveTrafficTimer = null;
+    }
+    state.activePreset = 'central';
     state.selectedWardNo = null;
     state.pendingData = null;
     state.pendingPreset = null;
@@ -1289,6 +1584,7 @@
         maxPitch: 75,
         antialias: true,
         preserveDrawingBuffer: true,
+        attributionControl: false,
       });
     } catch (_) {
       showFallback(
@@ -1305,6 +1601,7 @@
     });
 
     try {
+      map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
       map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-right');
     } catch (_) {}
 
@@ -1312,13 +1609,21 @@
       if (state.destroyed || state.map !== map) return;
       state.ready = true;
       if (state.loadingEl) state.loadingEl.hidden = true;
+      try {
+        const attrCtrl = mapEl.querySelector('.maplibregl-ctrl-attrib');
+        if (attrCtrl) attrCtrl.classList.remove('maplibregl-compact-show');
+      } catch (_) {}
       addOpenFreeMapBuildings(map);
       wireMapInteractions(map, maplibregl);
       applyLightingToMap();
       applyBasemapToMap();
       applyBuildingsToMap();
+      applyLiveTrafficVisibility();
       applyMetricToMap();
       applyDataToMap();
+      if (state.liveTrafficEnabled) {
+        refreshLiveTraffic();
+      }
       if (state.pendingPreset) {
         const target = state.pendingPreset;
         state.pendingPreset = null;
@@ -1385,6 +1690,12 @@
     state.destroyed = true;
     state.mounted = false;
     state.ready = false;
+    state.liveTrafficEnabled = false;
+    state.liveTrafficStatus = '';
+    if (state.liveTrafficTimer) {
+      clearInterval(state.liveTrafficTimer);
+      state.liveTrafficTimer = null;
+    }
     if (state.popup) {
       try {
         state.popup.remove();
@@ -1416,6 +1727,7 @@
     updateData,
     setHeightMetric,
     setLighting,
+    setLiveTraffic,
     flyToPreset,
     resize,
     destroy,

@@ -199,7 +199,7 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 5px;
-        pointer-events: auto;
+        pointer-events: none;
       }
       .aster-hub3d-group {
         display: inline-flex;
@@ -213,6 +213,7 @@
         -webkit-backdrop-filter: blur(10px);
         border: 1px solid rgba(148, 163, 184, 0.25);
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        pointer-events: auto;
       }
       .aster-hub3d-btn {
         appearance: none;
@@ -238,15 +239,26 @@
         color: #ffffff;
         box-shadow: 0 2px 8px rgba(2, 132, 199, 0.45);
       }
-      .aster-hub3d-hud-bl {
+      .aster-hub3d-hud-bottom {
         position: absolute;
-        bottom: 12px;
         left: 12px;
+        right: 12px;
+        bottom: 12px;
         z-index: 25;
         display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 8px;
+        pointer-events: none;
+      }
+      .aster-hub3d-hud-bl {
+        display: flex;
         flex-direction: column;
+        align-items: flex-start;
         gap: 6px;
-        max-width: min(360px, 48%);
+        max-width: min(340px, 100%);
+        flex: 1 1 220px;
         pointer-events: none;
       }
       .aster-hub3d-caption {
@@ -326,17 +338,18 @@
         font-weight: 600;
         color: #cbd5e1;
         letter-spacing: 0.01em;
+        white-space: normal;
+        line-height: 1.3;
+        max-width: 100%;
       }
       .aster-hub3d-hud-br {
-        position: absolute;
-        bottom: 12px;
-        right: 12px;
-        z-index: 25;
         display: flex;
         flex-direction: column;
         align-items: flex-end;
         gap: 6px;
-        max-width: calc(100% - 24px);
+        max-width: 100%;
+        flex: 0 1 auto;
+        margin-left: auto;
         pointer-events: none;
       }
       .aster-hub3d-layers {
@@ -411,11 +424,13 @@
           top: 10px;
           max-width: calc(100% - 20px);
         }
-        .aster-hub3d-hud-bl {
-          max-width: calc(100% - 20px);
+        .aster-hub3d-hud-bottom {
+          left: 10px;
+          right: 10px;
+          bottom: 10px;
         }
-        .aster-hub3d-hud-br {
-          bottom: 72px;
+        .aster-hub3d-hud-bl {
+          max-width: 100%;
         }
       }
     `;
@@ -899,7 +914,10 @@
     hudTL.appendChild(hubRow);
     rootEl.appendChild(hudTL);
 
-    // Bottom-left caption & disclosure
+    // Bottom-left caption & disclosure + Bottom-right camera views & layers
+    const hudBottom = document.createElement('div');
+    hudBottom.className = 'aster-hub3d-hud-bottom';
+
     const hudBL = document.createElement('div');
     hudBL.className = 'aster-hub3d-hud-bl';
 
@@ -912,7 +930,7 @@
     disclosureEl.textContent = 'Photorealistic 3D Concept Model · Illustrative Transit Geometry';
     hudBL.appendChild(disclosureEl);
 
-    rootEl.appendChild(hudBL);
+    hudBottom.appendChild(hudBL);
 
     // Bottom-right camera views & layers
     const hudBR = document.createElement('div');
@@ -964,7 +982,8 @@
       layersBar.appendChild(lbl);
     }
     hudBR.appendChild(layersBar);
-    rootEl.appendChild(hudBR);
+    hudBottom.appendChild(hudBR);
+    rootEl.appendChild(hudBottom);
 
     containerEl.replaceChildren(rootEl);
 
@@ -3147,7 +3166,7 @@
         const controls = new OrbitControls(camera, renderer.domElement);
         controls.enableDamping = true;
         controls.dampingFactor = 0.065;
-        controls.maxPolarAngle = Math.PI * 0.485;
+        controls.maxPolarAngle = Math.PI * 0.58;
         controls.minDistance = 12;
         controls.maxDistance = 165;
         controls.addEventListener('start', () => {
@@ -3217,6 +3236,7 @@
           }
 
           controls.update();
+          if (camera.position.y < 1.8) camera.position.y = 1.8;
           renderer.render(scene, camera);
         };
         runtime.rafId = global.requestAnimationFrame(tick);

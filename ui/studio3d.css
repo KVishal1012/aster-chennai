@@ -34,7 +34,10 @@
 
 .aster-3d-hud {
   position: absolute;
-  inset: 10px;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  bottom: 28px;
   z-index: 20;
   pointer-events: none;
   display: flex;
