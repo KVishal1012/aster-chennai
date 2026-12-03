@@ -54,6 +54,9 @@ document.addEventListener('keydown', event=>{
 (function initLiveTransitAndTraffic(){
   const TRAFFIC_API='https://api.reclaim.city/traffic/v1/chennai';
   const NEAR_API='https://api.reclaim.city/traffic/v1/near';
+  const GEO_LOOKUP_API='https://api.reclaimchennai.city/geo/api/lookup';
+  const OPEN_METEO_WX='https://api.open-meteo.com/v1/forecast';
+  const OPEN_METEO_AQ='https://air-quality-api.open-meteo.com/v1/air-quality';
   const MTC_VP_URL='https://maps.reclaim.city/mapsv2/rt/vehicle_positions.json';
   const MTC_TU_URL='https://maps.reclaim.city/mapsv2/rt/trip_updates.json';
   const TRAFFIC_POLL_MS=60000;
@@ -229,31 +232,75 @@ document.addEventListener('keydown', event=>{
     if(!c){ targetEl.textContent=''; return; }
     const reqId=String(Date.now())+Math.random();
     targetEl.dataset.liveReq=reqId;
-    targetEl.textContent='Checking live traffic within 1.5 km…';
+    window._lastWardCivicContext=null;
+    targetEl.textContent='Loading live traffic, jurisdiction & air/weather…';
     try{
-      const res=await fetch(`${NEAR_API}?lat=${c.lat.toFixed(5)}&lon=${c.lon.toFixed(5)}&radius=1500`);
-      if(!res.ok)throw new Error('HTTP '+res.status);
-      const data=await res.json();
+      const latS=c.lat.toFixed(5),lonS=c.lon.toFixed(5);
+      const [nearData,geoData,wxData,aqData]=await Promise.all([
+        fetch(`${NEAR_API}?lat=${latS}&lon=${lonS}&radius=1500`).then(r=>r.ok?r.json():null).catch(()=>null),
+        fetch(`${GEO_LOOKUP_API}?lat=${latS}&lng=${lonS}`).then(r=>r.ok?r.json():null).catch(()=>null),
+        fetch(`${OPEN_METEO_WX}?latitude=${latS}&longitude=${lonS}&current=temperature_2m,precipitation`).then(r=>r.ok?r.json():null).catch(()=>null),
+        fetch(`${OPEN_METEO_AQ}?latitude=${latS}&longitude=${lonS}&current=pm2_5,us_aqi`).then(r=>r.ok?r.json():null).catch(()=>null)
+      ]);
       if(targetEl.dataset.liveReq!==reqId)return;
-      const alerts=data.alerts||[];
-      const speeds=(data.speeds||[]).slice().sort((a,b)=>(b.properties?.congestion??-1)-(a.properties?.congestion??-1));
-      const med=data.city_median_kmph_now;
+
       const lines=[];
-      if(alerts.length){
-        const a=alerts[0].properties||{};
-        lines.push(`<span style="color:#f87171;font-weight:700;">🚨 ${alerts.length} active alert nearby:</span> ${esc((a.type||'alert').replace(/_/g,' '))} at ${esc(a.place||'nearby')}`);
+      const ctx={};
+      if(geoData&&geoData.in_coverage!==false){
+        const tp=geoData.traffic_police||null;
+        const lo=geoData.law_and_order_police||null;
+        const jParts=[];
+        if(tp&&tp.station){
+          ctx.trafficPolice=`${tp.station}${tp.sub_division?` (${tp.sub_division})`:''}`;
+          jParts.push(`Traffic PS: <b>${esc(tp.station)}</b>`);
+        }
+        if(lo&&lo.station){
+          ctx.lawOrderPolice=`${lo.station}${lo.phone?` · ${lo.phone}`:''}`;
+          jParts.push(`L&amp;O PS: <b>${esc(lo.station)}</b>${lo.phone?` (${esc(lo.phone)})`:''}`);
+        }
+        if(jParts.length)lines.push(`🚔 ${jParts.join(' · ')}`);
       }
-      if(speeds.length){
-        const top=speeds.slice(0,2).map(s=>{
-          const p=s.properties||{};
-          const pct=p.congestion==null?'':` (${Math.round(p.congestion*100)}% slower)`;
-          return `${esc(p.from_stop)} → ${esc(p.to_stop)}: <b>${p.speed_kmph_now??'–'} km/h</b>${pct}`;
-        }).join(' · ');
-        lines.push(`<b>Live MTC speeds (1.5 km):</b> ${top}`);
+
+      const wx=wxData&&wxData.current?wxData.current:null;
+      const aq=aqData&&aqData.current?aqData.current:null;
+      const eParts=[];
+      if(aq&&aq.pm2_5!=null)eParts.push(`PM2.5 <b>${Math.round(aq.pm2_5)} µg/m³</b>`);
+      if(aq&&aq.us_aqi!=null)eParts.push(`AQI <b>${Math.round(aq.us_aqi)}</b>`);
+      if(wx&&wx.temperature_2m!=null)eParts.push(`${Number(wx.temperature_2m).toFixed(1)}°C`);
+      if(wx&&wx.precipitation!=null&&Number(wx.precipitation)>0)eParts.push(`Rain ${Number(wx.precipitation).toFixed(1)} mm`);
+      if(eParts.length){
+        ctx.airWeather=eParts.map(x=>x.replace(/<[^>]+>/g,'')).join(' · ');
+        lines.push(`🌤 <b>Air &amp; Weather:</b> ${eParts.join(' · ')}`);
+      }
+
+      if(nearData){
+        const alerts=nearData.alerts||[];
+        const speeds=(nearData.speeds||[]).slice().sort((a,b)=>(b.properties?.congestion??-1)-(a.properties?.congestion??-1));
+        const med=nearData.city_median_kmph_now;
+        if(alerts.length){
+          const a=alerts[0].properties||{};
+          lines.push(`<span style="color:#f87171;font-weight:700;">🚨 ${alerts.length} active alert nearby:</span> ${esc((a.type||'alert').replace(/_/g,' '))} at ${esc(a.place||'nearby')}`);
+        }
+        if(speeds.length){
+          const top=speeds.slice(0,2).map(s=>{
+            const p=s.properties||{};
+            const pct=p.congestion==null?'':` (${Math.round(p.congestion*100)}% slower)`;
+            const fromLbl=(p.from_stop||'').trim()||'Segment';
+            const toLbl=(p.to_stop||'').trim()||'Stop';
+            return `${esc(fromLbl)} → ${esc(toLbl)}: <b>${p.speed_kmph_now??'–'} km/h</b>${pct}`;
+          }).join(' · ');
+          lines.push(`🚦 <b>Live MTC speeds (1.5 km):</b> ${top}`);
+        }else{
+          lines.push(`🚦 No live MTC bus-speed segments in 1.5 km right now${med!=null?` (Chennai median: ${med} km/h)`:''}.`);
+        }
+      }
+
+      window._lastWardCivicContext=ctx;
+      if(lines.length){
+        targetEl.innerHTML=`<div style="padding:7px 9px;border-radius:8px;border:1px solid var(--border);background:rgba(15,23,42,.32);font-size:11.5px;line-height:1.5;">${lines.join('<br>')}</div>`;
       }else{
-        lines.push(`No live MTC bus-speed segments in 1.5 km right now${med!=null?` (Chennai median: ${med} km/h)`:''}.`);
+        targetEl.textContent='';
       }
-      targetEl.innerHTML=`<div style="padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:rgba(15,23,42,.32);font-size:11.5px;line-height:1.45;">${lines.join('<br>')}</div>`;
     }catch(_){
       if(targetEl.dataset.liveReq===reqId)targetEl.textContent='';
     }

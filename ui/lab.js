@@ -63,9 +63,26 @@ function showWardInspector() {
   const ward=wardsData?.features?.find(f=>Number(f.properties.ward_no)===selectedWardNo);
   inspector.hidden=!ward; if(!ward) return;
   const p=ward.properties;
-  inspector.innerHTML=`<div class="inspector-head"><h3>Ward ${p.ward_no} · ${escHtml(p.zone_name)}</h3><button class="btn" id="closeInspector" aria-label="Close ward inspector">×</button></div><div class="inspector-metrics">${metricBar('Any Transit',p.any_service_area_pct)}${metricBar('Frequent (≥4/hr)',p.frequent_service_area_pct)}${metricBar('Wait-Time Gap',wardGapPct(p))}${metricBar('Residents Covered',p.frequent_service_pop_pct)}</div><div id="wardLiveTraffic" style="margin:6px 0;"></div><p class="note">${Number(p.area_km2).toFixed(2)} km² · Scheduled coverage · Straight-line proximity, not a verified walking route.</p><p class="note">Scheduled modes with stops inside ward: ${modeNames((stopsData||[]).filter(s=>s.departures>0&&pointInWard(s.stop_lon,s.stop_lat,ward.geometry)).map(s=>s.operator_id))||'None in this window'} (includes historical source calendars; independent of coverage scope).</p><a class="btn brief-link" href="/api/brief?ward=${p.ward_no}" target="_blank" rel="noopener">Print Ward Brief</a>`;
+  inspector.innerHTML=`<div class="inspector-head"><h3>Ward ${p.ward_no} · ${escHtml(p.zone_name)}</h3><button class="btn" id="closeInspector" aria-label="Close ward inspector">×</button></div><div class="inspector-metrics">${metricBar('Any Transit',p.any_service_area_pct)}${metricBar('Frequent (≥4/hr)',p.frequent_service_area_pct)}${metricBar('Wait-Time Gap',wardGapPct(p))}${metricBar('Residents Covered',p.frequent_service_pop_pct)}</div><div id="wardLiveTraffic" style="margin:6px 0;"></div><p class="note">${Number(p.area_km2).toFixed(2)} km² · Scheduled coverage · Straight-line proximity, not a verified walking route.</p><p class="note">Scheduled modes with stops inside ward: ${modeNames((stopsData||[]).filter(s=>s.departures>0&&pointInWard(s.stop_lon,s.stop_lat,ward.geometry)).map(s=>s.operator_id))||'None in this window'} (includes historical source calendars; independent of coverage scope).</p><div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><a class="btn brief-link" href="/api/brief?ward=${p.ward_no}" target="_blank" rel="noopener">🖨 Print Ward Brief</a><button class="btn" id="labCopyMemo" type="button">📋 Copy MTC/CUMTA Memo</button><span id="labMemoToast" style="font-size:11px;color:#34d399;font-weight:600;"></span></div>`;
   if(typeof window.loadWardLiveTraffic==='function')window.loadWardLiveTraffic(ward.geometry,document.getElementById('wardLiveTraffic'));
+  document.getElementById('labCopyMemo').onclick=()=>{
+    const ctx=window._lastWardCivicContext||{};
+    const memo=`Subject: Transit Frequency & Residents Access Audit — GCC Ward ${p.ward_no} (${p.zone_name})\n\n`+
+      `- Ward ${p.ward_no} (${p.zone_name}, ${Number(p.area_km2).toFixed(2)} km²)\n`+
+      `- Frequent Transit (≥4/hr): ${Number(p.frequent_service_area_pct||0).toFixed(1)}% area · Residents Covered: ${p.frequent_service_pop_pct!=null?Number(p.frequent_service_pop_pct).toFixed(1)+'%':'n/a'}\n`+
+      `- Any Transit: ${Number(p.any_service_area_pct||0).toFixed(1)}% · Wait-Time Gap: ${wardGapPct(p).toFixed(1)}%\n`+
+      `${ctx.trafficPolice?`- Traffic Police Jurisdiction: ${ctx.trafficPolice}\n`:''}`+
+      `${ctx.lawOrderPolice?`- Law & Order Police Station: ${ctx.lawOrderPolice}\n`:''}`+
+      `${ctx.airWeather?`- Nearby Air & Weather: ${ctx.airWeather}\n`:''}`;
+    if(navigator.clipboard?.writeText)navigator.clipboard.writeText(memo).then(()=>{const t=document.getElementById('labMemoToast');if(t)t.textContent='Memo copied';}).catch(()=>{});
+  };
   document.getElementById('closeInspector').onclick=()=>{ selectedWardNo=null; inspector.hidden=true; map?.invalidateSize(); if (typeof resizeActive3dView === 'function') resizeActive3dView(); };
+  if(activeMapMode==='3d-city'&&window.AsterMap3D&&typeof window.AsterMap3D.flyToLocation==='function'&&ward.geometry){
+    let minLon=Infinity,maxLon=-Infinity,minLat=Infinity,maxLat=-Infinity;
+    const walk=c=>{if(!Array.isArray(c))return;if(typeof c[0]==='number'&&typeof c[1]==='number'){if(c[0]<minLon)minLon=c[0];if(c[0]>maxLon)maxLon=c[0];if(c[1]<minLat)minLat=c[1];if(c[1]>maxLat)maxLat=c[1];}else{for(const x of c)walk(x);}};
+    walk(ward.geometry.coordinates);
+    if(Number.isFinite(minLon)&&Number.isFinite(minLat))window.AsterMap3D.flyToLocation((minLon+maxLon)/2,(minLat+maxLat)/2,15.6);
+  }
   map?.invalidateSize();
   if (typeof resizeActive3dView === 'function') resizeActive3dView();
 }
@@ -238,3 +255,78 @@ document.getElementById('presetSel')?.addEventListener('change', (e) => {
   }
 });
 window.addEventListener('resize', resizeActive3dView);
+
+// ---- Lab Civic Exports (GeoJSON) + Live Chennai Ops Panel ----
+(function initLabCivicTools() {
+  const wardsToolbar = document.querySelector('#tab-wards .toolbar');
+  if (wardsToolbar && !document.getElementById('labExportGeoJsonBtn')) {
+    const geoBtn = document.createElement('button');
+    geoBtn.id = 'labExportGeoJsonBtn';
+    geoBtn.className = 'btn';
+    geoBtn.type = 'button';
+    geoBtn.textContent = '⬇ GeoJSON';
+    geoBtn.onclick = () => {
+      if (!wardsData || !Array.isArray(wardsData.features)) return;
+      const fc = {
+        type: 'FeatureCollection',
+        features: wardsData.features.map((f) => ({
+          type: 'Feature',
+          properties: { ...f.properties, gap_pct: wardGapPct(f.properties) },
+          geometry: f.geometry,
+        })),
+      };
+      const blob = new Blob([JSON.stringify(fc, null, 2)], { type: 'application/geo+json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'chennai-lab-wards.geojson';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    wardsToolbar.appendChild(geoBtn);
+  }
+
+  const liveTrafficSection = insightGroups[3];
+  if (liveTrafficSection && !document.getElementById('labLiveOpsCard')) {
+    const card = document.createElement('div');
+    card.id = 'labLiveOpsCard';
+    card.style.cssText = 'margin:10px 0;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);';
+    card.innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+      '<strong>🚦 Live Chennai MTC &amp; Road Bottlenecks (Reclaim City)</strong>' +
+      '<button id="labLiveOpsRefresh" class="btn" type="button">↻ Load Live Ops</button>' +
+      '</div>' +
+      '<div id="labLiveOpsBody" class="note">Click Load Live Ops to inspect live MTC buses, top congested road segments, and active police alerts.</div>';
+    liveTrafficSection.prepend(card);
+
+    async function refreshLabLiveOps() {
+      const body = document.getElementById('labLiveOpsBody');
+      if (!body) return;
+      body.textContent = 'Fetching live MTC buses & road speeds…';
+      try {
+        const [sum, sp, al, vp] = await Promise.all([
+          fetch('https://api.reclaim.city/traffic/v1/chennai').then((r) => r.json()).catch(() => null),
+          fetch('https://api.reclaim.city/traffic/v1/chennai/speeds?sort=congested&min_buses=1&limit=10').then((r) => r.json()).catch(() => ({ features: [] })),
+          fetch('https://api.reclaim.city/traffic/v1/chennai/alerts?limit=10').then((r) => r.json()).catch(() => ({ features: [] })),
+          fetch('https://maps.reclaim.city/mapsv2/rt/vehicle_positions.json').then((r) => r.json()).catch(() => ({ entity: [] })),
+        ]);
+        const med = sum?.datasets?.speeds?.city_median_kmph_now;
+        const buses = (vp && vp.entity) || [];
+        const matched = buses.filter((e) => e?.vehicle?.trip?.routeId || e?.vehicle?.trip?.route_id).length;
+        const topSegs = (sp.features || []).slice(0, 8).map((f) => {
+          const p = f.properties || {};
+          const pct = p.congestion != null ? `${Math.round(p.congestion * 100)}% slower` : '';
+          return `<li><strong>${escHtml(p.from_stop || '')} → ${escHtml(p.to_stop || '')}</strong>: ${p.speed_kmph_now ?? '–'} km/h ${pct ? `(${pct})` : ''}</li>`;
+        });
+        body.innerHTML =
+          `<div style="margin-bottom:6px;"><strong>${buses.length}</strong> live MTC buses (${matched} on route) · Median speed: <strong>${med != null ? `${med} km/h` : '–'}</strong> · Active police alerts: <strong>${(al.features || []).length}</strong></div>` +
+          (topSegs.length ? `<ol style="margin:4px 0 0 18px;padding:0;font-size:12px;">${topSegs.join('')}</ol>` : '<p class="note">No live bus-speed bottlenecks right now.</p>');
+      } catch (_) {
+        body.textContent = 'Live operations feed unavailable right now.';
+      }
+    }
+    document.getElementById('labLiveOpsRefresh')?.addEventListener('click', refreshLabLiveOps);
+  }
+})();

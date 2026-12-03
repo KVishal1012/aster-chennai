@@ -19,8 +19,8 @@
 
   const DEFAULT_CAMERA = {
     center: [80.2755, 13.0825],
-    zoom: 15.4,
-    pitch: 64,
+    zoom: 15.6,
+    pitch: 65,
     bearing: 18,
   };
 
@@ -865,7 +865,7 @@
             type: 'fill-extrusion',
             source: 'openfreemap',
             'source-layer': 'building',
-            minzoom: 12.0,
+            minzoom: 11.5,
             layout: {
               visibility: state.buildingsEnabled ? 'visible' : 'none',
             },
@@ -873,17 +873,17 @@
               'fill-extrusion-color': [
                 'interpolate',
                 ['linear'],
-                ['coalesce', ['get', 'render_height'], 12],
-                0,
+                ['max', 8, ['coalesce', ['get', 'render_height'], 12]],
+                8,
                 cfg.buildingBase,
                 24,
                 cfg.buildingMid,
-                80,
+                75,
                 cfg.buildingTop,
               ],
-              'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 12],
+              'fill-extrusion-height': ['max', 8, ['coalesce', ['get', 'render_height'], 12]],
               'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
-              'fill-extrusion-opacity': state.metric === 'flat' ? 0.95 : 0.55,
+              'fill-extrusion-opacity': state.metric === 'flat' ? 0.96 : 0.62,
               'fill-extrusion-vertical-gradient': true,
             },
           },
@@ -1940,6 +1940,23 @@
     } catch (_) {}
   }
 
+  function flyToLocation(lon, lat, zoom) {
+    if (!state.map || !state.ready) return;
+    const x = Number(lon);
+    const y = Number(lat);
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+    try {
+      state.map.flyTo({
+        center: [x, y],
+        zoom: Number.isFinite(Number(zoom)) ? Number(zoom) : 15.6,
+        pitch: 65,
+        bearing: state.map.getBearing(),
+        duration: 1200,
+        essential: true,
+      });
+    } catch (_) {}
+  }
+
   function resize() {
     if (state.map) {
       try {
@@ -2000,6 +2017,7 @@
     setLiveTraffic,
     setLiveBuses,
     flyToPreset,
+    flyToLocation,
     resize,
     destroy,
   };

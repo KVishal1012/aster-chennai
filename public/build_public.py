@@ -441,8 +441,15 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
   <header class="app-header">
     <h1>
       <span>ASTER Public · {display_name} · {display_name_local}</span>
-      <span class="badge">Scheduled service · Static explorer</span>
-    </h1><div class="header-actions"><button id="themeToggle" class="brief-btn" aria-label="Toggle light or dark theme">☀ Light</button><button id="guideBtn" class="brief-btn" aria-controls="metric-guide" aria-expanded="false">? How to Read This</button></div>
+      <span class="badge">Civic Transit &amp; Traffic Workspace</span>
+    </h1>
+    <nav class="civic-nav" role="tablist" aria-label="Civic Workspace">
+      <button type="button" data-civic-tab="audit" aria-pressed="true">Ward Audit</button>
+      <button type="button" data-civic-tab="table" aria-pressed="false">200-Ward Table</button>
+      <button type="button" data-civic-tab="live" aria-pressed="false">Live Ops</button>
+      <button type="button" data-civic-tab="transit" aria-pressed="false">Lines &amp; Stations</button>
+    </nav>
+    <div class="header-actions"><button id="themeToggle" class="brief-btn" aria-label="Toggle light or dark theme">☀ Light</button><button id="guideBtn" class="brief-btn" aria-controls="metric-guide" aria-expanded="false">? Methodology</button></div>
   </header>
 
   <div class="guide-box guide-popover" id="metric-guide" hidden>
@@ -458,27 +465,27 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       <div class="guide-item"><strong>Frequent (≥4/hr):</strong> % of ward land within walking distance of stops served <strong>every 15 min or faster</strong> — the benchmark for reliable everyday commuting.</div>
       <div class="guide-item"><strong>Any Transit:</strong> % of ward land within walking distance of <strong>at least 1 scheduled trip</strong> in this window, even if infrequent.</div>
       <div class="guide-item"><strong>Wait-Time Gap:</strong> Any Transit minus Frequent (≥4/hr). A <strong>high gap</strong> means bus stops exist nearby, but riders face long waits or infrequent routes.</div>
-      <div class="guide-item"><strong>Why use this tool:</strong> Check transit equity in your neighbourhood (English / தமிழ்), compare morning vs. late-evening drop-offs, and print a 1-page <strong>Ward Brief</strong> for RWAs, MTC, or CUMTA.</div>
+      <div class="guide-item"><strong>Why use this tool:</strong> Check transit equity in your neighbourhood (English / தமிழ்), compare morning vs. late-evening drop-offs, export CSV/GeoJSON tables, and print a 1-page <strong>Ward Brief</strong> for RWAs, MTC, or CUMTA.</div>
     </div>
   </div>
 
-  <main class="layout">
-    <section class="card controls">
-      <div class="segmented"><button data-public-view="wards" aria-pressed="true">Wards</button><button data-public-view="transit" aria-pressed="false">Lines &amp; Stations</button></div>
+  <main class="layout" id="civicMain">
+    <section class="card controls" id="civicSidebar">
+      <div class="segmented sidebar-tabs"><button data-public-view="wards" aria-pressed="true">Wards</button><button data-public-view="transit" aria-pressed="false">Lines &amp; Stations</button></div>
       <div id="publicTransit" hidden><label for="transitQuery">Find line, station or stop code</label><input id="transitQuery" type="search" placeholder="South Line, TBM, Blue, 29A…"/><label for="transitMode">Mode</label><select id="transitMode"><option value="">All modes</option><option value="MTC">MTC</option><option value="CMRL_P1">Metro</option><option value="SRR">Suburban / MRTS</option></select><label for="transitCorridor">Corridor filter</label><select id="transitCorridor"><option value="">All corridors</option><option>South Line</option><option>North Line</option><option>West Line</option><option>South West Line</option><option>MRTS Line</option><option>Blue Line (C1)</option><option>Green Line (C2)</option></select><p id="transitStatus" role="status" class="item-sub">Open this view to load qualified static transit data.</p><div id="transitResults"></div></div>
       <div id="publicWards">
-      <details class="purpose-card" open>
-        <summary>Why use this explorer?</summary>
-        <p>Check how easily residents can walk to frequent buses, Metro, Suburban Rail, and MRTS in any of Chennai&apos;s 200 wards:</p>
+      <details class="purpose-card">
+        <summary>How to use for civic work</summary>
+        <p>Audit walk-access to frequent buses, Metro, Suburban Rail, and MRTS across Chennai&apos;s 200 wards:</p>
         <ul>
-          <li><strong>Check walk access:</strong> Search any ward or locality (English / தமிழ்).</li>
-          <li><strong>Spot long-wait gaps:</strong> Find areas with stops but waits over 15 min.</li>
-          <li><strong>Print evidence:</strong> Share a 1-page <strong>Ward Brief</strong> with RWAs, MTC, or CUMTA.</li>
+          <li><strong>Audit a ward:</strong> Search any ward or locality (English / தமிழ்) for exact access gaps and nearby live traffic.</li>
+          <li><strong>Export evidence:</strong> Print a 1-page <strong>Ward Brief</strong>, copy a ready-to-send <strong>MTC/CUMTA memo</strong>, or download CSV/GeoJSON in <strong>200-Ward Table</strong>.</li>
+          <li><strong>Monitor live ops:</strong> Switch to <strong>Live Ops</strong> for live MTC buses, delays, and slowest road bottlenecks.</li>
         </ul>
       </details>
       <div>
         <label for="search-input">Search Ward or Locality (English / தமிழ்)</label>
-        <input id="search-input" type="search" placeholder="e.g. Ward 12, வேளச்சேரி, Adyar..." />
+        <input id="search-input" type="search" placeholder="e.g. Ward 136, வேளச்சேரி, Adyar..." />
       </div>
 
       <div>
@@ -503,23 +510,25 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
         </select>
       </div>
 
-      <div>
-        <label>Presets (English + தமிழ்)</label>
+      <details class="presets-drawer">
+        <summary>Quick Area Presets (English + தமிழ்)</summary>
         <div id="preset-list" class="preset-list"></div>
-      </div>
+      </details>
 
       <div class="public-filter-row"><select id="zoneFilter" aria-label="Filter wards by zone"><option value="">All 15 Zones</option></select><select id="wardSort" aria-label="Sort wards"><option value="number">Ward number</option><option value="frequent">Least frequent coverage</option><option value="gap">Largest wait-time gap</option></select></div><div class="segmented"><button data-ward-filter="all" aria-pressed="true">All</button><button data-ward-filter="underserved" aria-pressed="false">Underserved &lt;60%</button><button data-ward-filter="gap" aria-pressed="false">Gap ≥15%</button></div>
       <div>
-        <label>Matching Wards (<span id="ward-count">0</span>)</label>
+        <div class="list-head-row"><label>Matching Wards (<span id="ward-count">0</span>)</label><button id="quickExportCsvBtn" class="brief-btn" type="button">⬇ Export CSV</button></div>
         <div id="ward-list" class="ward-list"></div>
       </div>
       </div><details><summary>Data sources &amp; receipts</summary><div class="receipts" id="receipts-panel"></div></details>
     </section>
 
-    <section class="card">
-      <div id="summary-scope" class="summary-scope">Chennai-Wide Snapshot (200 GCC Wards)</div>
+    <section class="card workspace-stage" id="auditStage">
+      <div class="stage-top-bar">
+        <div id="summary-scope" class="summary-scope">Chennai-Wide Snapshot (200 GCC Wards)</div>
+        <div class="segmented view-mode-switcher" role="group" aria-label="Map View Mode"><button id="view2dBtn" type="button" aria-pressed="true">🗺 2D Map</button><button id="view3dCityBtn" type="button" aria-pressed="false">🏙 3D Buildings</button><button id="view3dHubBtn" type="button" aria-pressed="false">🏛 3D Hubs</button></div>
+      </div>
       <div class="summary-grid" id="summary-grid"></div>
-      <div class="map-mode-bar"><div class="segmented view-mode-switcher" role="group" aria-label="Map View Mode"><button id="view2dBtn" type="button" aria-pressed="true">🗺 2D Map</button><button id="view3dCityBtn" type="button" aria-pressed="false">🌆 3D City Twin</button><button id="view3dHubBtn" type="button" aria-pressed="false">🏛 3D Hub Diorama</button></div></div>
       <div id="map-wrap"><div class="map-tools"><button id="resetView">↺ Reset View / Clear Route</button><details class="layers-drawer"><summary>Map Layers</summary><div class="layers-content">      <div>
         <label for="basemap-select">Map Style</label>
         <select id="basemap-select">
@@ -550,6 +559,87 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
           <button id="print-brief-btn" class="brief-btn" type="button" style="display:none;">Print Ward Brief</button>
           <span>Display CRS: EPSG:4326 · Metric CRS: EPSG:32644</span>
         </span>
+      </div>
+    </section>
+
+    <section class="card full-workspace" id="tableStage" hidden>
+      <div class="workspace-header">
+        <div>
+          <h2>Chennai 200-Ward Transit Access Table</h2>
+          <p id="tableScopeNote" class="item-sub">Click any column header to sort, select a ward to inspect on map, or export filtered rows for reports.</p>
+        </div>
+        <div class="workspace-actions">
+          <input id="tableSearch" type="search" placeholder="Filter ward, zone, locality…" aria-label="Filter ward table" />
+          <select id="tableZoneFilter" aria-label="Filter table by zone"><option value="">All 15 Zones</option></select>
+          <select id="tableTierFilter" aria-label="Filter table by access tier">
+            <option value="all">All Tiers</option>
+            <option value="critical">Critical (&lt;35%)</option>
+            <option value="low">Low (35–54%)</option>
+            <option value="gap">High Wait Gap (≥15%)</option>
+            <option value="dropoff">Night Drop-off (≥20 pp)</option>
+            <option value="strong">Strong (≥90%)</option>
+          </select>
+          <button id="exportCsvBtn" class="brief-btn" type="button">⬇ Export CSV</button>
+          <button id="exportGeoJsonBtn" class="brief-btn" type="button">⬇ Export GeoJSON</button>
+        </div>
+      </div>
+      <div id="zoneRollupStrip" class="zone-rollup-strip" aria-label="15-Zone Rollup Summary"></div>
+      <div id="wardCompareBar" class="compare-bar" hidden></div>
+      <div class="civic-table-wrap">
+        <table class="civic-table" id="wardsDataTable">
+          <thead>
+            <tr>
+              <th data-sort-col="ward_no">Ward #</th>
+              <th data-sort-col="zone_name">Zone</th>
+              <th>Localities</th>
+              <th data-sort-col="area_km2">Area (km²)</th>
+              <th data-sort-col="frequent">Frequent (≥4/hr)</th>
+              <th data-sort-col="any">Any Transit</th>
+              <th data-sort-col="gap">Wait-Time Gap</th>
+              <th data-sort-col="dropoff" title="Weekday Morning Peak minus Late Evening (9–11 PM) frequent coverage">AM→Eve Drop</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="wardsTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card full-workspace" id="liveStage" hidden>
+      <div class="workspace-header">
+        <div>
+          <h2>Chennai Live Transit &amp; Traffic Operations</h2>
+          <p id="liveOpsSummary" class="item-sub">Real-time MTC bus GPS, live stop-to-stop road speeds, and Greater Chennai Traffic Police alerts (via Reclaim City open APIs).</p>
+        </div>
+        <div class="workspace-actions">
+          <input id="liveBusSearch" type="search" placeholder="Filter bus route (e.g. 21G, V51, M70)…" aria-label="Filter live MTC buses" />
+          <button id="refreshLiveOpsBtn" class="brief-btn" type="button">↻ Refresh Live Data</button>
+          <button id="exportBottlenecksCsvBtn" class="brief-btn" type="button">⬇ Export Bottlenecks CSV</button>
+        </div>
+      </div>
+      <div class="live-ops-kpis" id="liveOpsKpis"></div>
+      <div class="live-ops-grid">
+        <div class="live-panel">
+          <h3>🐢 Slowest Corridors Right Now</h3>
+          <div class="civic-table-wrap">
+            <table class="civic-table">
+              <thead><tr><th>Corridor (From → To)</th><th>Speed Now</th><th>Typical</th><th>Slowdown</th><th>Buses/hr</th><th>Map</th></tr></thead>
+              <tbody id="liveBottlenecksBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="live-panel">
+          <h3>🚌 Live MTC Buses &amp; Next-Stop ETAs</h3>
+          <div class="civic-table-wrap">
+            <table class="civic-table">
+              <thead><tr><th>Route</th><th>Bus ID</th><th>Status / Delay</th><th>Next Stop ETA</th><th>Map</th></tr></thead>
+              <tbody id="liveBusesBody"></tbody>
+            </table>
+          </div>
+          <h3 style="margin-top:12px;">🚨 Active Traffic Police Alerts</h3>
+          <div id="liveAlertsList" class="live-alerts-list"></div>
+        </div>
       </div>
     </section>
   </main>
