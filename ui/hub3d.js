@@ -67,6 +67,25 @@
         street: { pos: [-26, 4.5, -49], target: [0, 10, -10] },
       },
     },
+    koyambedu_cmbt: {
+      id: 'koyambedu_cmbt',
+      label: 'Koyambedu CMBT',
+      shortTitle: 'Koyambedu CMBT–Metro Interchange (CMBT)',
+      caption:
+        'High-volume intercity & city bus hub linked to CMRL Green Line: Ground 100-Ft Jawaharlal Nehru Inner Ring Road & 3-finger CMBT sawtooth bus concourse (MTC & SETC bays) → Level 1 (+6.8m) 100-Ft Road Flyover & Glazed Skywalk → Level 2 (+14.5m) Elevated CMRL Green Line Metro Station.',
+      tiers: [
+        { tag: 'L2 · +14.5m', text: 'CMRL Green Line Metro', color: '#10b981' },
+        { tag: 'L1 · +6.8m', text: '100-Ft Flyover & Skywalk', color: '#94a3b8' },
+        { tag: 'G · 0m', text: 'CMBT 3-Finger Bus Bays', color: '#ef4444' },
+        { tag: 'G · 0m', text: '100-Ft Inner Ring Rd', color: '#f59e0b' },
+      ],
+      cameras: {
+        hero: { pos: [54, 34, 52], target: [-2, 7, 0] },
+        platform: { pos: [34, 18.2, 20], target: [20, 14.8, -2] },
+        top: { pos: [0, 88, 16], target: [-2, 4, 0] },
+        street: { pos: [-30, 4.4, -36], target: [4, 10, 0] },
+      },
+    },
   };
 
   const LIGHTING_PRESETS = {
@@ -3057,6 +3076,196 @@
       );
     }
 
+    function buildKoyambeduCmbt(hubRoot, layers, mats) {
+      const { THREE } = runtime;
+
+      // Ground: 100-Ft Jawaharlal Nehru Inner Ring Road (Z-axis at x = 4)
+      addRoadStrip(layers.roadMtc, mats, { axis: 'z', x: 4, z: 0, length: 128, width: 14.0 });
+      const zebra = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(14.0, 4.2)), mats.crosswalk);
+      zebra.rotation.x = -Math.PI * 0.5;
+      zebra.position.set(4, 0.06, -18);
+      layers.roadMtc.add(zebra);
+
+      // Level 1 (+6.8m): 100-Ft Inner Ring Road Flyover + ramps
+      addViaduct(layers.roadMtc, mats, {
+        axis: 'z',
+        posCoord: 4.5,
+        y: 6.8,
+        length: 74,
+        width: 8.0,
+        pierSpacing: 18.5,
+      });
+      for (const side of [-1, 1]) {
+        const ramp = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(7.8, 0.75, 22)), mats.concrete);
+        ramp.position.set(4.5, 3.35, side * 47.5);
+        ramp.rotation.x = side * 0.3;
+        ramp.castShadow = true;
+        ramp.receiveShadow = true;
+        layers.roadMtc.add(ramp);
+      }
+
+      // Ground (west side x = -34..-8): CMBT Iconic 3-Finger Bus Terminus Concourse
+      const plazaMat = trackMat(
+        new THREE.MeshStandardMaterial({
+          map: runtime.textures.asphalt,
+          roughness: 0.9,
+          metalness: 0.04,
+        })
+      );
+      const busYard = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(34, 62)), plazaMat);
+      busYard.rotation.x = -Math.PI * 0.5;
+      busYard.position.set(-22, 0.04, 0);
+      busYard.receiveShadow = true;
+      layers.roadMtc.add(busYard);
+
+      // CMBT Headhouse Concourse + 3 Finger Boarding Platforms
+      const headhouse = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(8.5, 6.2, 48)), mats.concrete);
+      headhouse.position.set(-10.5, 3.1, 0);
+      headhouse.castShadow = true;
+      headhouse.receiveShadow = true;
+      layers.roadMtc.add(headhouse);
+
+      const headRoof = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(10.0, 0.5, 50)), mats.canopyMetal);
+      headRoof.position.set(-10.5, 6.45, 0);
+      headRoof.castShadow = true;
+      layers.roadMtc.add(headRoof);
+
+      const headStripe = new THREE.Mesh(
+        trackGeo(new THREE.BoxGeometry(0.35, 0.65, 48.2)),
+        trackMat(new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.4 }))
+      );
+      headStripe.position.set(-6.15, 5.6, 0);
+      layers.roadMtc.add(headStripe);
+
+      for (const fz of [-16, 0, 16]) {
+        const fingerPad = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(22, 0.45, 5.0)), mats.platform);
+        fingerPad.position.set(-25, 0.23, fz);
+        fingerPad.receiveShadow = true;
+        layers.roadMtc.add(fingerPad);
+
+        const fingerCanopy = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(22.6, 0.28, 6.2)), mats.canopyMetal);
+        fingerCanopy.position.set(-25, 4.1, fz);
+        fingerCanopy.castShadow = true;
+        layers.roadMtc.add(fingerCanopy);
+
+        for (const px of [-33, -25, -17]) {
+          const col = new THREE.Mesh(trackGeo(new THREE.CylinderGeometry(0.22, 0.24, 3.8, 8)), mats.steel);
+          col.position.set(px, 2.1, fz);
+          col.castShadow = true;
+          layers.roadMtc.add(col);
+        }
+
+        const bayMark = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(18, 4.2)), mats.busBay);
+        bayMark.rotation.x = -Math.PI * 0.5;
+        bayMark.position.set(-25, 0.06, fz + 5.2);
+        layers.roadMtc.add(bayMark);
+      }
+
+      // Glazed Pedestrian Skywalk (+9.4m) bridging CMBT Concourse to Elevated Metro Station
+      const skywalkFloor = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(30, 0.5, 4.2)), mats.concrete);
+      skywalkFloor.position.set(5, 9.4, -2);
+      skywalkFloor.castShadow = true;
+      layers.suburbanMrts.add(skywalkFloor);
+
+      const skywalkGlass = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(29.6, 3.0, 4.0)), mats.glass);
+      skywalkGlass.position.set(5, 11.15, -2);
+      layers.suburbanMrts.add(skywalkGlass);
+
+      const skywalkRoof = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(30.4, 0.25, 4.6)), mats.canopyMetal);
+      skywalkRoof.position.set(5, 12.75, -2);
+      skywalkRoof.castShadow = true;
+      layers.suburbanMrts.add(skywalkRoof);
+
+      // Level 2 (+14.5m): CMRL Green Line Koyambedu Elevated Metro Station (east side x = 20)
+      addViaduct(layers.metro, mats, {
+        axis: 'z',
+        posCoord: 20,
+        y: 14.5,
+        length: 126,
+        width: 9.2,
+        pierSpacing: 18,
+        accentColor: 0x10b981,
+      });
+      addTracksAndOHE(layers.metro, mats, {
+        axis: 'z',
+        y: 14.5,
+        length: 124,
+        trackOffsets: [17.9, 22.1],
+        ballasted: false,
+        includeOHE: false,
+      });
+      addStationCanopy(layers.metro, mats, {
+        axis: 'z',
+        x: 20,
+        z: 0,
+        y: 14.5,
+        length: 40,
+        width: 11.2,
+        height: 5.6,
+        arch: true,
+        accentColor: 0x10b981,
+        enclosedGlass: true,
+      });
+
+      // Animated Rolling Stock: 2 CMRL Green Line Trains + 3 MTC/SETC Coaches
+      const metro1 = createMetroTrain(0x10b981);
+      layers.metro.add(metro1);
+      addTrainMotion(metro1, 'z', 14.66, 17.9, 48, 1.2, 4.2);
+
+      const metro2 = createMetroTrain(0x10b981);
+      layers.metro.add(metro2);
+      addTrainMotion(metro2, 'z', 14.66, 22.1, 48, 8.8, 4.2);
+
+      const bus1 = createMTCBus(0xdc2626);
+      layers.roadMtc.add(bus1);
+      addBusBayMotion(bus1, -24, -10.8, 0.8, 'x');
+
+      const bus2 = createMTCBus(0x2563eb);
+      layers.roadMtc.add(bus2);
+      addBusBayMotion(bus2, -24, 5.2, 5.4, 'x');
+
+      const bus3 = createMTCBus(0x059669);
+      layers.roadMtc.add(bus3);
+      addBusBayMotion(bus3, -24, 21.2, 9.6, 'x');
+
+      // City Context: Koyambedu commercial blocks, streetlamps & tropical palms
+      addCityContextBuildings(layers.cityContext, mats, [
+        [-48, -32, 16, 20, 14],
+        [-48, 4, 15, 18, 16],
+        [-48, 36, 16, 22, 14],
+        [44, -34, 16, 24, 15],
+        [46, 2, 18, 28, 16],
+        [44, 38, 16, 20, 14],
+      ]);
+
+      addStreetlamps(layers.roadMtc, mats, [
+        [-3.5, -36, Math.PI * 0.5],
+        [-3.5, -12, Math.PI * 0.5],
+        [-3.5, 14, Math.PI * 0.5],
+        [-3.5, 38, Math.PI * 0.5],
+        [11.5, -24, -Math.PI * 0.5],
+        [11.5, 24, -Math.PI * 0.5],
+      ]);
+
+      addFoliageInstanced(
+        layers.cityContext,
+        [
+          [-38, -28],
+          [-38, 28],
+          [32, -26],
+          [32, 26],
+          [14, -38],
+          [14, 38],
+        ],
+        [
+          [-40, -10],
+          [-40, 10],
+          [34, -8],
+          [34, 10],
+        ]
+      );
+    }
+
     function buildActiveHub() {
       if (!runtime.scene || !runtime.THREE) return;
       const { THREE } = runtime;
@@ -3085,6 +3294,8 @@
         buildGuindy(hubRoot, layers, mats);
       } else if (state.hubId === 'chennai_central') {
         buildChennaiCentral(hubRoot, layers, mats);
+      } else if (state.hubId === 'koyambedu_cmbt') {
+        buildKoyambeduCmbt(hubRoot, layers, mats);
       } else {
         buildStThomasMount(hubRoot, layers, mats);
       }

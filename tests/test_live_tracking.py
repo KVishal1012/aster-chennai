@@ -9,7 +9,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from lab.gtfs_rt_poller import run_watch_loop
+from lab.gtfs_rt_poller import parse_gtfs_rt_payload, run_watch_loop
 from lab.timetable_search import (
     attach_timetable_tables,
     get_departing_now_board,
@@ -177,6 +177,52 @@ class LiveTrackingTests(unittest.TestCase):
                     self.assertGreaterEqual(len(doc["stations"]), 5)
                 else:
                     self.assertGreaterEqual(len(doc["journeys"]), 1)
+
+    def test_gtfs_rt_protobuf_json_camelcase_parsing(self) -> None:
+        vp_payload = {
+            "header": {"gtfsRealtimeVersion": "2.0", "timestamp": "1796255048"},
+            "entity": [
+                {
+                    "id": "L0243",
+                    "vehicle": {
+                        "trip": {"tripId": "1861-S-DOWN-93731", "routeId": "V51"},
+                        "position": {"latitude": 12.92315, "longitude": 80.1609, "bearing": 108.0},
+                        "timestamp": "1796255003",
+                        "vehicle": {"id": "L0243", "label": "L0243"},
+                    },
+                }
+            ],
+        }
+        vp_rows = parse_gtfs_rt_payload(vp_payload)
+        self.assertEqual(len(vp_rows), 1)
+        self.assertEqual(vp_rows[0]["record_type"], "vehicle_position")
+        self.assertEqual(vp_rows[0]["route_id"], "V51")
+        self.assertEqual(vp_rows[0]["trip_id"], "1861-S-DOWN-93731")
+        self.assertEqual(vp_rows[0]["vehicle_id"], "L0243")
+        self.assertAlmostEqual(vp_rows[0]["bearing"], 108.0)
+
+        tu_payload = {
+            "header": {"gtfsRealtimeVersion": "2.0", "timestamp": "1796255089"},
+            "entity": [
+                {
+                    "id": "tu-L0243",
+                    "tripUpdate": {
+                        "trip": {"tripId": "1861-S-DOWN-93731", "routeId": "V51"},
+                        "stopTimeUpdate": [
+                            {"stopSequence": 15, "arrival": {"delay": 176, "time": "1796255096"}, "stopId": "S00717"},
+                        ],
+                        "vehicle": {"id": "L0243", "label": "L0243"},
+                        "timestamp": "1796255073",
+                    },
+                }
+            ],
+        }
+        tu_rows = parse_gtfs_rt_payload(tu_payload)
+        self.assertEqual(len(tu_rows), 1)
+        self.assertEqual(tu_rows[0]["record_type"], "trip_update")
+        self.assertEqual(tu_rows[0]["route_id"], "V51")
+        self.assertEqual(tu_rows[0]["stop_id"], "S00717")
+        self.assertEqual(tu_rows[0]["delay_seconds"], 176.0)
 
 
 if __name__ == "__main__":

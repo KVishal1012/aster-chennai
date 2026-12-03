@@ -13,6 +13,9 @@
   const OPENFREEMAP_URL = 'https://tiles.openfreemap.org/planet';
   const LIVE_TRAFFIC_API = 'https://api.reclaim.city/traffic/v1/chennai';
   const LIVE_TRAFFIC_POLL_MS = 60000;
+  const LIVE_MTC_VP_URL = 'https://maps.reclaim.city/mapsv2/rt/vehicle_positions.json';
+  const LIVE_MTC_TU_URL = 'https://maps.reclaim.city/mapsv2/rt/trip_updates.json';
+  const LIVE_BUSES_POLL_MS = 20000;
 
   const DEFAULT_CAMERA = {
     center: [80.2755, 13.0825],
@@ -172,6 +175,11 @@
     liveTrafficEnabled: false,
     liveTrafficTimer: null,
     liveTrafficStatus: '',
+    liveTrafficAlertsList: [],
+    liveTrafficAlertIdx: 0,
+    liveBusesEnabled: false,
+    liveBusesTimer: null,
+    liveBusesStatus: '',
     activePreset: 'central',
     selectedWardNo: null,
     pendingData: null,
@@ -573,6 +581,7 @@
         'aster-live-traffic-speeds': { type: 'geojson', data: emptyFeatureCollection() },
         'aster-live-traffic-alerts': { type: 'geojson', data: emptyFeatureCollection() },
         'aster-live-traffic-alert-pillars': { type: 'geojson', data: emptyFeatureCollection() },
+        'aster-live-mtc-buses': { type: 'geojson', data: emptyFeatureCollection() },
       },
       layers: [
         {
@@ -820,6 +829,21 @@
             'circle-opacity': 0.98,
           },
         },
+        {
+          id: 'live-mtc-buses-markers',
+          type: 'circle',
+          source: 'aster-live-mtc-buses',
+          layout: {
+            visibility: state.liveBusesEnabled ? 'visible' : 'none',
+          },
+          paint: {
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 4, 14, 6.5, 17, 9],
+            'circle-color': ['coalesce', ['get', 'color'], '#0ea5e9'],
+            'circle-stroke-color': '#ffffff',
+            'circle-stroke-width': 1.8,
+            'circle-opacity': 0.96,
+          },
+        },
       ],
     };
   }
@@ -1057,10 +1081,18 @@
         map.getSource('aster-live-traffic-alert-pillars').setData({ type: 'FeatureCollection', features: alertPillars });
       }
 
+      state.liveTrafficAlertsList = alertMarkers.map((m) => ({
+        lon: m.geometry.coordinates[0],
+        lat: m.geometry.coordinates[1],
+        place: m.properties.place,
+        type: m.properties.type,
+      }));
+      state.liveTrafficAlertIdx = 0;
+
       const t = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
       state.liveTrafficStatus =
         `🚦 Live Traffic: ${alertMarkers.length} alert${alertMarkers.length === 1 ? '' : 's'} · ` +
-        `${speedFeatures.length} bus-speed road${speedFeatures.length === 1 ? '' : 's'} · ${t} (Reclaim City)`;
+        `${speedFeatures.length} bus-speed road${speedFeatures.length === 1 ? '' : 's'} · ${t}`;
       syncHudState();
     } catch (_) {
       if (state.liveTrafficEnabled && !state.destroyed) {
@@ -1068,6 +1100,23 @@
         syncHudState();
       }
     }
+  }
+
+  function flyToNextTrafficAlert() {
+    const list = state.liveTrafficAlertsList || [];
+    if (!list.length || !state.map || !state.ready) return;
+    const item = list[state.liveTrafficAlertIdx % list.length];
+    state.liveTrafficAlertIdx = (state.liveTrafficAlertIdx + 1) % list.length;
+    try {
+      state.map.flyTo({
+        center: [item.lon, item.lat],
+        zoom: 16.0,
+        pitch: 64,
+        bearing: -20,
+        duration: 1200,
+        essential: true,
+      });
+    } catch (_) {}
   }
 
   function setLiveTraffic(enabled) {
@@ -1086,7 +1135,130 @@
       state.liveTrafficTimer = setInterval(refreshLiveTraffic, LIVE_TRAFFIC_POLL_MS);
     } else {
       state.liveTrafficStatus = '';
+      state.liveTrafficAlertsList = [];
       applyLiveTrafficVisibility();
+      syncHudState();
+    }
+  }
+
+  function applyLiveBusesVisibility() {
+    const map = state.map;
+    if (!map || !state.ready) return;
+    if (map.getLayer('live-mtc-buses-markers')) {
+      map.setLayoutProperty('live-mtc-buses-markers', 'visibility', state.liveBusesEnabled ? 'visible' : 'none');
+    }
+  }
+
+  async function refreshLiveBuses() {
+    const map = state.map;
+    if (!map || !state.ready || !state.liveBusesEnabled || state.destroyed) return;
+    try {
+      const [vp, tu] = await Promise.all([
+        fetch(LIVE_MTC_VP_URL).then((r) => r.json()),
+        fetch(LIVE_MTC_TU_URL)
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null),
+      ]);
+      if (!state.liveBusesEnabled || state.destroyed || state.map !== map) return;
+
+      const tripMeta = new Map();
+      if (tu && Array.isArray(tu.entity)) {
+        for (const e of tu.entity) {
+          const u = e && (e.tripUpdate || e.trip_update);
+          if (!u) continue;
+          const trip = u.trip || {};
+          const veh = u.vehicle || {};
+          const stus = u.stopTimeUpdate || u.stop_time_update || [];
+          const first = Array.isArray(stus) && stus.length ? stus[0] : null;
+          const arr = first && (first.arrival || first.departure) ? first.arrival || first.departure : {};
+          const delaySec = arr.delay != null ? Number(arr.delay) : null;
+          const etaTs = arr.time != null ? Number(arr.time) : null;
+          const info = {
+            stopId: first ? String(first.stopId || first.stop_id || '') : '',
+            delaySec: Number.isFinite(delaySec) ? delaySec : null,
+            etaIst:
+              Number.isFinite(etaTs) && etaTs > 0
+                ? new Date(etaTs * 1000).toLocaleTimeString('en-IN', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    timeZone: 'Asia/Kolkata',
+                  })
+                : '',
+          };
+          const tid = trip.tripId || trip.trip_id;
+          const vid = veh.id || veh.label;
+          if (tid) tripMeta.set('t:' + tid, info);
+          if (vid) tripMeta.set('v:' + vid, info);
+        }
+      }
+
+      const features = [];
+      let matched = 0;
+      for (const e of (vp && vp.entity) || []) {
+        const v = e && e.vehicle;
+        const pos = v && v.position;
+        if (!pos) continue;
+        const lat = Number(pos.latitude);
+        const lon = Number(pos.longitude);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+        const trip = v.trip || {};
+        const veh = v.vehicle || {};
+        const routeId = String(trip.routeId || trip.route_id || '');
+        const tripId = String(trip.tripId || trip.trip_id || '');
+        const vehId = String(veh.label || veh.id || e.id || 'MTC');
+        if (routeId) matched++;
+        const eta = (tripId && tripMeta.get('t:' + tripId)) || tripMeta.get('v:' + vehId) || null;
+        const delayMin = eta && eta.delaySec != null ? Math.round(eta.delaySec / 60) : null;
+        let color = '#64748b';
+        if (routeId) {
+          color = delayMin != null && delayMin >= 8 ? '#dc2626' : delayMin != null && delayMin >= 3 ? '#f59e0b' : '#0ea5e9';
+        }
+        features.push({
+          type: 'Feature',
+          properties: {
+            vehicle_id: vehId,
+            route_id: routeId || 'Unassigned',
+            bearing: pos.bearing != null ? Math.round(Number(pos.bearing)) : null,
+            delay_min: delayMin,
+            next_stop_id: eta ? eta.stopId : '',
+            next_eta_ist: eta ? eta.etaIst : '',
+            color,
+          },
+          geometry: { type: 'Point', coordinates: [lon, lat] },
+        });
+      }
+
+      if (map.getSource('aster-live-mtc-buses')) {
+        map.getSource('aster-live-mtc-buses').setData({ type: 'FeatureCollection', features });
+      }
+      const t = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      state.liveBusesStatus = `🚌 Live MTC: ${features.length} buses (${matched} on route) · ${t}`;
+      syncHudState();
+    } catch (_) {
+      if (state.liveBusesEnabled && !state.destroyed) {
+        state.liveBusesStatus = '🚌 Live MTC buses unavailable right now';
+        syncHudState();
+      }
+    }
+  }
+
+  function setLiveBuses(enabled) {
+    state.liveBusesEnabled = Boolean(enabled);
+    if (state.liveBusesTimer) {
+      clearInterval(state.liveBusesTimer);
+      state.liveBusesTimer = null;
+    }
+    if (state.liveBusesEnabled) {
+      state.liveBusesStatus = '🚌 Loading live MTC buses…';
+      applyLiveBusesVisibility();
+      syncHudState();
+      if (state.ready) {
+        refreshLiveBuses();
+      }
+      state.liveBusesTimer = setInterval(refreshLiveBuses, LIVE_BUSES_POLL_MS);
+    } else {
+      state.liveBusesStatus = '';
+      applyLiveBusesVisibility();
       syncHudState();
     }
   }
@@ -1155,9 +1327,31 @@
       refs.liveTrafficBtn.textContent = state.liveTrafficEnabled ? '🚦 Live Traffic: On' : '🚦 Live Traffic';
     }
 
+    if (refs.liveBusesBtn) {
+      refs.liveBusesBtn.setAttribute('aria-pressed', String(state.liveBusesEnabled));
+      refs.liveBusesBtn.classList.toggle('active', state.liveBusesEnabled);
+      refs.liveBusesBtn.textContent = state.liveBusesEnabled ? '🚌 Live Buses: On' : '🚌 Live Buses';
+    }
+
+    if (refs.flyAlertBtn) {
+      const nAlerts = (state.liveTrafficAlertsList || []).length;
+      refs.flyAlertBtn.hidden = !(state.liveTrafficEnabled && nAlerts > 0);
+      if (nAlerts > 0) {
+        const nextAlert = state.liveTrafficAlertsList[state.liveTrafficAlertIdx % nAlerts];
+        refs.flyAlertBtn.textContent = `🚨 Alert: ${nextAlert.place}`;
+      }
+    }
+
+    if (refs.trafficLegend) {
+      refs.trafficLegend.hidden = !state.liveTrafficEnabled;
+    }
+
     if (refs.disclosure) {
-      refs.disclosure.textContent = state.liveTrafficEnabled
-        ? state.liveTrafficStatus || '🚦 Live Traffic (Reclaim City)'
+      const parts = [];
+      if (state.liveTrafficEnabled) parts.push(state.liveTrafficStatus || '🚦 Live Traffic');
+      if (state.liveBusesEnabled) parts.push(state.liveBusesStatus || '🚌 Live MTC Buses');
+      refs.disclosure.textContent = parts.length
+        ? parts.join(' · ') + ' (Reclaim City)'
         : 'Scheduled Timetable 3D Visualization · Not Live GPS';
     }
 
@@ -1266,6 +1460,16 @@
     liveTrafficBtn.onclick = () => setLiveTraffic(!state.liveTrafficEnabled);
     controlsGroup.appendChild(liveTrafficBtn);
 
+    // Live MTC Buses toggle pill (Reclaim City GTFS-RT)
+    const liveBusesBtn = document.createElement('button');
+    liveBusesBtn.type = 'button';
+    liveBusesBtn.className = 'aster-3d-pill';
+    liveBusesBtn.dataset.liveBuses = '1';
+    liveBusesBtn.textContent = '🚌 Live Buses';
+    liveBusesBtn.setAttribute('aria-pressed', 'false');
+    liveBusesBtn.onclick = () => setLiveBuses(!state.liveBusesEnabled);
+    controlsGroup.appendChild(liveBusesBtn);
+
     topRow.appendChild(controlsGroup);
 
     // Top-right: Honest disclosure badge
@@ -1297,7 +1501,32 @@
       presetButtons.push(btn);
       flyGroup.appendChild(btn);
     }
+
+    const flyAlertBtn = document.createElement('button');
+    flyAlertBtn.type = 'button';
+    flyAlertBtn.className = 'aster-3d-chip';
+    flyAlertBtn.dataset.flyAlert = '1';
+    flyAlertBtn.style.borderColor = '#ef4444';
+    flyAlertBtn.style.color = '#fca5a5';
+    flyAlertBtn.hidden = true;
+    flyAlertBtn.textContent = '🚨 Fly to Alert';
+    flyAlertBtn.onclick = () => {
+      flyToNextTrafficAlert();
+      syncHudState();
+    };
+    flyGroup.appendChild(flyAlertBtn);
     bottomRow.appendChild(flyGroup);
+
+    const trafficLegend = document.createElement('div');
+    trafficLegend.className = 'aster-3d-hud-group aster-3d-legend';
+    trafficLegend.hidden = true;
+    trafficLegend.innerHTML =
+      '<span class="aster-3d-hud-label">Slowdown</span>' +
+      '<span><span class="aster-3d-swatch" style="background:#22c55e"></span>&lt;20%</span>' +
+      '<span><span class="aster-3d-swatch" style="background:#eab308"></span>20–40%</span>' +
+      '<span><span class="aster-3d-swatch" style="background:#f97316"></span>40–60%</span>' +
+      '<span><span class="aster-3d-swatch" style="background:#dc2626"></span>≥60%</span>';
+    bottomRow.appendChild(trafficLegend);
 
     const legendGroup = document.createElement('div');
     legendGroup.className = 'aster-3d-hud-group aster-3d-legend';
@@ -1318,6 +1547,9 @@
       basemapButtons,
       buildingsCheckbox: bldgCheckbox,
       liveTrafficBtn,
+      liveBusesBtn,
+      flyAlertBtn,
+      trafficLegend,
       disclosure,
       presetButtons,
     };
@@ -1472,6 +1704,24 @@
           `<br/>${escHtml(p.agency)}` +
           `${p.text ? `<br/>${escHtml(p.text)}` : ''}`,
       ],
+      [
+        'live-mtc-buses-markers',
+        (p) => {
+          const delayStr =
+            p.delay_min == null
+              ? ''
+              : p.delay_min > 0
+                ? ` · <strong>+${escHtml(p.delay_min)} min late</strong>`
+                : p.delay_min < 0
+                  ? ` · ${escHtml(Math.abs(p.delay_min))} min early`
+                  : ' · On time';
+          return (
+            `<strong>🚌 MTC Route ${escHtml(p.route_id)}</strong> (Bus ${escHtml(p.vehicle_id)})` +
+            `<br/>Heading: ${p.bearing != null ? `${escHtml(p.bearing)}°` : '–'}${delayStr}` +
+            `${p.next_eta_ist ? `<br/>Next stop ETA: <strong>${escHtml(p.next_eta_ist)} IST</strong>${p.next_stop_id ? ` (${escHtml(p.next_stop_id)})` : ''}` : ''}`
+          );
+        },
+      ],
     ];
 
     for (const [layerId, fmt] of hoverConfigs) {
@@ -1519,9 +1769,17 @@
     state.buildingsEnabled = true;
     state.liveTrafficEnabled = false;
     state.liveTrafficStatus = '';
+    state.liveTrafficAlertsList = [];
+    state.liveTrafficAlertIdx = 0;
     if (state.liveTrafficTimer) {
       clearInterval(state.liveTrafficTimer);
       state.liveTrafficTimer = null;
+    }
+    state.liveBusesEnabled = false;
+    state.liveBusesStatus = '';
+    if (state.liveBusesTimer) {
+      clearInterval(state.liveBusesTimer);
+      state.liveBusesTimer = null;
     }
     state.activePreset = 'central';
     state.selectedWardNo = null;
@@ -1619,10 +1877,14 @@
       applyBasemapToMap();
       applyBuildingsToMap();
       applyLiveTrafficVisibility();
+      applyLiveBusesVisibility();
       applyMetricToMap();
       applyDataToMap();
       if (state.liveTrafficEnabled) {
         refreshLiveTraffic();
+      }
+      if (state.liveBusesEnabled) {
+        refreshLiveBuses();
       }
       if (state.pendingPreset) {
         const target = state.pendingPreset;
@@ -1692,9 +1954,17 @@
     state.ready = false;
     state.liveTrafficEnabled = false;
     state.liveTrafficStatus = '';
+    state.liveTrafficAlertsList = [];
+    state.liveTrafficAlertIdx = 0;
     if (state.liveTrafficTimer) {
       clearInterval(state.liveTrafficTimer);
       state.liveTrafficTimer = null;
+    }
+    state.liveBusesEnabled = false;
+    state.liveBusesStatus = '';
+    if (state.liveBusesTimer) {
+      clearInterval(state.liveBusesTimer);
+      state.liveBusesTimer = null;
     }
     if (state.popup) {
       try {
@@ -1728,6 +1998,7 @@
     setHeightMetric,
     setLighting,
     setLiveTraffic,
+    setLiveBuses,
     flyToPreset,
     resize,
     destroy,

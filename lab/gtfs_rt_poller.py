@@ -35,6 +35,8 @@ SOURCE_KEY = "chennai_gtfs_rt_snapshots"
 OBSERVATION_KIND = "observed_lab_snapshot"
 COMPARISON_BASELINE = "static_gtfs_schedule"
 LATE_THRESHOLD_SECONDS = 300.0
+RECLAIM_MTC_TRIP_UPDATES_URL = "https://maps.reclaim.city/mapsv2/rt/trip_updates.json"
+RECLAIM_MTC_VEHICLE_POSITIONS_URL = "https://maps.reclaim.city/mapsv2/rt/vehicle_positions.json"
 
 
 def init_rt_table(con: duckdb.DuckDBPyConnection) -> None:
@@ -114,16 +116,33 @@ def _extract_trip_update_rows(
     trip_obj = item.get("trip") if isinstance(item.get("trip"), dict) else {}
     vehicle_obj = item.get("vehicle") if isinstance(item.get("vehicle"), dict) else {}
 
-    trip_id = _coerce_str(item.get("trip_id") or trip_obj.get("trip_id"))
-    route_id = _coerce_str(item.get("route_id") or trip_obj.get("route_id"))
+    trip_id = _coerce_str(
+        item.get("trip_id")
+        or item.get("tripId")
+        or trip_obj.get("trip_id")
+        or trip_obj.get("tripId")
+    )
+    route_id = _coerce_str(
+        item.get("route_id")
+        or item.get("routeId")
+        or trip_obj.get("route_id")
+        or trip_obj.get("routeId")
+    )
     vehicle_id = _coerce_str(
-        item.get("vehicle_id") or vehicle_obj.get("id") or vehicle_obj.get("label")
+        item.get("vehicle_id")
+        or item.get("vehicleId")
+        or vehicle_obj.get("id")
+        or vehicle_obj.get("label")
     )
     feed_ts = _normalize_timestamp(
         item.get("observed_at_utc") or item.get("timestamp") or default_feed_ts
     )
 
-    stop_time_updates = item.get("stop_time_update")
+    stop_time_updates = (
+        item.get("stop_time_update")
+        if item.get("stop_time_update") is not None
+        else item.get("stopTimeUpdate")
+    )
     if isinstance(stop_time_updates, list) and stop_time_updates:
         rows: list[dict[str, Any]] = []
         for stu in stop_time_updates:
@@ -146,7 +165,7 @@ def _extract_trip_update_rows(
                     "feed_timestamp_utc": feed_ts,
                     "trip_id": trip_id,
                     "route_id": route_id,
-                    "stop_id": _coerce_str(stu.get("stop_id")),
+                    "stop_id": _coerce_str(stu.get("stop_id") or stu.get("stopId")),
                     "vehicle_id": vehicle_id,
                     "delay_seconds": delay,
                     "latitude": None,
@@ -169,7 +188,7 @@ def _extract_trip_update_rows(
             "feed_timestamp_utc": feed_ts,
             "trip_id": trip_id,
             "route_id": route_id,
-            "stop_id": _coerce_str(item.get("stop_id")),
+            "stop_id": _coerce_str(item.get("stop_id") or item.get("stopId")),
             "vehicle_id": vehicle_id,
             "delay_seconds": delay,
             "latitude": None,
@@ -227,11 +246,24 @@ def _extract_vehicle_position_row(
         "feed_timestamp_utc": _normalize_timestamp(
             item.get("observed_at_utc") or item.get("timestamp") or default_feed_ts
         ),
-        "trip_id": _coerce_str(item.get("trip_id") or trip_obj.get("trip_id")),
-        "route_id": _coerce_str(item.get("route_id") or trip_obj.get("route_id")),
-        "stop_id": _coerce_str(item.get("stop_id")),
+        "trip_id": _coerce_str(
+            item.get("trip_id")
+            or item.get("tripId")
+            or trip_obj.get("trip_id")
+            or trip_obj.get("tripId")
+        ),
+        "route_id": _coerce_str(
+            item.get("route_id")
+            or item.get("routeId")
+            or trip_obj.get("route_id")
+            or trip_obj.get("routeId")
+        ),
+        "stop_id": _coerce_str(item.get("stop_id") or item.get("stopId")),
         "vehicle_id": _coerce_str(
-            item.get("vehicle_id") or vehicle_obj.get("id") or vehicle_obj.get("label")
+            item.get("vehicle_id")
+            or item.get("vehicleId")
+            or vehicle_obj.get("id")
+            or vehicle_obj.get("label")
         ),
         "delay_seconds": delay,
         "latitude": lat,
@@ -288,8 +320,13 @@ def parse_gtfs_rt_payload(payload: Any) -> list[dict[str, Any]]:
         for entity in entities:
             if not isinstance(entity, dict):
                 continue
-            if isinstance(entity.get("trip_update"), dict):
-                rows.extend(_extract_trip_update_rows(entity["trip_update"], default_feed_ts))
+            tu_item = (
+                entity.get("trip_update")
+                if isinstance(entity.get("trip_update"), dict)
+                else entity.get("tripUpdate")
+            )
+            if isinstance(tu_item, dict):
+                rows.extend(_extract_trip_update_rows(tu_item, default_feed_ts))
             if isinstance(entity.get("vehicle"), dict):
                 rows.append(_extract_vehicle_position_row(entity["vehicle"], default_feed_ts))
 
@@ -549,6 +586,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="Authorized GTFS-RT JSON feed URL (http/https)",
     )
     parser.add_argument(
+        "--reclaim-mtc",
+        action="store_true",
+        help="Poll Reclaim City's open MTC GTFS-RT trip_updates.json feed (explicit opt-in)",
+    )
+    parser.add_argument(
         "--input-json",
         type=Path,
         default=None,
@@ -614,10 +656,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
 
-    has_ingest_source = bool(args.url) or args.input_json is not None
+    effective_url = args.url or (RECLAIM_MTC_TRIP_UPDATES_URL if args.reclaim_mtc else None)
+    has_ingest_source = bool(effective_url) or args.input_json is not None
     if not has_ingest_source and not args.summarize:
         parser.error(
-            "Fail-closed: must provide --url or --input-json (or --summarize to inspect existing Lab snapshots). "
+            "Fail-closed: must provide --url, --reclaim-mtc, or --input-json (or --summarize to inspect existing Lab snapshots). "
             "Never fabricates live GTFS-RT observations."
         )
 
@@ -627,7 +670,7 @@ def main(argv: list[str] | None = None) -> int:
             if args.watch_interval and args.watch_interval > 0:
                 receipts = run_watch_loop(
                     db_path=args.db_path,
-                    url=args.url,
+                    url=effective_url,
                     input_json=args.input_json,
                     timeout_seconds=args.timeout,
                     interval_seconds=args.watch_interval,
@@ -638,7 +681,7 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 receipt = ingest_gtfs_rt_snapshot(
                     db_path=args.db_path,
-                    url=args.url,
+                    url=effective_url,
                     input_json=args.input_json,
                     timeout_seconds=args.timeout,
                 )
