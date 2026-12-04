@@ -175,6 +175,9 @@ function ensureLab3dOverlays() {
 }
 
 function setMapViewMode(mode) {
+  const prevMode = activeMapMode;
+  const saved2d = prevMode === '2d' && typeof map !== 'undefined' && map ? { center: map.getCenter(), zoom: map.getZoom() } : null;
+  const saved3d = prevMode === '3d-city' && map3dMounted && window.AsterMap3D?.getCameraCenter ? window.AsterMap3D.getCameraCenter() : null;
   activeMapMode = mode;
   const mapEl = document.getElementById('mapContainer');
   const map3dEl = document.getElementById('map3dContainer');
@@ -194,7 +197,12 @@ function setMapViewMode(mode) {
     if (map3dEl) { map3dEl.hidden = true; map3dEl.style.display = 'none'; }
     if (hub3dEl) { hub3dEl.hidden = true; hub3dEl.style.display = 'none'; }
     if (hoverEl) hoverEl.style.display = '';
-    if (typeof map !== 'undefined' && map) map.invalidateSize();
+    if (typeof map !== 'undefined' && map) {
+      map.invalidateSize();
+      if (saved3d && Number.isFinite(saved3d.lat) && Number.isFinite(saved3d.lon)) {
+        map.setView([saved3d.lat, saved3d.lon], Math.max(11, Math.min(17, Math.round(saved3d.zoom))));
+      }
+    }
     return;
   }
   if (mode === '3d-city') {
@@ -217,6 +225,13 @@ function setMapViewMode(mode) {
         window.AsterMap3D.resize();
       }
       refresh3dTwinData();
+      if (saved2d && saved2d.zoom >= 13 && typeof window.AsterMap3D.flyToLocation === 'function') {
+        setTimeout(() => {
+          if (activeMapMode === '3d-city') {
+            window.AsterMap3D.flyToLocation(saved2d.center.lng, saved2d.center.lat, Math.max(15.0, Math.min(17, saved2d.zoom + 0.6)));
+          }
+        }, 450);
+      }
       ensureLab3dOverlays().then(() => {
         if (activeMapMode === '3d-city') refresh3dTwinData();
       });

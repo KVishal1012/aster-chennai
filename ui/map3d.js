@@ -1957,6 +1957,16 @@
     } catch (_) {}
   }
 
+  function getCameraCenter() {
+    if (!state.map) return null;
+    try {
+      const c = state.map.getCenter();
+      return { lat: c.lat, lon: c.lng, zoom: state.map.getZoom() };
+    } catch (_) {
+      return null;
+    }
+  }
+
   function resize() {
     if (state.map) {
       try {
@@ -2018,6 +2028,7 @@
     setLiveBuses,
     flyToPreset,
     flyToLocation,
+    getCameraCenter,
     resize,
     destroy,
   };

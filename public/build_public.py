@@ -449,7 +449,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       <button type="button" data-civic-tab="live" aria-pressed="false">Live Ops</button>
       <button type="button" data-civic-tab="transit" aria-pressed="false">Lines &amp; Stations</button>
     </nav>
-    <div class="header-actions"><button id="themeToggle" class="brief-btn" aria-label="Toggle light or dark theme">☀ Light</button><button id="guideBtn" class="brief-btn" aria-controls="metric-guide" aria-expanded="false">? Methodology</button></div>
+    <div class="header-actions"><button id="langToggle" class="brief-btn" type="button" aria-label="Switch language between English and Tamil">தமிழ்</button><button id="themeToggle" class="brief-btn" aria-label="Toggle light or dark theme">☀ Light</button><button id="guideBtn" class="brief-btn" aria-controls="metric-guide" aria-expanded="false">? Methodology</button></div>
   </header>
 
   <div class="guide-box guide-popover" id="metric-guide" hidden>
@@ -614,11 +614,17 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
         </div>
         <div class="workspace-actions">
           <input id="liveBusSearch" type="search" placeholder="Filter bus route (e.g. 21G, V51, M70)…" aria-label="Filter live MTC buses" />
+          <select id="liveMinBuses" aria-label="Minimum buses per hour for bottlenecks">
+            <option value="1">≥1 bus/hr (All)</option>
+            <option value="3" selected>≥3 buses/hr (Reliable)</option>
+            <option value="5">≥5 buses/hr (Major Corridors)</option>
+          </select>
           <button id="refreshLiveOpsBtn" class="brief-btn" type="button">↻ Refresh Live Data</button>
           <button id="exportBottlenecksCsvBtn" class="brief-btn" type="button">⬇ Export Bottlenecks CSV</button>
         </div>
       </div>
       <div class="live-ops-kpis" id="liveOpsKpis"></div>
+      <div class="live-speed-chart" id="liveSpeedChart" hidden></div>
       <div class="live-ops-grid">
         <div class="live-panel">
           <h3>🐢 Slowest Corridors Right Now</h3>
