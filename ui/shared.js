@@ -60,10 +60,11 @@ document.addEventListener('keydown', event=>{
   const MTC_VP_URL='https://maps.reclaim.city/mapsv2/rt/vehicle_positions.json';
   const MTC_TU_URL='https://maps.reclaim.city/mapsv2/rt/trip_updates.json';
   const TRAFFIC_POLL_MS=60000;
-  const BUSES_POLL_MS=20000;
+  const BUSES_POLL_MS=15000;
 
   let trafficLayer=null,trafficTimer=null,trafficBtn=null,trafficOn=false,trafficMsg='',topBottlenecks=[];
   let busesLayer=null,busesTimer=null,busesBtn=null,busesOn=false,busesMsg='';
+  let busTracks=new Map(),busRaf=0,busLastFrame=0;
   let statusEl=null;
 
   function getMap(){
@@ -139,6 +140,30 @@ document.addEventListener('keydown', event=>{
     }catch(e){ trafficMsg='Live traffic unavailable right now'; renderStatusBar(); }
   }
 
+  function stepBusAnim(now){
+    if(!busesOn){ busRaf=0; return; }
+    busRaf=requestAnimationFrame(stepBusAnim);
+    if(now-busLastFrame<45)return;
+    busLastFrame=now;
+    for(const tr of busTracks.values()){
+      if(tr.fromLat===tr.toLat&&tr.fromLon===tr.toLon)continue;
+      const u=Math.min(1,(now-tr.startMs)/tr.durMs);
+      const lat=tr.fromLat+(tr.toLat-tr.fromLat)*u;
+      const lon=tr.fromLon+(tr.toLon-tr.fromLon)*u;
+      tr.curLat=lat; tr.curLon=lon;
+      tr.marker.setLatLng([lat,lon]);
+    }
+  }
+
+  function startBusAnim(){
+    if(!busRaf&&busesOn){ busLastFrame=0; busRaf=requestAnimationFrame(stepBusAnim); }
+  }
+
+  function stopBusAnim(){
+    if(busRaf){ cancelAnimationFrame(busRaf); busRaf=0; }
+    busTracks.clear();
+  }
+
   async function refreshBuses(){
     const m=getMap(); if(!m||!busesOn)return;
     try{
@@ -166,8 +191,10 @@ document.addEventListener('keydown', event=>{
           if(veh.id||veh.label)etaMap.set('v:'+(veh.id||veh.label),info);
         }
       }
-      if(busesLayer)busesLayer.clearLayers(); else busesLayer=L.layerGroup();
-      let total=0,matched=0;
+      if(!busesLayer)busesLayer=L.layerGroup();
+      const nowMs=performance.now();
+      const seen=new Set();
+      let total=0,matched=0,moving=0;
       for(const e of (vp&&vp.entity)||[]){
         const v=e&&e.vehicle,pos=v&&v.position; if(!pos)continue;
         const lat=Number(pos.latitude),lon=Number(pos.longitude);
@@ -177,20 +204,45 @@ document.addEventListener('keydown', event=>{
         const routeId=String(trip.routeId||trip.route_id||'');
         const tripId=String(trip.tripId||trip.trip_id||'');
         const vehId=String(veh.label||veh.id||e.id||'MTC');
+        seen.add(vehId);
         if(routeId)matched++;
         const eta=(tripId&&etaMap.get('t:'+tripId))||etaMap.get('v:'+vehId)||null;
         const d=eta?eta.delayMin:null;
         const fill=!routeId?'#64748b':(d!=null&&d>=8)?'#dc2626':(d!=null&&d>=3)?'#f59e0b':'#0ea5e9';
         const delayTxt=d==null?'':d>0?`<br>Delay: <b>+${d} min</b>`:d<0?`<br>Early: ${Math.abs(d)} min`:'<br>Status: On time';
         const etaTxt=eta&&eta.etaIst?`<br>Next stop ETA: <b>${esc(eta.etaIst)} IST</b>${eta.stopId?` (${esc(eta.stopId)})`:''}`:'';
-        L.circleMarker([lat,lon],{radius:routeId?6:4.5,color:'#fff',weight:1.6,fillColor:fill,fillOpacity:.95})
-          .bindTooltip(routeId?`🚌 ${routeId}`:`🚌 ${vehId}`)
-          .bindPopup(`<b>🚌 MTC Route ${esc(routeId||'Unassigned')}</b><br>Bus: ${esc(vehId)} · Heading: ${pos.bearing!=null?Math.round(pos.bearing)+'°':'–'}${delayTxt}${etaTxt}`)
-          .addTo(busesLayer);
+        const popupHtml=`<b>🚌 MTC Route ${esc(routeId||'Unassigned')}</b><br>Bus: ${esc(vehId)} · Heading: ${pos.bearing!=null?Math.round(pos.bearing)+'°':'–'}${delayTxt}${etaTxt}`;
+        const tipTxt=routeId?`🚌 ${routeId}`:`🚌 ${vehId}`;
+
+        const prev=busTracks.get(vehId);
+        if(prev){
+          const jump=Math.abs(lat-prev.curLat)+Math.abs(lon-prev.curLon);
+          if(jump>0.025){
+            prev.fromLat=lat; prev.fromLon=lon; prev.curLat=lat; prev.curLon=lon;
+            prev.marker.setLatLng([lat,lon]);
+          }else{
+            if(jump>0.00003)moving++;
+            prev.fromLat=prev.curLat; prev.fromLon=prev.curLon;
+          }
+          prev.toLat=lat; prev.toLon=lon; prev.startMs=nowMs; prev.durMs=BUSES_POLL_MS-500;
+          prev.marker.setStyle({radius:routeId?6:4.5,fillColor:fill});
+          prev.marker.setPopupContent(popupHtml);
+          prev.marker.setTooltipContent(tipTxt);
+        }else{
+          const marker=L.circleMarker([lat,lon],{radius:routeId?6:4.5,color:'#fff',weight:1.6,fillColor:fill,fillOpacity:.95})
+            .bindTooltip(tipTxt)
+            .bindPopup(popupHtml)
+            .addTo(busesLayer);
+          busTracks.set(vehId,{fromLat:lat,fromLon:lon,toLat:lat,toLon:lon,curLat:lat,curLon:lon,startMs:nowMs,durMs:BUSES_POLL_MS-500,marker});
+        }
+      }
+      for(const [id,tr] of busTracks.entries()){
+        if(!seen.has(id)){ busesLayer.removeLayer(tr.marker); busTracks.delete(id); }
       }
       if(!m.hasLayer(busesLayer))busesLayer.addTo(m);
-      const t=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
-      busesMsg=`🚌 ${total} live MTC buses (${matched} on route) · ${t}`;
+      startBusAnim();
+      const t=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'});
+      busesMsg=`● LIVE 🚌 ${total} MTC buses (${matched} on route${moving?`, ${moving} moving`:''}) · ${t} IST`;
       renderStatusBar();
     }catch(e){ busesMsg='Live MTC buses unavailable right now'; renderStatusBar(); }
   }
@@ -208,7 +260,7 @@ document.addEventListener('keydown', event=>{
     busesBtn.setAttribute('aria-pressed',String(busesOn));
     busesBtn.textContent=busesOn?'🚌 Live buses: On':'🚌 Live buses';
     if(busesOn){ busesMsg='Loading live MTC buses…'; renderStatusBar(); refreshBuses(); busesTimer=setInterval(refreshBuses,BUSES_POLL_MS); }
-    else{ clearInterval(busesTimer); const m=getMap(); if(m&&busesLayer)m.removeLayer(busesLayer); busesMsg=''; renderStatusBar(); }
+    else{ clearInterval(busesTimer); stopBusAnim(); const m=getMap(); if(m&&busesLayer){ busesLayer.clearLayers(); m.removeLayer(busesLayer); } busesMsg=''; renderStatusBar(); }
   }
 
   function geometryCentroid(geom){
