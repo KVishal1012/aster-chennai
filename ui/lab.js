@@ -135,6 +135,9 @@ function buildLabWardsGeoJson() {
 }
 
 function refresh3dTwinData() {
+  if (hub3dMounted && window.AsterHub3D?.updateStops) {
+    window.AsterHub3D.updateStops(Array.isArray(stopsData) ? stopsData : []);
+  }
   if (activeMapMode !== '3d-city' || !map3dMounted || !window.AsterMap3D) return;
   const wardsGeoJson = buildLabWardsGeoJson();
   if (!wardsGeoJson) return;
@@ -249,11 +252,13 @@ function setMapViewMode(mode) {
       if (!hub3dMounted) {
         window.AsterHub3D.mount(hub3dEl, {
           edition: 'lab',
-          initialHub: 'st_thomas_mount'
+          initialHub: 'st_thomas_mount',
+          stops: Array.isArray(stopsData) ? stopsData : []
         });
         hub3dMounted = true;
       } else {
         window.AsterHub3D.resize();
+        window.AsterHub3D.updateStops?.(Array.isArray(stopsData) ? stopsData : []);
       }
     } else if (hub3dEl) {
       hub3dEl.innerHTML = '<div class="aster-3d-fallback" style="padding:24px;color:var(--muted);">3D Hub Diorama module is unavailable.</div>';

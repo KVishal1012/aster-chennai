@@ -8,12 +8,30 @@
   const THREE_URL = 'https://esm.sh/three@0.160.0';
   const ORBIT_URL = 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js';
   const ROOM_ENV_URL = 'https://esm.sh/three@0.160.0/examples/jsm/environments/RoomEnvironment.js';
+  const LIVE_MTC_VP_URL = 'https://maps.reclaim.city/mapsv2/rt/vehicle_positions.json';
+  const HUB_MODE_LABELS = { CMRL_P1: 'Metro', SRR: 'Suburban', MRTS: 'MRTS', MTC: 'MTC' };
+  const HUB_MODE_ORDER = ['Metro', 'Suburban', 'MRTS', 'MTC'];
+
+  function haversineMeters(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
 
   const HUB_METADATA = {
     st_thomas_mount: {
       id: 'st_thomas_mount',
       label: 'St. Thomas Mount 3-Tier',
       shortTitle: 'St. Thomas Mount Multimodal Stack (STM)',
+      lat: 12.9951,
+      lon: 80.1994,
+      transferNotes:
+        'Glazed skywalk & escalator core links CMRL Green Line (L3), MRTS Phase II (L2), Southern Railway Suburban (L1), and GST/Butt Rd MTC feeder bays (G).',
       caption:
         'Four-tier vertical interchange: Ground GST/Butt Rd & MTC Feeder Terminal → Level 1 (+0.6m) 4-track Southern Railway South Line → Level 2 (+9.5m) Elevated MRTS Phase II Viaduct → Level 3 (+17.0m) CMRL Green Line Arched Metro Deck, linked by a glazed skywalk & escalator core.',
       tiers: [
@@ -33,6 +51,10 @@
       id: 'guindy',
       label: 'Guindy–Alandur',
       shortTitle: 'Guindy–Alandur Multimodal Interchange (GDY)',
+      lat: 13.0067,
+      lon: 80.2128,
+      transferNotes:
+        'Elevated glazed skybridge across GST Rd connects CMRL Blue Line Metro to Guindy Suburban Station & Guindy Industrial Estate MTC Bus Terminus.',
       caption:
         'High-capacity arterial interchange: GST Road & +6.2m concrete flyover flanked by the MTC Guindy Industrial Estate Bus Terminus, at-grade Southern Railway Suburban Station, and +12.5m CMRL Blue Line Metro Station connected by an elevated glazed skybridge.',
       tiers: [
@@ -52,6 +74,10 @@
       id: 'chennai_central',
       label: 'Chennai Central',
       shortTitle: 'Chennai Central / Park Complex (MAS)',
+      lat: 13.0827,
+      lon: 80.2755,
+      transferNotes:
+        'Subway & concourse escalators link underground CMRL Metro (B1) with Chennai Central / Moore Market Suburban (G), MRTS Park Town (L1), and PH Rd MTC Bus Plaza.',
       caption:
         'Historic heart of Chennai transit: Red-brick Indo-Saracenic Central Terminus & Clock Tower fronting a 6-track Suburban train shed, elevated +9.5m MRTS Park Town Viaduct, Poonamallee High Rd MTC Bus Plaza, and sunlit cutaway (-7.5m) CMRL Metro Underground Concourse.',
       tiers: [
@@ -71,6 +97,10 @@
       id: 'koyambedu_cmbt',
       label: 'Koyambedu CMBT',
       shortTitle: 'Koyambedu CMBT–Metro Interchange (CMBT)',
+      lat: 13.0694,
+      lon: 80.2054,
+      transferNotes:
+        '100-Ft Rd glazed skywalk & footbridge connect elevated CMRL Green Line Metro (L2) directly to CMBT 3-finger sawtooth MTC & SETC bus bays (G).',
       caption:
         'High-volume intercity & city bus hub linked to CMRL Green Line: Ground 100-Ft Jawaharlal Nehru Inner Ring Road & 3-finger CMBT sawtooth bus concourse (MTC & SETC bays) → Level 1 (+6.8m) 100-Ft Road Flyover & Glazed Skywalk → Level 2 (+14.5m) Elevated CMRL Green Line Metro Station.',
       tiers: [
@@ -345,6 +375,60 @@
         height: 7px;
         border-radius: 50%;
         flex-shrink: 0;
+      }
+      .aster-hub3d-realdata {
+        pointer-events: auto;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 7px 10px;
+        border-radius: 11px;
+        background: rgba(10, 17, 34, 0.82);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(148, 163, 184, 0.26);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+        font-size: 10.5px;
+        line-height: 1.4;
+        color: #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .aster-hub3d-realdata-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: #93c5fd;
+      }
+      .aster-hub3d-realdata-modes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+      }
+      .aster-hub3d-mode-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.85);
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        font-size: 10px;
+        color: #f1f5f9;
+      }
+      .aster-hub3d-realdata-live {
+        color: #cbd5e1;
+      }
+      .aster-hub3d-realdata-transfer {
+        color: #94a3b8;
+        font-size: 10px;
+        border-top: 1px solid rgba(148, 163, 184, 0.16);
+        padding-top: 4px;
       }
       .aster-hub3d-disclosure {
         pointer-events: auto;
@@ -867,6 +951,9 @@
         cityContext: true,
       },
       captionExpanded: false,
+      stops: Array.isArray(initialOpts?.stops) && initialOpts.stops.length > 0 ? initialOpts.stops : null,
+      liveStatus: 'loading',
+      liveEntities: null,
       destroyed: false,
       ready: false,
     };
@@ -943,6 +1030,10 @@
     const captionEl = document.createElement('div');
     captionEl.className = 'aster-hub3d-caption';
     hudBL.appendChild(captionEl);
+
+    const realDataEl = document.createElement('div');
+    realDataEl.className = 'aster-hub3d-realdata';
+    hudBL.appendChild(realDataEl);
 
     const disclosureEl = document.createElement('div');
     disclosureEl.className = 'aster-hub3d-disclosure aster-3d-pill';
@@ -1047,6 +1138,109 @@
       captionEl.append(head, body);
     }
 
+    function renderRealData() {
+      const meta = HUB_METADATA[state.hubId];
+      if (!meta || !realDataEl) return;
+      realDataEl.replaceChildren();
+
+      const head = document.createElement('div');
+      head.className = 'aster-hub3d-realdata-head';
+      const title = document.createElement('span');
+      title.textContent = 'Real Hub Data';
+      const coords = document.createElement('span');
+      coords.textContent = `${meta.lat.toFixed(4)}°N, ${meta.lon.toFixed(4)}°E`;
+      head.append(title, coords);
+      realDataEl.appendChild(head);
+
+      // Scheduled GTFS departures within 450m
+      const modesWrap = document.createElement('div');
+      modesWrap.className = 'aster-hub3d-realdata-modes';
+      if (!state.stops || state.stops.length === 0) {
+        const loadingSpan = document.createElement('span');
+        loadingSpan.textContent = 'Loading GTFS departures…';
+        modesWrap.appendChild(loadingSpan);
+      } else {
+        const counts = { Metro: 0, Suburban: 0, MRTS: 0, MTC: 0 };
+        let matchedStops = 0;
+        for (const s of state.stops) {
+          const sLat = Number(s.stop_lat ?? s.lat);
+          const sLon = Number(s.stop_lon ?? s.lon);
+          if (!Number.isFinite(sLat) || !Number.isFinite(sLon)) continue;
+          if (haversineMeters(meta.lat, meta.lon, sLat, sLon) <= 450) {
+            matchedStops += 1;
+            const op = String(s.operator_id ?? s.operator ?? '');
+            const label = HUB_MODE_LABELS[op] || op;
+            const dep = Number(s.departures || 0);
+            if (Object.prototype.hasOwnProperty.call(counts, label)) {
+              counts[label] += Number.isFinite(dep) ? dep : 0;
+            }
+          }
+        }
+        if (matchedStops === 0) {
+          const noneSpan = document.createElement('span');
+          noneSpan.textContent = 'No GTFS stops matched ≤450m';
+          modesWrap.appendChild(noneSpan);
+        } else {
+          for (const mode of HUB_MODE_ORDER) {
+            const pill = document.createElement('span');
+            pill.className = 'aster-hub3d-mode-pill';
+            pill.textContent = `${mode} ${counts[mode]}`;
+            modesWrap.appendChild(pill);
+          }
+        }
+      }
+      realDataEl.appendChild(modesWrap);
+
+      // Live MTC buses within 600m
+      const liveDiv = document.createElement('div');
+      liveDiv.className = 'aster-hub3d-realdata-live';
+      if (state.liveStatus === 'loading' && !state.liveEntities) {
+        liveDiv.textContent = '🚌 Loading live MTC buses (≤600m)…';
+      } else if (state.liveStatus === 'error' && !state.liveEntities) {
+        liveDiv.textContent = '🚌 Live MTC bus feed unavailable';
+      } else {
+        let busCount = 0;
+        const routeCounts = new Map();
+        for (const e of state.liveEntities || []) {
+          const v = e && e.vehicle;
+          const pos = v && v.position;
+          if (!pos) continue;
+          const bLat = Number(pos.latitude);
+          const bLon = Number(pos.longitude);
+          if (!Number.isFinite(bLat) || !Number.isFinite(bLon)) continue;
+          if (haversineMeters(meta.lat, meta.lon, bLat, bLon) <= 600) {
+            busCount += 1;
+            const trip = v.trip || {};
+            const routeId = String(trip.routeId || trip.route_id || '').trim();
+            if (routeId) {
+              routeCounts.set(routeId, (routeCounts.get(routeId) || 0) + 1);
+            }
+          }
+        }
+        const topRoutes = [...routeCounts.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 8)
+          .map(([r]) => r);
+        if (busCount === 0) {
+          liveDiv.textContent = '🚌 0 live buses ≤600m';
+        } else if (topRoutes.length > 0) {
+          const suffix = routeCounts.size > 8 ? ', …' : '';
+          liveDiv.textContent = `🚌 ${busCount} live ${busCount === 1 ? 'bus' : 'buses'} ≤600m: ${topRoutes.join(', ')}${suffix}`;
+        } else {
+          liveDiv.textContent = `🚌 ${busCount} live ${busCount === 1 ? 'bus' : 'buses'} ≤600m`;
+        }
+      }
+      realDataEl.appendChild(liveDiv);
+
+      // Walking transfer notes
+      if (meta.transferNotes) {
+        const transferDiv = document.createElement('div');
+        transferDiv.className = 'aster-hub3d-realdata-transfer';
+        transferDiv.textContent = `🚶 ${meta.transferNotes}`;
+        realDataEl.appendChild(transferDiv);
+      }
+    }
+
     function updateHudButtons() {
       for (const [id, btn] of Object.entries(hubButtons)) {
         btn.setAttribute('aria-pressed', String(id === state.hubId));
@@ -1063,6 +1257,30 @@
     }
 
     updateHudButtons();
+    renderRealData();
+
+    let liveFetchSeq = 0;
+    function fetchLiveBuses() {
+      if (state.destroyed || typeof global.fetch !== 'function') return;
+      const seq = ++liveFetchSeq;
+      global
+        .fetch(LIVE_MTC_VP_URL)
+        .then((r) => {
+          if (!r.ok) throw new Error('Live bus feed unavailable');
+          return r.json();
+        })
+        .then((vp) => {
+          if (state.destroyed || seq !== liveFetchSeq) return;
+          state.liveEntities = Array.isArray(vp?.entity) ? vp.entity : [];
+          state.liveStatus = 'ok';
+          renderRealData();
+        })
+        .catch(() => {
+          if (state.destroyed || seq !== liveFetchSeq) return;
+          state.liveStatus = 'error';
+          renderRealData();
+        });
+    }
 
     const runtime = {
       THREE: null,
@@ -1083,6 +1301,7 @@
       hubDisposables: { geometries: [], materials: [] },
       tween: null,
       rafId: 0,
+      liveIntervalId: 0,
       resizeObserver: null,
       lastTs: 0,
       elapsed: 0,
@@ -3458,6 +3677,9 @@
       }
     }
 
+    fetchLiveBuses();
+    runtime.liveIntervalId = global.setInterval(fetchLiveBuses, 30000);
+
     const api = {
       readyPromise: init(),
       setHub(hubId) {
@@ -3465,10 +3687,17 @@
         state.hubId = hubId;
         state.cameraView = 'hero';
         updateHudButtons();
+        renderRealData();
+        fetchLiveBuses();
         if (state.ready) {
           buildActiveHub();
           setCameraImmediateOrTween('hero', false);
         }
+      },
+      updateStops(stops) {
+        if (state.destroyed) return;
+        state.stops = Array.isArray(stops) && stops.length > 0 ? stops : null;
+        renderRealData();
       },
       setLighting(preset) {
         if (!LIGHTING_PRESETS[preset] || state.destroyed) return;
@@ -3502,6 +3731,10 @@
       destroy() {
         if (state.destroyed) return;
         state.destroyed = true;
+        if (runtime.liveIntervalId) {
+          global.clearInterval(runtime.liveIntervalId);
+          runtime.liveIntervalId = 0;
+        }
         if (runtime.rafId) {
           global.cancelAnimationFrame(runtime.rafId);
         }
@@ -3546,6 +3779,9 @@
     },
     setHub(hubId) {
       if (activeController) activeController.setHub(hubId);
+    },
+    updateStops(stops) {
+      if (activeController) activeController.updateStops(stops);
     },
     setLighting(preset) {
       if (activeController) activeController.setLighting(preset);

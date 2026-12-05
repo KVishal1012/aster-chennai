@@ -14,9 +14,9 @@ function setupPublicUI() {
   }
   document.getElementById('zoneFilter').onchange=e=>{state.zone=e.target.value;renderWardsList();if(typeof syncUrlState==='function')syncUrlState();};
   document.getElementById('wardSort').onchange=e=>{state.wardSort=e.target.value;renderWardsList();};
-  document.getElementById('window-select')?.addEventListener('change',()=>{if(typeof syncUrlState==='function')syncUrlState();if(activeCivicTab==='table')renderWardsTable();});
+  document.getElementById('window-select')?.addEventListener('change',()=>{if(typeof syncUrlState==='function')syncUrlState();if(activeCivicTab==='table')renderWardsTable();if(publicHub3dMounted)window.AsterHub3D?.updateStops?.(buildPublicStopsFor3d());});
   document.getElementById('radius-select')?.addEventListener('change',()=>{if(typeof syncUrlState==='function')syncUrlState();if(activeCivicTab==='table')renderWardsTable();});
-  document.getElementById('cal-select')?.addEventListener('change',()=>{if(typeof syncUrlState==='function')syncUrlState();if(activeCivicTab==='table')renderWardsTable();});
+  document.getElementById('cal-select')?.addEventListener('change',()=>{if(typeof syncUrlState==='function')syncUrlState();if(activeCivicTab==='table')renderWardsTable();if(publicHub3dMounted)window.AsterHub3D?.updateStops?.(buildPublicStopsFor3d());});
   document.querySelectorAll('[data-ward-filter]').forEach(b=>b.onclick=()=>{state.wardFilter=b.dataset.wardFilter;document.querySelectorAll('[data-ward-filter]').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));renderWardsList();});
   document.querySelectorAll('[data-public-view]').forEach(b=>b.onclick=()=>{
     const transit=b.dataset.publicView==='transit';
@@ -43,7 +43,7 @@ function setupPublicUI() {
 function showTransitError() {document.getElementById('transitStatus').textContent='Transit data could not load. Reopen Lines & Stations to retry.';}
 async function loadTransitCatalog() {
   if(transitCatalog)return transitCatalog;
-  if(!transitPromise)transitPromise=fetch('./data-public/transit_catalog.json').then(r=>{if(!r.ok)throw Error('Transit data unavailable');return r.json();}).then(data=>{transitCatalog=data;return data;}).finally(()=>transitPromise=null);
+  if(!transitPromise)transitPromise=fetch('./data-public/transit_catalog.json').then(r=>{if(!r.ok)throw Error('Transit data unavailable');return r.json();}).then(data=>{transitCatalog=data;if(publicHub3dMounted)window.AsterHub3D?.updateStops?.(buildPublicStopsFor3d());return data;}).finally(()=>transitPromise=null);
   return transitPromise;
 }
 function selectedServiceIds() {
@@ -320,10 +320,19 @@ function setPublicViewMode(mode) {
         window.AsterHub3D.mount(hub3dEl, {
           edition: 'public',
           initialHub: 'st_thomas_mount',
+          stops: buildPublicStopsFor3d(),
         });
         publicHub3dMounted = true;
       } else {
         window.AsterHub3D.resize();
+        window.AsterHub3D.updateStops?.(buildPublicStopsFor3d());
+      }
+      if (!transitCatalog) {
+        loadTransitCatalog()
+          .then(() => {
+            window.AsterHub3D?.updateStops?.(buildPublicStopsFor3d());
+          })
+          .catch(() => {});
       }
     } else if (hub3dEl) {
       hub3dEl.innerHTML = '<div class="aster-3d-fallback" style="padding:24px;color:var(--muted);">3D Hub Diorama module is unavailable.</div>';
