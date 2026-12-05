@@ -341,7 +341,7 @@ let activeCivicTab = 'audit';
 let tableSortCol = 'gap';
 let tableSortAsc = false;
 let compareWardNos = [];
-let liveOpsCache = { summary: null, bottlenecks: [], buses: [], alerts: [], fetchedAt: '' };
+let liveOpsCache = { summary: null, bottlenecks: [], buses: [], alerts: [], recentAlerts: [], fetchedAt: '' };
 
 function showInspectorToast(msg) {
   const el = document.getElementById('inspectorToast');
@@ -690,10 +690,11 @@ async function loadLiveOps() {
   const minBuses = Number(document.getElementById('liveMinBuses')?.value || 3) || 1;
   if (summaryEl) summaryEl.textContent = 'Loading live Chennai MTC buses, road speeds, and police alerts from Reclaim City…';
   try {
-    const [sum, sp, al, vp, tu] = await Promise.all([
+    const [sum, sp, al, alHist, vp, tu] = await Promise.all([
       fetch('https://api.reclaim.city/traffic/v1/chennai').then((r) => r.json()).catch(() => null),
       fetch(`https://api.reclaim.city/traffic/v1/chennai/speeds?sort=congested&min_buses=${minBuses}&limit=40`).then((r) => r.json()).catch(() => ({ features: [] })),
       fetch('https://api.reclaim.city/traffic/v1/chennai/alerts?limit=50').then((r) => r.json()).catch(() => ({ features: [] })),
+      fetch('https://api.reclaim.city/traffic/v1/chennai/alerts/history?limit=5').then((r) => r.json()).catch(() => ({ features: [] })),
       fetch('https://maps.reclaim.city/mapsv2/rt/vehicle_positions.json').then((r) => r.json()).catch(() => ({ entity: [] })),
       fetch('https://maps.reclaim.city/mapsv2/rt/trip_updates.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
     ]);
@@ -759,28 +760,41 @@ async function loadLiveOps() {
       };
     });
 
-    const alerts = (al.features || []).map((f) => {
+    const mapAlert = (f) => {
       const p = f.properties || {};
       const g = f.geometry && f.geometry.type === 'GeometryCollection'
         ? (f.geometry.geometries || []).find((x) => x.type === 'Point')
         : f.geometry;
+      const startTs = p.start ? Number(p.start) : null;
+      const dateIst = Number.isFinite(startTs) && startTs > 0
+        ? new Date(startTs * 1000).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', timeZone: 'Asia/Kolkata' })
+        : '';
       return {
         type: String(p.type || 'alert').replace(/_/g, ' '),
         place: p.place || 'Chennai',
         agency: p.agency || 'Greater Chennai Traffic Police',
         text: p.text || '',
         source_url: p.source_url || '',
+        dateIst,
         lon: g && g.type === 'Point' ? g.coordinates[0] : null,
         lat: g && g.type === 'Point' ? g.coordinates[1] : null,
       };
-    });
+    };
+    const alerts = (al.features || []).map(mapAlert);
+    const recentAlerts = (alHist.features || []).map(mapAlert);
+
+    const srcUpdated = sum?.datasets?.speeds?.freshness?.source_updated || sum?.datasets?.alerts?.freshness?.source_updated;
+    const fetchedAt = srcUpdated
+      ? new Date(Number(srcUpdated) * 1000).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }) + ' IST'
+      : new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }) + ' IST';
 
     liveOpsCache = {
       summary: sum,
       bottlenecks,
       buses,
       alerts,
-      fetchedAt: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+      recentAlerts,
+      fetchedAt,
     };
     renderLiveOps();
   } catch (_) {
@@ -831,11 +845,11 @@ function renderLiveSpeedChart(summary) {
 }
 
 function renderLiveOps() {
-  const { summary, bottlenecks, buses, alerts, fetchedAt } = liveOpsCache;
+  const { summary, bottlenecks, buses, alerts, recentAlerts, fetchedAt } = liveOpsCache;
   const matched = buses.filter((b) => b.hasRoute).length;
   const med = summary?.datasets?.speeds?.city_median_kmph_now;
   const summaryEl = document.getElementById('liveOpsSummary');
-  if (summaryEl) summaryEl.textContent = `Updated ${fetchedAt} · Live Reclaim City open feeds (no key required). Click any row's Map button to inspect on the 2D map.`;
+  if (summaryEl) summaryEl.textContent = `Chennai feed updated ${fetchedAt} · Live Reclaim City MTC GPS & @ChennaiTraffic (unfabricated open feeds).`;
 
   const kpis = document.getElementById('liveOpsKpis');
   if (kpis) {
@@ -870,20 +884,23 @@ function renderLiveOps() {
 
   const aList = document.getElementById('liveAlertsList');
   if (aList) {
-    aList.innerHTML = alerts.length
-      ? alerts
-          .map(
-            (a, i) => `<div class="live-alert-card">
-              <strong>🚨 ${escapeText(a.type)} · ${escapeText(a.place)}</strong> (${escapeText(a.agency)})
-              <div style="margin-top:4px;">${escapeText(a.text.slice(0, 260))}</div>
-              <div style="margin-top:5px;display:flex;gap:8px;align-items:center;">
-                ${a.lat != null ? `<button type="button" class="brief-btn" data-live-alert="${i}">Locate on Map</button>` : ''}
-                ${a.source_url ? `<a href="${escapeText(a.source_url)}" target="_blank" rel="noopener">Source post</a>` : ''}
-              </div>
-            </div>`
-          )
-          .join('')
-      : '<p class="item-sub">No active Greater Chennai Traffic Police alerts right now.</p>';
+    const fmtCard = (a, kind, idx) =>
+      `<div class="live-alert-card" style="${kind === 'recent' ? 'border-color:var(--border);background:var(--surface);' : ''}">` +
+      `<strong>${kind === 'active' ? '🚨 ACTIVE' : '🕒 Recent'}${a.dateIst ? ` (${escapeText(a.dateIst)})` : ''} · ${escapeText(a.type)} · ${escapeText(a.place)}</strong> (${escapeText(a.agency)})` +
+      `<div style="margin-top:4px;">${escapeText(a.text.slice(0, 240))}</div>` +
+      `<div style="margin-top:5px;display:flex;gap:8px;align-items:center;">` +
+      `${a.lat != null ? `<button type="button" class="brief-btn" data-live-alert-kind="${kind}" data-live-alert="${idx}">Locate on Map</button>` : ''}` +
+      `${a.source_url ? `<a href="${escapeText(a.source_url)}" target="_blank" rel="noopener">Verify @ChennaiTraffic post ↗</a>` : ''}` +
+      `</div></div>`;
+    if (alerts.length) {
+      aList.innerHTML = alerts.map((a, i) => fmtCard(a, 'active', i)).join('');
+    } else if (recentAlerts && recentAlerts.length) {
+      aList.innerHTML =
+        '<p class="item-sub" style="margin:0 0 6px;">0 active Greater Chennai Traffic Police alerts right now. Recent verified <strong>@ChennaiTraffic</strong> advisories:</p>' +
+        recentAlerts.map((a, i) => fmtCard(a, 'recent', i)).join('');
+    } else {
+      aList.innerHTML = '<p class="item-sub">0 active Greater Chennai Traffic Police alerts right now.</p>';
+    }
   }
 }
 
@@ -1000,7 +1017,8 @@ function initCivicPortal() {
   document.getElementById('liveAlertsList')?.addEventListener('click', (e) => {
     const btn = e.target.closest('[data-live-alert]');
     if (!btn) return;
-    const a = liveOpsCache.alerts[Number(btn.dataset.liveAlert)];
+    const list = btn.dataset.liveAlertKind === 'recent' ? liveOpsCache.recentAlerts : liveOpsCache.alerts;
+    const a = (list || [])[Number(btn.dataset.liveAlert)];
     if (a && a.lat != null && a.lon != null) focusLivePointOnMap(a.lat, a.lon, true, false);
   });
 

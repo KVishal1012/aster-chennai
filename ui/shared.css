@@ -5,7 +5,7 @@
 button, input, select, summary { font:inherit; }
 button, summary { cursor:pointer; }
 button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
-header.app-header { height:56px; padding:0 16px; display:flex; flex-direction:row; align-items:center; justify-content:space-between; gap:12px; background:var(--panel); flex-shrink:0; }
+header.app-header { min-height:56px; height:auto; padding:8px 16px; display:flex; flex-direction:row; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; background:var(--panel); flex-shrink:0; }
 .app-header h1,.app-header .brand-title { font-size:16px; margin:0; white-space:nowrap; }
 .app-header .brand-sub { display:none; }
 .header-actions { display:flex; align-items:center; gap:8px; }

@@ -614,10 +614,10 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
         </div>
         <div class="workspace-actions">
           <input id="liveBusSearch" type="search" placeholder="Filter bus route (e.g. 21G, V51, M70)…" aria-label="Filter live MTC buses" />
-          <select id="liveMinBuses" aria-label="Minimum buses per hour for bottlenecks">
-            <option value="1">≥1 bus/hr (All)</option>
-            <option value="3" selected>≥3 buses/hr (Reliable)</option>
-            <option value="5">≥5 buses/hr (Major Corridors)</option>
+          <select id="liveMinBuses" aria-label="Minimum MTC bus sample size per hour" title="Minimum MTC buses that drove each road segment in the last 60 min (≥3 filters out single-bus stop noise)">
+            <option value="1">Sample: ≥1 bus/hr (All roads)</option>
+            <option value="3" selected>Sample: ≥3 buses/hr (Reliable)</option>
+            <option value="5">Sample: ≥5 buses/hr (Major arterials)</option>
           </select>
           <button id="refreshLiveOpsBtn" class="brief-btn" type="button">↻ Refresh Live Data</button>
           <button id="exportBottlenecksCsvBtn" class="brief-btn" type="button">⬇ Export Bottlenecks CSV</button>
