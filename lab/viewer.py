@@ -180,11 +180,7 @@ HTML_PAGE = """<!doctype html>
     <section class="card">
       <div class="kpis" id="kpis"></div>
       <div class="map-mode-bar"><div class="segmented view-mode-switcher" role="group" aria-label="Map View Mode"><button id="view2dBtn" type="button" aria-pressed="true">🗺 2D Map</button><button id="view3dCityBtn" type="button" aria-pressed="false">🌆 3D City Twin</button><button id="view3dHubBtn" type="button" aria-pressed="false">🏛 3D Hub Diorama</button></div></div>
-      <div class="map-shell">
-        <div id="mapContainer"></div>
-        <div id="map3dContainer" hidden></div>
-        <div id="hub3dContainer" hidden></div>
-        <div class="map-tools"><button id="resetView" type="button">↺ Reset / Clear Route</button><details class="layers-drawer"><summary>Map Layers</summary><div class="layers-content">      <div class="ctrl-group">
+      <div class="map-tools"><button id="resetView" type="button">↺ Reset / Clear Route</button><details class="layers-drawer"><summary>Map Layers</summary><div class="layers-content">      <div class="ctrl-group">
         <span class="ctrl-label">Map Style</span>
         <select id="basemapSel">
           <option value="street" selected>Street Map (OSM)</option>
@@ -205,6 +201,10 @@ HTML_PAGE = """<!doctype html>
         </div>
       </div>
 <label><input id="stopsToggle" type="checkbox" /> Transit stops</label><p id="basemapStatus" class="note" role="status"></p></div></details></div>
+      <div class="map-shell">
+        <div id="mapContainer"></div>
+        <div id="map3dContainer" hidden></div>
+        <div id="hub3dContainer" hidden></div>
         <div id="hoverInfo" class="note" style="position:absolute; left:10px; bottom:10px; z-index:1000; background:rgba(11,16,32,0.92); padding:7px 11px; border-radius:6px; border:1px solid var(--border); max-width:90%;">Hover or click any ward on the map or table to inspect coverage</div>
       </div>
       <section id="wardInspector" class="inspector" aria-label="Selected ward" hidden></section>

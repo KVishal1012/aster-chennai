@@ -529,7 +529,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
         <div class="segmented view-mode-switcher" role="group" aria-label="Map View Mode"><button id="view2dBtn" type="button" aria-pressed="true">🗺 2D Map</button><button id="view3dCityBtn" type="button" aria-pressed="false">🏙 3D Buildings</button><button id="view3dHubBtn" type="button" aria-pressed="false">🏛 3D Hubs</button></div>
       </div>
       <div class="summary-grid" id="summary-grid"></div>
-      <div id="map-wrap"><div class="map-tools"><button id="resetView">↺ Reset View / Clear Route</button><details class="layers-drawer"><summary>Map Layers</summary><div class="layers-content">      <div>
+      <div class="map-tools"><button id="resetView">↺ Reset View</button><details class="layers-drawer"><summary>Map Layers</summary><div class="layers-content">      <div>
         <label for="basemap-select">Map Style</label>
         <select id="basemap-select">
           <option value="street" selected>Street Map (OSM)</option>
@@ -539,6 +539,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       </div>
 
 <p id="basemapStatus" role="status" class="item-sub"></p><p class="item-sub">Ward colour shows frequent land coverage. Planned and live layers stay internal.</p></div></details></div>
+      <div id="map-wrap">
         <div id="leaflet-map" aria-label="Chennai Wards Interactive Map"></div>
         <svg id="ward-map" viewBox="0 0 800 600" role="img" aria-label="Chennai Wards EPSG:4326 Map" style="display:none;"></svg>
         <div id="map3dContainer" hidden></div>

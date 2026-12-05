@@ -462,10 +462,10 @@ document.addEventListener('keydown', event=>{
     busFilterEl.style.cssText='display:none;width:136px;padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12px;';
     busFilterEl.addEventListener('input',syncBusVisibilityAndBadges);
     tools.appendChild(busFilterEl);
-    const wrap=tools.parentElement;
+    const mapBox=document.getElementById('map-wrap')||document.querySelector('.map-shell')||tools.parentElement;
     statusEl=document.createElement('div'); statusEl.id='liveTrafficStatus';
-    statusEl.style.cssText='position:absolute;left:12px;bottom:12px;z-index:1000;background:var(--panel);color:var(--text);border:1px solid var(--border);padding:6px 10px;border-radius:8px;font-size:11px;max-width:min(420px,78%);';
-    wrap.appendChild(statusEl);
+    statusEl.style.cssText='margin-top:6px;background:var(--surface);color:var(--text);border:1px solid var(--border);padding:6px 10px;border-radius:8px;font-size:11.5px;flex-shrink:0;';
+    mapBox.after(statusEl);
     new MutationObserver(()=>{statusEl.style.display=(!statusEl.hidden&&statusEl.textContent)?'block':'none';}).observe(statusEl,{attributes:true,attributeFilter:['hidden']});
     statusEl.style.display='none';
   }
