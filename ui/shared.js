@@ -63,7 +63,7 @@ document.addEventListener('keydown', event=>{
   const BUSES_POLL_MS=15000;
 
   let trafficLayer=null,trafficTimer=null,trafficBtn=null,trafficOn=false,trafficMsg='',topBottlenecks=[];
-  let busesLayer=null,busesTimer=null,busesBtn=null,busesOn=false,busesMsg='';
+  let busesLayer=null,busesTimer=null,busesBtn=null,busFilterEl=null,busesOn=false,busesMsg='',busStats=null;
   let busTracks=new Map(),busRaf=0,busLastFrame=0;
   let statusEl=null;
 
@@ -151,7 +151,7 @@ document.addEventListener('keydown', event=>{
       const lat=tr.fromLat+(tr.toLat-tr.fromLat)*u;
       const lon=tr.fromLon+(tr.toLon-tr.fromLon)*u;
       tr.curLat=lat; tr.curLon=lon;
-      tr.marker.setLatLng([lat,lon]);
+      if(tr.visible)tr.marker.setLatLng([lat,lon]);
     }
   }
 
@@ -162,6 +162,77 @@ document.addEventListener('keydown', event=>{
   function stopBusAnim(){
     if(busRaf){ cancelAnimationFrame(busRaf); busRaf=0; }
     busTracks.clear();
+  }
+
+  function getBusFilterQuery(){
+    const raw=busFilterEl?busFilterEl.value.trim():'';
+    return {raw,lower:raw.toLowerCase()};
+  }
+
+  function setBusTooltipMode(tr,shouldBadge){
+    if(shouldBadge){
+      if(!tr.hasBadge){
+        tr.marker.unbindTooltip();
+        const tt=L.tooltip({permanent:true,direction:'top',offset:[0,-6],className:'aster-bus-badge'}).setContent(esc(tr.badgeText));
+        tr.marker.bindTooltip(tt);
+        tr.hasBadge=true;
+      }else if(tr.lastBadgeText!==tr.badgeText){
+        tr.marker.setTooltipContent(esc(tr.badgeText));
+      }
+      tr.lastBadgeText=tr.badgeText;
+    }else{
+      if(tr.hasBadge||!tr.marker.getTooltip()){
+        tr.marker.unbindTooltip();
+        tr.marker.bindTooltip(tr.tipTxt);
+        tr.hasBadge=false;
+      }else if(tr.lastTipTxt!==tr.tipTxt){
+        tr.marker.setTooltipContent(tr.tipTxt);
+      }
+      tr.lastTipTxt=tr.tipTxt;
+    }
+  }
+
+  function syncBusVisibilityAndBadges(){
+    if(!busesOn||!busesLayer)return;
+    const m=getMap();
+    const {raw,lower}=getBusFilterQuery();
+    const hasFilter=lower.length>0;
+    const zoom=m?m.getZoom():0;
+    const bounds=m&&zoom>=14?m.getBounds():null;
+    let visibleCount=0,badgeCount=0;
+    for(const tr of busTracks.values()){
+      const match=!hasFilter||tr.routeId.toLowerCase().includes(lower);
+      tr.visible=match;
+      if(match){
+        visibleCount++;
+        if(!busesLayer.hasLayer(tr.marker)){
+          tr.marker.setLatLng([tr.curLat,tr.curLon]);
+          busesLayer.addLayer(tr.marker);
+        }
+        let shouldBadge=false;
+        if(hasFilter){
+          shouldBadge=true;
+        }else if(bounds&&zoom>=14&&badgeCount<80&&bounds.contains([tr.curLat,tr.curLon])){
+          shouldBadge=true;
+          badgeCount++;
+        }
+        setBusTooltipMode(tr,shouldBadge);
+      }else{
+        if(busesLayer.hasLayer(tr.marker))busesLayer.removeLayer(tr.marker);
+      }
+    }
+    if(busStats){
+      if(hasFilter){
+        busesMsg=`● LIVE 🚌 ${visibleCount} matching route "${raw}" (of ${busStats.total} MTC buses) · ${busStats.t} IST`;
+      }else{
+        busesMsg=`● LIVE 🚌 ${busStats.total} MTC buses (${busStats.matched} on route${busStats.moving?`, ${busStats.moving} moving`:''}) · ${busStats.t} IST`;
+      }
+      renderStatusBar();
+    }
+  }
+
+  function onMapMoveOrZoom(){
+    syncBusVisibilityAndBadges();
   }
 
   async function refreshBuses(){
@@ -213,6 +284,7 @@ document.addEventListener('keydown', event=>{
         const etaTxt=eta&&eta.etaIst?`<br>Next stop ETA: <b>${esc(eta.etaIst)} IST</b>${eta.stopId?` (${esc(eta.stopId)})`:''}`:'';
         const popupHtml=`<b>🚌 MTC Route ${esc(routeId||'Unassigned')}</b><br>Bus: ${esc(vehId)} · Heading: ${pos.bearing!=null?Math.round(pos.bearing)+'°':'–'}${delayTxt}${etaTxt}`;
         const tipTxt=routeId?`🚌 ${routeId}`:`🚌 ${vehId}`;
+        const badgeText=routeId||vehId;
 
         const prev=busTracks.get(vehId);
         if(prev){
@@ -225,15 +297,14 @@ document.addEventListener('keydown', event=>{
             prev.fromLat=prev.curLat; prev.fromLon=prev.curLon;
           }
           prev.toLat=lat; prev.toLon=lon; prev.startMs=nowMs; prev.durMs=BUSES_POLL_MS-500;
+          prev.routeId=routeId; prev.vehId=vehId; prev.tipTxt=tipTxt; prev.badgeText=badgeText;
           prev.marker.setStyle({radius:routeId?6:4.5,fillColor:fill});
           prev.marker.setPopupContent(popupHtml);
-          prev.marker.setTooltipContent(tipTxt);
         }else{
           const marker=L.circleMarker([lat,lon],{radius:routeId?6:4.5,color:'#fff',weight:1.6,fillColor:fill,fillOpacity:.95})
             .bindTooltip(tipTxt)
-            .bindPopup(popupHtml)
-            .addTo(busesLayer);
-          busTracks.set(vehId,{fromLat:lat,fromLon:lon,toLat:lat,toLon:lon,curLat:lat,curLon:lon,startMs:nowMs,durMs:BUSES_POLL_MS-500,marker});
+            .bindPopup(popupHtml);
+          busTracks.set(vehId,{fromLat:lat,fromLon:lon,toLat:lat,toLon:lon,curLat:lat,curLon:lon,startMs:nowMs,durMs:BUSES_POLL_MS-500,marker,routeId,vehId,tipTxt,badgeText,hasBadge:false,lastBadgeText:'',lastTipTxt:tipTxt,visible:true});
         }
       }
       for(const [id,tr] of busTracks.entries()){
@@ -242,8 +313,8 @@ document.addEventListener('keydown', event=>{
       if(!m.hasLayer(busesLayer))busesLayer.addTo(m);
       startBusAnim();
       const t=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'});
-      busesMsg=`● LIVE 🚌 ${total} MTC buses (${matched} on route${moving?`, ${moving} moving`:''}) · ${t} IST`;
-      renderStatusBar();
+      busStats={total,matched,moving,t};
+      syncBusVisibilityAndBadges();
     }catch(e){ busesMsg='Live MTC buses unavailable right now'; renderStatusBar(); }
   }
 
@@ -259,8 +330,20 @@ document.addEventListener('keydown', event=>{
     busesOn=!busesOn;
     busesBtn.setAttribute('aria-pressed',String(busesOn));
     busesBtn.textContent=busesOn?'🚌 Live buses: On':'🚌 Live buses';
-    if(busesOn){ busesMsg='Loading live MTC buses…'; renderStatusBar(); refreshBuses(); busesTimer=setInterval(refreshBuses,BUSES_POLL_MS); }
-    else{ clearInterval(busesTimer); stopBusAnim(); const m=getMap(); if(m&&busesLayer){ busesLayer.clearLayers(); m.removeLayer(busesLayer); } busesMsg=''; renderStatusBar(); }
+    if(busFilterEl){
+      busFilterEl.hidden=!busesOn;
+      busFilterEl.style.display=busesOn?'':'none';
+    }
+    const m=getMap();
+    if(busesOn){
+      if(m){ m.off('zoomend moveend',onMapMoveOrZoom); m.on('zoomend moveend',onMapMoveOrZoom); }
+      busesMsg='Loading live MTC buses…'; renderStatusBar(); refreshBuses(); busesTimer=setInterval(refreshBuses,BUSES_POLL_MS);
+    }else{
+      if(m)m.off('zoomend moveend',onMapMoveOrZoom);
+      clearInterval(busesTimer); stopBusAnim();
+      if(m&&busesLayer){ busesLayer.clearLayers(); m.removeLayer(busesLayer); }
+      busStats=null; busesMsg=''; renderStatusBar();
+    }
   }
 
   function geometryCentroid(geom){
@@ -362,8 +445,23 @@ document.addEventListener('keydown', event=>{
     const tools=document.querySelector('.map-tools'); if(!tools||document.getElementById('liveTrafficBtn'))return;
     trafficBtn=document.createElement('button'); trafficBtn.id='liveTrafficBtn'; trafficBtn.type='button'; trafficBtn.textContent='🚦 Live traffic'; trafficBtn.setAttribute('aria-pressed','false'); trafficBtn.onclick=toggleTraffic;
     tools.appendChild(trafficBtn);
+    if(!document.getElementById('asterBusBadgeStyle')){
+      const st=document.createElement('style');
+      st.id='asterBusBadgeStyle';
+      st.textContent='.leaflet-tooltip.aster-bus-badge{background:rgba(15,23,42,.92);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:1px 6px;font-size:10px;font-weight:700;line-height:1.3;letter-spacing:.01em;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:none;white-space:nowrap;}.leaflet-tooltip.aster-bus-badge::before{display:none;}';
+      document.head.appendChild(st);
+    }
     busesBtn=document.createElement('button'); busesBtn.id='liveBusesBtn'; busesBtn.type='button'; busesBtn.textContent='🚌 Live buses'; busesBtn.setAttribute('aria-pressed','false'); busesBtn.onclick=toggleBuses;
     tools.appendChild(busesBtn);
+    busFilterEl=document.createElement('input');
+    busFilterEl.id='liveBusRouteFilter';
+    busFilterEl.type='search';
+    busFilterEl.placeholder='Route (e.g. 21G)…';
+    busFilterEl.setAttribute('aria-label','Filter live MTC buses by route');
+    busFilterEl.hidden=true;
+    busFilterEl.style.cssText='display:none;width:136px;padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12px;';
+    busFilterEl.addEventListener('input',syncBusVisibilityAndBadges);
+    tools.appendChild(busFilterEl);
     const wrap=tools.parentElement;
     statusEl=document.createElement('div'); statusEl.id='liveTrafficStatus';
     statusEl.style.cssText='position:absolute;left:12px;bottom:12px;z-index:1000;background:var(--panel);color:var(--text);border:1px solid var(--border);padding:6px 10px;border-radius:8px;font-size:11px;max-width:min(420px,78%);';
