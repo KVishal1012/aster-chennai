@@ -1770,7 +1770,9 @@ loadCongestion();
 _studio3d_css_path = ROOT / "ui/studio3d.css"
 _studio3d_css = _studio3d_css_path.read_text(encoding="utf-8") if _studio3d_css_path.is_file() else ""
 HTML_PAGE = HTML_PAGE.replace("</style>", (ROOT / "ui/shared.css").read_text(encoding="utf-8") + (ROOT / "ui/lab.css").read_text(encoding="utf-8") + _studio3d_css + "</style>", 1)
-HTML_PAGE = HTML_PAGE.replace("/*UI_ENHANCEMENTS*/", (ROOT / "ui/shared.js").read_text(encoding="utf-8") + (ROOT / "ui/lab.js").read_text(encoding="utf-8"))
+_bus_cal_path = ROOT / "ui/bus_calibration.js"
+_bus_cal_js = (_bus_cal_path.read_text(encoding="utf-8") + "\n") if _bus_cal_path.is_file() else ""
+HTML_PAGE = HTML_PAGE.replace("/*UI_ENHANCEMENTS*/", _bus_cal_js + (ROOT / "ui/shared.js").read_text(encoding="utf-8") + (ROOT / "ui/lab.js").read_text(encoding="utf-8"))
 HTML_PAGE = HTML_PAGE.replace("/*BASEMAP_CONFIG*/", "const CARTO_KEY = " + json.dumps(os.environ.get("ASTER_CARTO_BASEMAP_KEY", "")).replace("<", "\\u003c") + ";")
 
 COMPARE_WINDOWS = (

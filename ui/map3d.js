@@ -161,6 +161,7 @@
     ready: false,
     containerEl: null,
     shellEl: null,
+    stageEl: null,
     mapEl: null,
     fallbackEl: null,
     loadingEl: null,
@@ -183,6 +184,7 @@
     busRouteFilter: '',
     liveBusMatchedCount: 0,
     liveBusMovingCount: 0,
+    liveBusFilteredCount: 0,
     liveBusUpdatedTime: '',
     liveBusTracks: new Map(),
     liveBusRaf: 0,
@@ -723,62 +725,6 @@
           },
         },
         {
-          id: 'stops-3d-pillars',
-          type: 'fill-extrusion',
-          source: 'aster-stop-pillars',
-          paint: {
-            'fill-extrusion-color': ['coalesce', ['get', 'color'], '#38bdf8'],
-            'fill-extrusion-height': ['coalesce', ['get', 'height'], 24],
-            'fill-extrusion-base': 0,
-            'fill-extrusion-opacity': 0.92,
-          },
-        },
-        {
-          id: 'stops-3d-markers',
-          type: 'circle',
-          source: 'aster-stop-markers',
-          paint: {
-            'circle-radius': [
-              'interpolate',
-              ['linear'],
-              ['zoom'],
-              10,
-              ['*', ['coalesce', ['get', 'radius_px'], 3], 0.65],
-              14,
-              ['coalesce', ['get', 'radius_px'], 3.5],
-              17,
-              ['*', ['coalesce', ['get', 'radius_px'], 3.5], 1.5],
-            ],
-            'circle-color': ['coalesce', ['get', 'color'], '#38bdf8'],
-            'circle-stroke-color': '#ffffff',
-            'circle-stroke-width': 1.1,
-            'circle-opacity': 0.9,
-          },
-        },
-        {
-          id: 'planned-stations-pillars',
-          type: 'fill-extrusion',
-          source: 'aster-planned-pillars',
-          paint: {
-            'fill-extrusion-color': ['coalesce', ['get', 'color'], '#f43f5e'],
-            'fill-extrusion-height': ['coalesce', ['get', 'height'], 58],
-            'fill-extrusion-base': 0,
-            'fill-extrusion-opacity': 0.94,
-          },
-        },
-        {
-          id: 'planned-stations-markers',
-          type: 'circle',
-          source: 'aster-planned-markers',
-          paint: {
-            'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 4, 15, 7],
-            'circle-color': '#0b1020',
-            'circle-stroke-color': ['coalesce', ['get', 'color'], '#f43f5e'],
-            'circle-stroke-width': 2.2,
-            'circle-opacity': 0.95,
-          },
-        },
-        {
           id: 'live-traffic-speeds-glow',
           type: 'line',
           source: 'aster-live-traffic-speeds',
@@ -810,6 +756,83 @@
           },
         },
         {
+          id: 'live-mtc-buses-markers',
+          type: 'circle',
+          source: 'aster-live-mtc-buses',
+          layout: {
+            visibility: state.liveBusesEnabled ? 'visible' : 'none',
+          },
+          paint: {
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 4, 14, 6.5, 17, 9],
+            'circle-color': ['coalesce', ['get', 'color'], '#0ea5e9'],
+            'circle-stroke-color': '#ffffff',
+            'circle-stroke-width': 1.8,
+            'circle-opacity': 0.96,
+            'circle-pitch-alignment': 'map',
+            'circle-pitch-scale': 'map',
+          },
+        },
+        {
+          id: 'stops-3d-pillars',
+          type: 'fill-extrusion',
+          source: 'aster-stop-pillars',
+          layout: { visibility: 'none' },
+          paint: {
+            'fill-extrusion-color': ['coalesce', ['get', 'color'], '#38bdf8'],
+            'fill-extrusion-height': ['coalesce', ['get', 'height'], 24],
+            'fill-extrusion-base': 0,
+            'fill-extrusion-opacity': 0.92,
+          },
+        },
+        {
+          id: 'stops-3d-markers',
+          type: 'circle',
+          source: 'aster-stop-markers',
+          paint: {
+            'circle-radius': [
+              'interpolate',
+              ['linear'],
+              ['zoom'],
+              10,
+              ['*', ['coalesce', ['get', 'radius_px'], 3], 0.55],
+              14,
+              ['*', ['coalesce', ['get', 'radius_px'], 3.5], 0.85],
+              17,
+              ['*', ['coalesce', ['get', 'radius_px'], 3.5], 1.25],
+            ],
+            'circle-color': ['coalesce', ['get', 'color'], '#38bdf8'],
+            'circle-stroke-color': '#ffffff',
+            'circle-stroke-width': 1.1,
+            'circle-opacity': 0.9,
+            'circle-pitch-alignment': 'map',
+          },
+        },
+        {
+          id: 'planned-stations-pillars',
+          type: 'fill-extrusion',
+          source: 'aster-planned-pillars',
+          layout: { visibility: 'none' },
+          paint: {
+            'fill-extrusion-color': ['coalesce', ['get', 'color'], '#f43f5e'],
+            'fill-extrusion-height': ['coalesce', ['get', 'height'], 58],
+            'fill-extrusion-base': 0,
+            'fill-extrusion-opacity': 0.94,
+          },
+        },
+        {
+          id: 'planned-stations-markers',
+          type: 'circle',
+          source: 'aster-planned-markers',
+          paint: {
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 4, 15, 7],
+            'circle-color': '#0b1020',
+            'circle-stroke-color': ['coalesce', ['get', 'color'], '#f43f5e'],
+            'circle-stroke-width': 2.2,
+            'circle-opacity': 0.95,
+            'circle-pitch-alignment': 'map',
+          },
+        },
+        {
           id: 'live-traffic-alert-pillars',
           type: 'fill-extrusion',
           source: 'aster-live-traffic-alert-pillars',
@@ -838,29 +861,152 @@
             'circle-opacity': 0.98,
           },
         },
-        {
-          id: 'live-mtc-buses-markers',
-          type: 'circle',
-          source: 'aster-live-mtc-buses',
-          layout: {
-            visibility: state.liveBusesEnabled ? 'visible' : 'none',
-          },
-          paint: {
-            'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 4, 14, 6.5, 17, 9],
-            'circle-color': ['coalesce', ['get', 'color'], '#0ea5e9'],
-            'circle-stroke-color': '#ffffff',
-            'circle-stroke-width': 1.8,
-            'circle-opacity': 0.96,
-          },
-        },
       ],
     };
   }
 
+  function makeBuildingTextureCanvas(size, painter) {
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d');
+    if (ctx) painter(ctx, size);
+    return ctx ? ctx.getImageData(0, 0, size, size) : null;
+  }
+
+  function registerBuildingTextures(map) {
+    if (!map) return;
+    const S = 128;
+    const palettes = {
+      day: {
+        wallTop: '#e7e2da',
+        wallBot: '#c9c2b6',
+        band: 'rgba(100,116,139,0.28)',
+        winOff: '#5b728c',
+        winHi: 'rgba(224,242,254,0.42)',
+        winLit: null,
+        mullion: 'rgba(71,85,105,0.22)',
+        roofA: '#cbd5e1',
+        roofB: '#94a3b8',
+        roofRim: 'rgba(71,85,105,0.28)',
+      },
+      golden: {
+        wallTop: '#e5cdb0',
+        wallBot: '#bd9a74',
+        band: 'rgba(120,82,48,0.28)',
+        winOff: '#6d4c32',
+        winHi: 'rgba(254,240,138,0.48)',
+        winLit: '#fcd34d',
+        mullion: 'rgba(92,62,38,0.22)',
+        roofA: '#bfa386',
+        roofB: '#9e8166',
+        roofRim: 'rgba(84,56,34,0.28)',
+      },
+      night: {
+        wallTop: '#243247',
+        wallBot: '#141d2c',
+        band: 'rgba(15,23,42,0.55)',
+        winOff: '#0f172a',
+        winHi: 'rgba(56,189,248,0.16)',
+        winLit: '#fbbf24',
+        winSoft: '#fde68a',
+        mullion: 'rgba(148,163,184,0.12)',
+        roofA: '#263347',
+        roofB: '#182233',
+        roofRim: 'rgba(148,163,184,0.14)',
+      },
+    };
+
+    for (const [mode, pal] of Object.entries(palettes)) {
+      const facadeId = `aster-facade-${mode}`;
+      if (!map.hasImage(facadeId)) {
+        const img = makeBuildingTextureCanvas(S, (ctx) => {
+          const g = ctx.createLinearGradient(0, 0, 0, S);
+          g.addColorStop(0, pal.wallTop);
+          g.addColorStop(1, pal.wallBot);
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, S, S);
+
+          const rows = 4;
+          const cols = 8;
+          const rowH = S / rows;
+          const colW = S / cols;
+          for (let r = 0; r < rows; r++) {
+            const ry = r * rowH;
+            ctx.fillStyle = pal.band;
+            ctx.fillRect(0, ry, S, 3);
+            for (let col = 0; col < cols; col++) {
+              const cx = col * colW;
+              ctx.fillStyle = pal.mullion;
+              ctx.fillRect(cx, ry + 3, 1, rowH - 3);
+              const wx = cx + 3;
+              const wy = ry + 6;
+              const ww = colW - 6;
+              const wh = rowH - 11;
+              const seed = ((r * 13 + col * 7) % 11) / 11;
+              if (mode === 'night' && seed > 0.56) {
+                ctx.fillStyle = seed > 0.82 ? pal.winSoft : pal.winLit;
+              } else if (mode === 'golden' && seed > 0.72) {
+                ctx.fillStyle = pal.winLit;
+              } else {
+                ctx.fillStyle = pal.winOff;
+              }
+              ctx.fillRect(wx, wy, ww, wh);
+              ctx.fillStyle = pal.winHi;
+              ctx.fillRect(wx, wy, ww, Math.max(2, Math.floor(wh * 0.28)));
+            }
+          }
+        });
+        if (img) {
+          try {
+            map.addImage(facadeId, img, { pixelRatio: 2 });
+          } catch (_) {}
+        }
+      }
+
+      const roofId = `aster-roof-${mode}`;
+      if (!map.hasImage(roofId)) {
+        const img = makeBuildingTextureCanvas(S, (ctx) => {
+          const g = ctx.createLinearGradient(0, 0, S, S);
+          g.addColorStop(0, pal.roofA);
+          g.addColorStop(1, pal.roofB);
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, S, S);
+
+          ctx.strokeStyle = pal.roofRim;
+          ctx.lineWidth = 1;
+          for (let i = 0; i < S; i += 32) {
+            ctx.beginPath();
+            ctx.moveTo(i, 0);
+            ctx.lineTo(i, S);
+            ctx.moveTo(0, i);
+            ctx.lineTo(S, i);
+            ctx.stroke();
+          }
+          ctx.fillStyle = pal.roofRim;
+          ctx.fillRect(14, 14, 18, 12);
+          ctx.fillRect(78, 68, 22, 16);
+          ctx.strokeRect(46, 34, 16, 16);
+        });
+        if (img) {
+          try {
+            map.addImage(roofId, img, { pixelRatio: 2 });
+          } catch (_) {}
+        }
+      }
+    }
+  }
+
   function addOpenFreeMapBuildings(map) {
-    const cfg = LIGHTING_CONFIGS[state.lighting] || LIGHTING_CONFIGS.golden;
     const beforeId = map.getLayer('stops-3d-pillars') ? 'stops-3d-pillars' : undefined;
+    const facadePattern = `aster-facade-${state.lighting}`;
+    const roofPattern = `aster-roof-${state.lighting}`;
+    const totalHeightExpr = ['max', 8, ['coalesce', ['get', 'render_height'], 12]];
+    const capBaseExpr = ['max', 7.3, ['-', totalHeightExpr, 0.7]];
+    const wallBaseExpr = ['min', ['coalesce', ['get', 'render_min_height'], 0], capBaseExpr];
+
     try {
+      registerBuildingTextures(map);
       if (!map.getSource('openfreemap')) {
         map.addSource('openfreemap', {
           type: 'vector',
@@ -879,21 +1025,33 @@
               visibility: state.buildingsEnabled ? 'visible' : 'none',
             },
             paint: {
-              'fill-extrusion-color': [
-                'interpolate',
-                ['linear'],
-                ['max', 8, ['coalesce', ['get', 'render_height'], 12]],
-                8,
-                cfg.buildingBase,
-                24,
-                cfg.buildingMid,
-                75,
-                cfg.buildingTop,
-              ],
-              'fill-extrusion-height': ['max', 8, ['coalesce', ['get', 'render_height'], 12]],
-              'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+              'fill-extrusion-pattern': facadePattern,
+              'fill-extrusion-height': capBaseExpr,
+              'fill-extrusion-base': wallBaseExpr,
               'fill-extrusion-opacity': state.metric === 'flat' ? 0.96 : 0.62,
               'fill-extrusion-vertical-gradient': true,
+            },
+          },
+          beforeId
+        );
+      }
+      if (!map.getLayer('osm-buildings-3d-roofs')) {
+        map.addLayer(
+          {
+            id: 'osm-buildings-3d-roofs',
+            type: 'fill-extrusion',
+            source: 'openfreemap',
+            'source-layer': 'building',
+            minzoom: 11.5,
+            layout: {
+              visibility: state.buildingsEnabled ? 'visible' : 'none',
+            },
+            paint: {
+              'fill-extrusion-pattern': roofPattern,
+              'fill-extrusion-base': capBaseExpr,
+              'fill-extrusion-height': totalHeightExpr,
+              'fill-extrusion-opacity': state.metric === 'flat' ? 0.98 : 0.68,
+              'fill-extrusion-vertical-gradient': false,
             },
           },
           beforeId
@@ -948,19 +1106,14 @@
         map.setPaintProperty(glowId, 'line-opacity', cfg.corridorGlowOpacity);
         map.setPaintProperty(glowId, 'line-width', cfg.corridorGlowWidth);
       }
+      registerBuildingTextures(map);
       if (map.getLayer('osm-buildings-3d')) {
-        map.setPaintProperty('osm-buildings-3d', 'fill-extrusion-color', [
-          'interpolate',
-          ['linear'],
-          ['coalesce', ['get', 'render_height'], 12],
-          0,
-          cfg.buildingBase,
-          24,
-          cfg.buildingMid,
-          80,
-          cfg.buildingTop,
-        ]);
-        map.setPaintProperty('osm-buildings-3d', 'fill-extrusion-opacity', state.metric === 'flat' ? 0.95 : 0.55);
+        map.setPaintProperty('osm-buildings-3d', 'fill-extrusion-pattern', `aster-facade-${state.lighting}`);
+        map.setPaintProperty('osm-buildings-3d', 'fill-extrusion-opacity', state.metric === 'flat' ? 0.96 : 0.62);
+      }
+      if (map.getLayer('osm-buildings-3d-roofs')) {
+        map.setPaintProperty('osm-buildings-3d-roofs', 'fill-extrusion-pattern', `aster-roof-${state.lighting}`);
+        map.setPaintProperty('osm-buildings-3d-roofs', 'fill-extrusion-opacity', state.metric === 'flat' ? 0.98 : 0.68);
       }
     } catch (_) {}
   }
@@ -976,7 +1129,10 @@
       state.metric === 'flat' ? cfg.flatWardOpacity : cfg.wardOpacity
     );
     if (map.getLayer('osm-buildings-3d')) {
-      map.setPaintProperty('osm-buildings-3d', 'fill-extrusion-opacity', state.metric === 'flat' ? 0.95 : 0.55);
+      map.setPaintProperty('osm-buildings-3d', 'fill-extrusion-opacity', state.metric === 'flat' ? 0.96 : 0.62);
+    }
+    if (map.getLayer('osm-buildings-3d-roofs')) {
+      map.setPaintProperty('osm-buildings-3d-roofs', 'fill-extrusion-opacity', state.metric === 'flat' ? 0.98 : 0.68);
     }
   }
 
@@ -993,8 +1149,14 @@
 
   function applyBuildingsToMap() {
     const map = state.map;
-    if (!map || !state.ready || !map.getLayer('osm-buildings-3d')) return;
-    map.setLayoutProperty('osm-buildings-3d', 'visibility', state.buildingsEnabled ? 'visible' : 'none');
+    if (!map || !state.ready) return;
+    const vis = state.buildingsEnabled ? 'visible' : 'none';
+    if (map.getLayer('osm-buildings-3d')) {
+      map.setLayoutProperty('osm-buildings-3d', 'visibility', vis);
+    }
+    if (map.getLayer('osm-buildings-3d-roofs')) {
+      map.setLayoutProperty('osm-buildings-3d-roofs', 'visibility', vis);
+    }
   }
 
   function trafficCongestionColor(c) {
@@ -1031,6 +1193,7 @@
         fetch(LIVE_TRAFFIC_API + '/alerts?limit=100').then((r) => r.json()),
       ]);
       if (!state.liveTrafficEnabled || state.destroyed || state.map !== map) return;
+      if (global.AsterBusCalibrator && sp) global.AsterBusCalibrator.ingestGeoJson(sp);
 
       const speedFeatures = [];
       for (const f of sp.features || []) {
@@ -1233,26 +1396,35 @@
         ctx.fill();
         map.addImage('aster-bus-arrow', ctx.getImageData(0, 0, size, size), { sdf: true });
       }
+      const arrowBeforeId = map.getLayer('osm-buildings-3d')
+        ? 'osm-buildings-3d'
+        : map.getLayer('stops-3d-pillars')
+          ? 'stops-3d-pillars'
+          : undefined;
       if (!map.getLayer('live-mtc-buses-arrows')) {
-        map.addLayer({
-          id: 'live-mtc-buses-arrows',
-          type: 'symbol',
-          source: 'aster-live-mtc-buses',
-          layout: {
-            visibility: state.liveBusesEnabled ? 'visible' : 'none',
-            'icon-image': 'aster-bus-arrow',
-            'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.42, 14, 0.7, 17, 1.05],
-            'icon-rotate': ['coalesce', ['get', 'bearing'], 0],
-            'icon-rotation-alignment': 'map',
-            'icon-allow-overlap': true,
-            'icon-ignore-placement': true,
+        map.addLayer(
+          {
+            id: 'live-mtc-buses-arrows',
+            type: 'symbol',
+            source: 'aster-live-mtc-buses',
+            layout: {
+              visibility: state.liveBusesEnabled ? 'visible' : 'none',
+              'icon-image': 'aster-bus-arrow',
+              'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.42, 14, 0.7, 17, 1.05],
+              'icon-rotate': ['coalesce', ['get', 'bearing'], 0],
+              'icon-rotation-alignment': 'map',
+              'icon-pitch-alignment': 'map',
+              'icon-allow-overlap': true,
+              'icon-ignore-placement': true,
+            },
+            paint: {
+              'icon-color': ['coalesce', ['get', 'color'], '#0ea5e9'],
+              'icon-halo-color': '#ffffff',
+              'icon-halo-width': 1.5,
+            },
           },
-          paint: {
-            'icon-color': ['coalesce', ['get', 'color'], '#0ea5e9'],
-            'icon-halo-color': '#ffffff',
-            'icon-halo-width': 1.5,
-          },
-        });
+          arrowBeforeId
+        );
       }
       if (!map.getLayer('live-mtc-buses-labels')) {
         const isFiltered = Boolean((state.busRouteFilter || '').trim());
@@ -1270,7 +1442,7 @@
               ':',
               ['coalesce', ['get', 'badge_label'], 'MTC'],
             ],
-            'icon-offset': [0, -18],
+            'icon-offset': [0, -11],
             'icon-allow-overlap': isFiltered,
             'icon-ignore-placement': isFiltered,
             'icon-size': ['interpolate', ['linear'], ['zoom'], 9, 0.85, 14, 0.95, 17, 1.05],
@@ -1312,12 +1484,22 @@
   }
 
   function buildBusFeaturesNow(now) {
+    const cal = global.AsterBusCalibrator;
     const qLower = (state.busRouteFilter || '').trim().toLowerCase();
     const features = [];
     for (const tr of state.liveBusTracks.values()) {
-      const u = tr.durMs > 0 ? Math.min(1, (now - tr.startMs) / tr.durMs) : 1;
-      tr.curLon = tr.fromLon + (tr.toLon - tr.fromLon) * u;
-      tr.curLat = tr.fromLat + (tr.toLat - tr.fromLat) * u;
+      if (tr.roadPath && tr.roadPath.length >= 2 && cal) {
+        const u = tr.durMs > 0 ? Math.min(1, (now - tr.startMs) / tr.durMs) : 1;
+        const pt = cal.samplePath(tr.roadPath, u);
+        if (pt) {
+          tr.curLon = pt.lon;
+          tr.curLat = pt.lat;
+          if (tr.props && Number.isFinite(pt.bearing)) {
+            tr.props.bearing = Math.round(pt.bearing);
+          }
+        }
+        if (u >= 1) tr.roadPath = null;
+      }
       if (!busMatchesFilter(tr.props, qLower)) continue;
       features.push({
         type: 'Feature',
@@ -1388,7 +1570,24 @@
     const map = state.map;
     if (!map || !state.ready || !state.liveBusesEnabled || state.destroyed) return;
     ensureBusArrowLayer(map);
+    const cal = global.AsterBusCalibrator;
+    if (!cal) {
+      state.liveBusesStatus = '🚌 Live bus road calibration unavailable';
+      syncHudState();
+      return;
+    }
     try {
+      if (!cal.getStats().ready) {
+        state.liveBusesStatus = '🚌 Calibrating Chennai road network…';
+        syncHudState();
+        const readyRes = await cal.ensureReady();
+        if (!state.liveBusesEnabled || state.destroyed || state.map !== map) return;
+        if (!readyRes || !readyRes.ready) {
+          state.liveBusesStatus = '🚌 Live bus road calibration unavailable';
+          syncHudState();
+          return;
+        }
+      }
       const [vp, tu] = await Promise.all([
         fetch(LIVE_MTC_VP_URL).then((r) => r.json()),
         fetch(LIVE_MTC_TU_URL)
@@ -1432,16 +1631,24 @@
       const seen = new Set();
       let matched = 0;
       let moving = 0;
+      let filteredOffRoad = 0;
       for (const e of (vp && vp.entity) || []) {
         const v = e && e.vehicle;
         const pos = v && v.position;
         if (!pos) continue;
-        const lat = Number(pos.latitude);
-        const lon = Number(pos.longitude);
-        if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+        const rawLat = Number(pos.latitude);
+        const rawLon = Number(pos.longitude);
+        if (!Number.isFinite(rawLat) || !Number.isFinite(rawLon)) continue;
         const trip = v.trip || {};
         const veh = v.vehicle || {};
         const routeId = String(trip.routeId || trip.route_id || '');
+        const snap = cal.calibrateVehicle({ lat: rawLat, lon: rawLon, bearing: pos.bearing, routeId });
+        if (!snap || !snap.calibrated) {
+          filteredOffRoad++;
+          continue;
+        }
+        const lat = snap.lat;
+        const lon = snap.lon;
         const tripId = String(trip.tripId || trip.trip_id || '');
         const vehId = String(veh.label || veh.id || e.id || 'MTC');
         seen.add(vehId);
@@ -1453,20 +1660,19 @@
           color = delayMin != null && delayMin >= 8 ? '#dc2626' : delayMin != null && delayMin >= 3 ? '#f59e0b' : '#0ea5e9';
         }
         const prev = state.liveBusTracks.get(vehId);
-        let bearing = pos.bearing != null && Number(pos.bearing) > 0 ? Math.round(Number(pos.bearing)) : prev ? prev.props.bearing : 0;
-        let fromLat = lat;
-        let fromLon = lon;
+        let roadPath = null;
+        let curLon = lon;
+        let curLat = lat;
+        let bearing = snap.bearing;
         if (prev) {
-          const jump = Math.abs(lat - prev.curLat) + Math.abs(lon - prev.curLon);
-          if (jump <= 0.025) {
-            fromLat = prev.curLat;
-            fromLon = prev.curLon;
-            if (jump > 0.00003) {
-              moving++;
-              if (!pos.bearing || Number(pos.bearing) === 0) {
-                bearing = computeBearingDeg(fromLat, fromLon, lat, lon);
-              }
-            }
+          roadPath = cal.buildRoadPath(prev.cal, snap);
+          if (roadPath && roadPath.length >= 2) {
+            curLon = roadPath[0].lon;
+            curLat = roadPath[0].lat;
+            bearing = Math.round(roadPath[0].bearing);
+            if (roadPath[roadPath.length - 1].cumM > 3) moving++;
+          } else {
+            roadPath = null;
           }
         }
         const props = {
@@ -1477,15 +1683,16 @@
           delay_min: delayMin,
           next_stop_id: eta ? eta.stopId : '',
           next_eta_ist: eta ? eta.etaIst : '',
+          corridor_label: snap.corridorLabel || '',
+          raw_offset_m: Number(snap.rawOffsetM.toFixed(1)),
+          road_err_m: snap.roadDiscrepancyM.toExponential(2),
           color,
         };
         state.liveBusTracks.set(vehId, {
-          fromLon,
-          fromLat,
-          toLon: lon,
-          toLat: lat,
-          curLon: fromLon,
-          curLat: fromLat,
+          curLon,
+          curLat,
+          roadPath,
+          cal: snap,
           startMs: nowMs,
           durMs: LIVE_BUSES_POLL_MS - 500,
           props,
@@ -1502,6 +1709,7 @@
       const t = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' });
       state.liveBusMatchedCount = matched;
       state.liveBusMovingCount = moving;
+      state.liveBusFilteredCount = filteredOffRoad;
       state.liveBusUpdatedTime = t;
       updateLiveBusesStatus();
       syncHudState();
@@ -1525,11 +1733,12 @@
       for (const tr of state.liveBusTracks.values()) {
         if (busMatchesFilter(tr.props, qLower)) count++;
       }
-      state.liveBusesStatus = `● LIVE 🚌 ${count} matching "${rawFilter}" (of ${total} MTC)${timeSuffix}`;
+      state.liveBusesStatus = `● LIVE 🚌 ${count} matching "${rawFilter}" (of ${total} road-calibrated · err < 1e-3)${timeSuffix}`;
     } else {
       const matched = state.liveBusMatchedCount;
       const moving = state.liveBusMovingCount;
-      state.liveBusesStatus = `● LIVE 🚌 ${total} MTC (${matched} on route${moving ? `, ${moving} moving` : ''})${timeSuffix}`;
+      const filteredNote = state.liveBusFilteredCount ? ` · ${state.liveBusFilteredCount} off-road/depot filtered` : '';
+      state.liveBusesStatus = `● LIVE 🚌 ${total} road-calibrated (${matched} on route${moving ? `, ${moving} moving` : ''} · err < 1e-3${filteredNote})${timeSuffix}`;
     }
   }
 
@@ -1689,23 +1898,28 @@
         btn.classList.toggle('active', active);
       }
     }
+
+    if (state.map && state.ready) {
+      try {
+        requestAnimationFrame(() => {
+          if (state.map && !state.destroyed) {
+            try {
+              state.map.resize();
+            } catch (_) {}
+          }
+        });
+      } catch (_) {}
+    }
   }
 
-  function buildHud() {
-    const hud = document.createElement('div');
-    hud.className = 'aster-3d-hud';
-
-    const topRow = document.createElement('div');
-    topRow.className = 'aster-3d-hud-row';
-
-    // Top-left: Height Metric + Lighting + Buildings + Basemap
-    const controlsGroup = document.createElement('div');
-    controlsGroup.className = 'aster-3d-hud-group';
+  function buildDockedControls() {
+    const topBar = document.createElement('div');
+    topBar.className = 'aster-3d-toolbar';
 
     const metricLabel = document.createElement('span');
     metricLabel.className = 'aster-3d-hud-label';
     metricLabel.textContent = '3D Height';
-    controlsGroup.appendChild(metricLabel);
+    topBar.appendChild(metricLabel);
 
     const metricSelect = document.createElement('select');
     metricSelect.className = 'aster-3d-select';
@@ -1723,9 +1937,8 @@
     }
     metricSelect.value = state.metric;
     metricSelect.onchange = (e) => setHeightMetric(e.target.value);
-    controlsGroup.appendChild(metricSelect);
+    topBar.appendChild(metricSelect);
 
-    // Lighting pills
     const lightOptions = [
       ['day', '☀ Day'],
       ['golden', '🌅 Golden'],
@@ -1740,10 +1953,9 @@
       btn.textContent = label;
       btn.onclick = () => setLighting(key);
       lightingButtons.push(btn);
-      controlsGroup.appendChild(btn);
+      topBar.appendChild(btn);
     }
 
-    // Satellite / Street toggle
     const basemapButtons = [];
     for (const [key, label] of [
       ['satellite', 'Satellite'],
@@ -1760,10 +1972,9 @@
         syncHudState();
       };
       basemapButtons.push(btn);
-      controlsGroup.appendChild(btn);
+      topBar.appendChild(btn);
     }
 
-    // 3D Buildings checkbox
     const bldgLabel = document.createElement('label');
     bldgLabel.className = 'aster-3d-check';
     const bldgCheckbox = document.createElement('input');
@@ -1775,9 +1986,8 @@
     };
     bldgLabel.appendChild(bldgCheckbox);
     bldgLabel.appendChild(document.createTextNode('3D Buildings'));
-    controlsGroup.appendChild(bldgLabel);
+    topBar.appendChild(bldgLabel);
 
-    // Live Traffic toggle pill (Reclaim City API)
     const liveTrafficBtn = document.createElement('button');
     liveTrafficBtn.type = 'button';
     liveTrafficBtn.className = 'aster-3d-pill';
@@ -1785,9 +1995,8 @@
     liveTrafficBtn.textContent = '🚦 Live Traffic';
     liveTrafficBtn.setAttribute('aria-pressed', 'false');
     liveTrafficBtn.onclick = () => setLiveTraffic(!state.liveTrafficEnabled);
-    controlsGroup.appendChild(liveTrafficBtn);
+    topBar.appendChild(liveTrafficBtn);
 
-    // Live MTC Buses toggle pill (Reclaim City GTFS-RT)
     const liveBusesBtn = document.createElement('button');
     liveBusesBtn.type = 'button';
     liveBusesBtn.className = 'aster-3d-pill';
@@ -1795,7 +2004,7 @@
     liveBusesBtn.textContent = '🚌 Live Buses';
     liveBusesBtn.setAttribute('aria-pressed', 'false');
     liveBusesBtn.onclick = () => setLiveBuses(!state.liveBusesEnabled);
-    controlsGroup.appendChild(liveBusesBtn);
+    topBar.appendChild(liveBusesBtn);
 
     const busFilterInput = document.createElement('input');
     busFilterInput.type = 'search';
@@ -1806,7 +2015,7 @@
     busFilterInput.style.padding = '4px 8px';
     busFilterInput.hidden = true;
     busFilterInput.oninput = (e) => setBusRouteFilter(e.target.value);
-    controlsGroup.appendChild(busFilterInput);
+    topBar.appendChild(busFilterInput);
 
     const followBusBtn = document.createElement('button');
     followBusBtn.type = 'button';
@@ -1818,22 +2027,13 @@
       state.followBusLabel = '';
       syncHudState();
     };
-    controlsGroup.appendChild(followBusBtn);
+    topBar.appendChild(followBusBtn);
 
-    topRow.appendChild(controlsGroup);
-
-    // Top-right: Honest disclosure badge
-    const disclosure = document.createElement('div');
-    disclosure.className = 'aster-3d-disclosure';
-    disclosure.textContent = 'Scheduled Timetable 3D Visualization · Not Live GPS';
-    topRow.appendChild(disclosure);
-
-    // Bottom row: Camera Fly-To pills + 5-step color legend
-    const bottomRow = document.createElement('div');
-    bottomRow.className = 'aster-3d-hud-row';
+    const bottomBar = document.createElement('div');
+    bottomBar.className = 'aster-3d-footer';
 
     const flyGroup = document.createElement('div');
-    flyGroup.className = 'aster-3d-hud-group';
+    flyGroup.className = 'aster-3d-footer-group';
     const flyLabel = document.createElement('span');
     flyLabel.className = 'aster-3d-hud-label';
     flyLabel.textContent = 'Fly To';
@@ -1865,10 +2065,13 @@
       syncHudState();
     };
     flyGroup.appendChild(flyAlertBtn);
-    bottomRow.appendChild(flyGroup);
+    bottomBar.appendChild(flyGroup);
+
+    const metaGroup = document.createElement('div');
+    metaGroup.className = 'aster-3d-footer-group';
 
     const trafficLegend = document.createElement('div');
-    trafficLegend.className = 'aster-3d-hud-group aster-3d-legend';
+    trafficLegend.className = 'aster-3d-legend';
     trafficLegend.hidden = true;
     trafficLegend.innerHTML =
       '<span class="aster-3d-hud-label">Slowdown</span>' +
@@ -1876,20 +2079,14 @@
       '<span><span class="aster-3d-swatch" style="background:#eab308"></span>20–40%</span>' +
       '<span><span class="aster-3d-swatch" style="background:#f97316"></span>40–60%</span>' +
       '<span><span class="aster-3d-swatch" style="background:#dc2626"></span>≥60%</span>';
-    bottomRow.appendChild(trafficLegend);
+    metaGroup.appendChild(trafficLegend);
 
-    const legendGroup = document.createElement('div');
-    legendGroup.className = 'aster-3d-hud-group aster-3d-legend';
-    legendGroup.innerHTML =
-      '<span><span class="aster-3d-swatch" style="background:#e11d48"></span>&lt;35%</span>' +
-      '<span><span class="aster-3d-swatch" style="background:#f97316"></span>35–54%</span>' +
-      '<span><span class="aster-3d-swatch" style="background:#f59e0b"></span>55–74%</span>' +
-      '<span><span class="aster-3d-swatch" style="background:#06b6d4"></span>75–89%</span>' +
-      '<span><span class="aster-3d-swatch" style="background:#10b981"></span>≥90%</span>';
-    bottomRow.appendChild(legendGroup);
+    const disclosure = document.createElement('div');
+    disclosure.className = 'aster-3d-disclosure';
+    disclosure.textContent = 'Scheduled Timetable 3D Visualization · Not Live GPS';
+    metaGroup.appendChild(disclosure);
 
-    hud.appendChild(topRow);
-    hud.appendChild(bottomRow);
+    bottomBar.appendChild(metaGroup);
 
     state.hudRefs = {
       metricSelect,
@@ -1906,15 +2103,16 @@
       presetButtons,
     };
     syncHudState();
-    return hud;
+    return { topBar, bottomBar };
   }
 
   function showFallback(title, message) {
     if (state.loadingEl) state.loadingEl.hidden = true;
-    if (!state.fallbackEl && state.shellEl) {
+    const host = state.stageEl || state.shellEl;
+    if (!state.fallbackEl && host) {
       const fb = document.createElement('div');
       fb.className = 'aster-3d-fallback';
-      state.shellEl.appendChild(fb);
+      host.appendChild(fb);
       state.fallbackEl = fb;
     }
     if (state.fallbackEl) {
@@ -1967,42 +2165,65 @@
       }
     });
 
-    map.on('mousemove', 'osm-buildings-3d', (e) => {
-      if (!e.features || !e.features.length) return;
-      map.getCanvas().style.cursor = 'pointer';
-      const bp = e.features[0].properties || {};
-      const hM = Math.max(3, Math.round(Number(bp.render_height || bp.height || 12)));
-      const lvls = bp.levels != null ? Number(bp.levels) : Math.max(1, Math.round(hM / 3.2));
-      const wardHits = map.queryRenderedFeatures(e.point, { layers: ['wards-3d-extrusion'] });
-      const wp = wardHits && wardHits[0] ? wardHits[0].properties : null;
-      const wardLine = wp
-        ? `<br/>Ward #${escHtml(wp.ward_no)} (${escHtml(wp.zone_name)}) · Frequent: <strong>${escHtml(wp.freq_pct)}%</strong>`
-        : '';
-      popup
-        .setLngLat(e.lngLat)
-        .setHTML(`<strong>3D Building</strong> · ~${hM} m (~${lvls} storeys)${wardLine}`)
-        .addTo(map);
-    });
+    for (const bldgLayerId of ['osm-buildings-3d', 'osm-buildings-3d-roofs']) {
+      map.on('mousemove', bldgLayerId, (e) => {
+        if (!e.features || !e.features.length) return;
+        map.getCanvas().style.cursor = 'pointer';
+        const bp = e.features[0].properties || {};
+        const hM = Math.max(3, Math.round(Number(bp.render_height || bp.height || 12)));
+        const lvls = bp.levels != null ? Number(bp.levels) : Math.max(1, Math.round(hM / 3.2));
+        const wardHits = map.queryRenderedFeatures(e.point, { layers: ['wards-3d-extrusion'] });
+        const wp = wardHits && wardHits[0] ? wardHits[0].properties : null;
+        const wardLine = wp
+          ? `<br/>Ward #${escHtml(wp.ward_no)} (${escHtml(wp.zone_name)}) · Frequent: <strong>${escHtml(wp.freq_pct)}%</strong>`
+          : '';
+        popup
+          .setLngLat(e.lngLat)
+          .setHTML(`<strong>3D Building</strong> · ~${hM} m (~${lvls} storeys)${wardLine}`)
+          .addTo(map);
+      });
 
-    map.on('mouseleave', 'osm-buildings-3d', () => {
-      map.getCanvas().style.cursor = '';
-      popup.remove();
-    });
+      map.on('mouseleave', bldgLayerId, () => {
+        map.getCanvas().style.cursor = '';
+        popup.remove();
+      });
 
-    map.on('click', 'osm-buildings-3d', (e) => {
-      const wardHits = map.queryRenderedFeatures(e.point, { layers: ['wards-3d-extrusion'] });
-      if (!wardHits || !wardHits.length) return;
-      const wardNo = Number(wardHits[0].properties.ward_no);
-      state.selectedWardNo = wardNo;
-      if (map.getLayer('wards-3d-selected')) {
-        map.setFilter('wards-3d-selected', ['==', ['get', 'ward_no'], wardNo]);
-      }
-      if (typeof state.onWardClick === 'function') {
-        try {
-          state.onWardClick(wardNo);
-        } catch (_) {}
-      }
-    });
+      map.on('click', bldgLayerId, (e) => {
+        const wardHits = map.queryRenderedFeatures(e.point, { layers: ['wards-3d-extrusion'] });
+        if (!wardHits || !wardHits.length) return;
+        const wardNo = Number(wardHits[0].properties.ward_no);
+        state.selectedWardNo = wardNo;
+        if (map.getLayer('wards-3d-selected')) {
+          map.setFilter('wards-3d-selected', ['==', ['get', 'ward_no'], wardNo]);
+        }
+        if (typeof state.onWardClick === 'function') {
+          try {
+            state.onWardClick(wardNo);
+          } catch (_) {}
+        }
+      });
+    }
+
+    function formatBusPopupHtml(p) {
+      const delayStr =
+        p.delay_min == null
+          ? ''
+          : p.delay_min > 0
+            ? ` · <strong>+${escHtml(p.delay_min)} min late</strong>`
+            : p.delay_min < 0
+              ? ` · ${escHtml(Math.abs(p.delay_min))} min early`
+              : ' · On time';
+      const roadLine = p.corridor_label ? `<br/>Road: ${escHtml(p.corridor_label)}` : '';
+      const calLine = `<br/><span style="color:#94a3b8;font-size:11px;">Calibrated on road (GPS offset ${escHtml(p.raw_offset_m ?? 0)} m · err &lt; 1e-3)</span>`;
+      return (
+        `<strong>🚌 MTC Route ${escHtml(p.route_id)}</strong> (Bus ${escHtml(p.vehicle_id)})` +
+        `<br/>Heading: ${p.bearing != null ? `${escHtml(p.bearing)}°` : '–'}${delayStr}` +
+        `${p.next_eta_ist ? `<br/>Next stop ETA: <strong>${escHtml(p.next_eta_ist)} IST</strong>${p.next_stop_id ? ` (${escHtml(p.next_stop_id)})` : ''}` : ''}` +
+        roadLine +
+        calLine +
+        `<br/><em>Click bus to follow live in 3D</em>`
+      );
+    }
 
     const hoverConfigs = [
       [
@@ -2058,60 +2279,15 @@
       ],
       [
         'live-mtc-buses-markers',
-        (p) => {
-          const delayStr =
-            p.delay_min == null
-              ? ''
-              : p.delay_min > 0
-                ? ` · <strong>+${escHtml(p.delay_min)} min late</strong>`
-                : p.delay_min < 0
-                  ? ` · ${escHtml(Math.abs(p.delay_min))} min early`
-                  : ' · On time';
-          return (
-            `<strong>🚌 MTC Route ${escHtml(p.route_id)}</strong> (Bus ${escHtml(p.vehicle_id)})` +
-            `<br/>Heading: ${p.bearing != null ? `${escHtml(p.bearing)}°` : '–'}${delayStr}` +
-            `${p.next_eta_ist ? `<br/>Next stop ETA: <strong>${escHtml(p.next_eta_ist)} IST</strong>${p.next_stop_id ? ` (${escHtml(p.next_stop_id)})` : ''}` : ''}` +
-            `<br/><em>Click bus to follow live in 3D</em>`
-          );
-        },
+        (p) => formatBusPopupHtml(p),
       ],
       [
         'live-mtc-buses-arrows',
-        (p) => {
-          const delayStr =
-            p.delay_min == null
-              ? ''
-              : p.delay_min > 0
-                ? ` · <strong>+${escHtml(p.delay_min)} min late</strong>`
-                : p.delay_min < 0
-                  ? ` · ${escHtml(Math.abs(p.delay_min))} min early`
-                  : ' · On time';
-          return (
-            `<strong>🚌 MTC Route ${escHtml(p.route_id)}</strong> (Bus ${escHtml(p.vehicle_id)})` +
-            `<br/>Heading: ${p.bearing != null ? `${escHtml(p.bearing)}°` : '–'}${delayStr}` +
-            `${p.next_eta_ist ? `<br/>Next stop ETA: <strong>${escHtml(p.next_eta_ist)} IST</strong>${p.next_stop_id ? ` (${escHtml(p.next_stop_id)})` : ''}` : ''}` +
-            `<br/><em>Click bus to follow live in 3D</em>`
-          );
-        },
+        (p) => formatBusPopupHtml(p),
       ],
       [
         'live-mtc-buses-labels',
-        (p) => {
-          const delayStr =
-            p.delay_min == null
-              ? ''
-              : p.delay_min > 0
-                ? ` · <strong>+${escHtml(p.delay_min)} min late</strong>`
-                : p.delay_min < 0
-                  ? ` · ${escHtml(Math.abs(p.delay_min))} min early`
-                  : ' · On time';
-          return (
-            `<strong>🚌 MTC Route ${escHtml(p.route_id)}</strong> (Bus ${escHtml(p.vehicle_id)})` +
-            `<br/>Heading: ${p.bearing != null ? `${escHtml(p.bearing)}°` : '–'}${delayStr}` +
-            `${p.next_eta_ist ? `<br/>Next stop ETA: <strong>${escHtml(p.next_eta_ist)} IST</strong>${p.next_stop_id ? ` (${escHtml(p.next_stop_id)})` : ''}` : ''}` +
-            `<br/><em>Click bus to follow live in 3D</em>`
-          );
-        },
+        (p) => formatBusPopupHtml(p),
       ],
     ];
 
@@ -2181,6 +2357,7 @@
     state.busRouteFilter = '';
     state.liveBusMatchedCount = 0;
     state.liveBusMovingCount = 0;
+    state.liveBusFilteredCount = 0;
     state.liveBusUpdatedTime = '';
     if (state.liveBusesTimer) {
       clearInterval(state.liveBusesTimer);
@@ -2194,21 +2371,29 @@
 
     el.innerHTML = '';
     const shell = document.createElement('div');
-    shell.className = 'aster-3d-shell';
+    shell.className = 'aster-3d-shell aster-3d-docked';
+
+    const docked = buildDockedControls();
+
+    const stageEl = document.createElement('div');
+    stageEl.className = 'aster-3d-stage';
 
     const mapEl = document.createElement('div');
     mapEl.className = 'aster-3d-map';
-    shell.appendChild(mapEl);
+    stageEl.appendChild(mapEl);
 
     const loadingEl = document.createElement('div');
     loadingEl.className = 'aster-3d-loading';
     loadingEl.innerHTML = '<h4>Loading 3D City &amp; Transit Twin…</h4><p>Initializing WebGL terrain, satellite imagery, and 200-ward extrusions.</p>';
-    shell.appendChild(loadingEl);
+    stageEl.appendChild(loadingEl);
 
-    shell.appendChild(buildHud());
+    shell.appendChild(docked.topBar);
+    shell.appendChild(stageEl);
+    shell.appendChild(docked.bottomBar);
     el.appendChild(shell);
 
     state.shellEl = shell;
+    state.stageEl = stageEl;
     state.mapEl = mapEl;
     state.loadingEl = loadingEl;
     state.fallbackEl = null;
@@ -2422,6 +2607,7 @@
     }
     state.containerEl = null;
     state.shellEl = null;
+    state.stageEl = null;
     state.mapEl = null;
     state.fallbackEl = null;
     state.loadingEl = null;

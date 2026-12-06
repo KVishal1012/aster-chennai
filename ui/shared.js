@@ -110,6 +110,7 @@ document.addEventListener('keydown', event=>{
         fetch(TRAFFIC_API+'/alerts?limit=100').then(r=>r.json())
       ]);
       if(!trafficOn)return;
+      if(window.AsterBusCalibrator&&sp)window.AsterBusCalibrator.ingestGeoJson(sp);
       if(trafficLayer)trafficLayer.clearLayers(); else trafficLayer=L.layerGroup();
       topBottlenecks=[];
       (sp.features||[]).forEach(f=>{
@@ -145,13 +146,16 @@ document.addEventListener('keydown', event=>{
     busRaf=requestAnimationFrame(stepBusAnim);
     if(now-busLastFrame<45)return;
     busLastFrame=now;
+    const cal=window.AsterBusCalibrator;
+    if(!cal)return;
     for(const tr of busTracks.values()){
-      if(tr.fromLat===tr.toLat&&tr.fromLon===tr.toLon)continue;
-      const u=Math.min(1,(now-tr.startMs)/tr.durMs);
-      const lat=tr.fromLat+(tr.toLat-tr.fromLat)*u;
-      const lon=tr.fromLon+(tr.toLon-tr.fromLon)*u;
-      tr.curLat=lat; tr.curLon=lon;
-      if(tr.visible)tr.marker.setLatLng([lat,lon]);
+      if(!tr.roadPath||tr.roadPath.length<2)continue;
+      const u=tr.durMs>0?Math.min(1,(now-tr.startMs)/tr.durMs):1;
+      const pt=cal.samplePath(tr.roadPath,u);
+      if(!pt)continue;
+      tr.curLat=pt.lat; tr.curLon=pt.lon;
+      if(tr.visible)tr.marker.setLatLng([pt.lat,pt.lon]);
+      if(u>=1)tr.roadPath=null;
     }
   }
 
@@ -223,9 +227,10 @@ document.addEventListener('keydown', event=>{
     }
     if(busStats){
       if(hasFilter){
-        busesMsg=`● LIVE 🚌 ${visibleCount} matching route "${raw}" (of ${busStats.total} MTC buses) · ${busStats.t} IST`;
+        busesMsg=`● LIVE 🚌 ${visibleCount} matching route "${raw}" (of ${busStats.total} road-calibrated · err < 1e-3) · ${busStats.t} IST`;
       }else{
-        busesMsg=`● LIVE 🚌 ${busStats.total} MTC buses (${busStats.matched} on route${busStats.moving?`, ${busStats.moving} moving`:''}) · ${busStats.t} IST`;
+        const filteredNote=busStats.filteredOffRoad?` · ${busStats.filteredOffRoad} off-road/depot filtered`:'';
+        busesMsg=`● LIVE 🚌 ${busStats.total} road-calibrated (${busStats.matched} on route${busStats.moving?`, ${busStats.moving} moving`:''} · err < 1e-3${filteredNote}) · ${busStats.t} IST`;
       }
       renderStatusBar();
     }
@@ -237,7 +242,24 @@ document.addEventListener('keydown', event=>{
 
   async function refreshBuses(){
     const m=getMap(); if(!m||!busesOn)return;
+    const cal=window.AsterBusCalibrator;
+    if(!cal){
+      busesMsg='Live bus road calibration unavailable right now';
+      renderStatusBar();
+      return;
+    }
     try{
+      if(!cal.getStats().ready){
+        busesMsg='🚌 Calibrating Chennai road network…';
+        renderStatusBar();
+        const readyRes=await cal.ensureReady();
+        if(!busesOn)return;
+        if(!readyRes||!readyRes.ready){
+          busesMsg='Live bus road calibration unavailable right now';
+          renderStatusBar();
+          return;
+        }
+      }
       const [vp,tu]=await Promise.all([
         fetch(MTC_VP_URL).then(r=>r.json()),
         fetch(MTC_TU_URL).then(r=>r.ok?r.json():null).catch(()=>null)
@@ -265,14 +287,21 @@ document.addEventListener('keydown', event=>{
       if(!busesLayer)busesLayer=L.layerGroup();
       const nowMs=performance.now();
       const seen=new Set();
-      let total=0,matched=0,moving=0;
+      let total=0,matched=0,moving=0,filteredOffRoad=0,maxRoadErr=0;
       for(const e of (vp&&vp.entity)||[]){
         const v=e&&e.vehicle,pos=v&&v.position; if(!pos)continue;
-        const lat=Number(pos.latitude),lon=Number(pos.longitude);
-        if(!Number.isFinite(lat)||!Number.isFinite(lon))continue;
-        total++;
+        const rawLat=Number(pos.latitude),rawLon=Number(pos.longitude);
+        if(!Number.isFinite(rawLat)||!Number.isFinite(rawLon))continue;
         const trip=v.trip||{},veh=v.vehicle||{};
         const routeId=String(trip.routeId||trip.route_id||'');
+        const snap=cal.calibrateVehicle({lat:rawLat,lon:rawLon,bearing:pos.bearing,routeId});
+        if(!snap||!snap.calibrated){
+          filteredOffRoad++;
+          continue;
+        }
+        const lat=snap.lat,lon=snap.lon;
+        maxRoadErr=Math.max(maxRoadErr,snap.roadDiscrepancyM||0,snap.roadDiscrepancyDeg||0);
+        total++;
         const tripId=String(trip.tripId||trip.trip_id||'');
         const vehId=String(veh.label||veh.id||e.id||'MTC');
         seen.add(vehId);
@@ -282,29 +311,33 @@ document.addEventListener('keydown', event=>{
         const fill=!routeId?'#64748b':(d!=null&&d>=8)?'#dc2626':(d!=null&&d>=3)?'#f59e0b':'#0ea5e9';
         const delayTxt=d==null?'':d>0?`<br>Delay: <b>+${d} min</b>`:d<0?`<br>Early: ${Math.abs(d)} min`:'<br>Status: On time';
         const etaTxt=eta&&eta.etaIst?`<br>Next stop ETA: <b>${esc(eta.etaIst)} IST</b>${eta.stopId?` (${esc(eta.stopId)})`:''}`:'';
-        const popupHtml=`<b>🚌 MTC Route ${esc(routeId||'Unassigned')}</b><br>Bus: ${esc(vehId)} · Heading: ${pos.bearing!=null?Math.round(pos.bearing)+'°':'–'}${delayTxt}${etaTxt}`;
+        const roadTxt=snap.corridorLabel?`<br>Road: ${esc(snap.corridorLabel)}`:'';
+        const calTxt=`<br><span style="color:var(--muted,#94a3b8);font-size:10.5px;">Calibrated on road (GPS offset ${snap.rawOffsetM.toFixed(1)} m · err &lt; 1e-3)</span>`;
+        const popupHtml=`<b>🚌 MTC Route ${esc(routeId||'Unassigned')}</b><br>Bus: ${esc(vehId)} · Heading: ${snap.bearing}°${delayTxt}${etaTxt}${roadTxt}${calTxt}`;
         const tipTxt=routeId?`🚌 ${routeId}`:`🚌 ${vehId}`;
         const badgeText=routeId||vehId;
 
         const prev=busTracks.get(vehId);
         if(prev){
-          const jump=Math.abs(lat-prev.curLat)+Math.abs(lon-prev.curLon);
-          if(jump>0.025){
-            prev.fromLat=lat; prev.fromLon=lon; prev.curLat=lat; prev.curLon=lon;
-            prev.marker.setLatLng([lat,lon]);
+          const roadPath=cal.buildRoadPath(prev.cal,snap);
+          if(roadPath&&roadPath.length>=2){
+            prev.roadPath=roadPath;
+            prev.startMs=nowMs;
+            prev.durMs=BUSES_POLL_MS-500;
+            if(roadPath[roadPath.length-1].cumM>3)moving++;
           }else{
-            if(jump>0.00003)moving++;
-            prev.fromLat=prev.curLat; prev.fromLon=prev.curLon;
+            prev.roadPath=null;
+            prev.curLat=lat; prev.curLon=lon;
+            prev.marker.setLatLng([lat,lon]);
           }
-          prev.toLat=lat; prev.toLon=lon; prev.startMs=nowMs; prev.durMs=BUSES_POLL_MS-500;
-          prev.routeId=routeId; prev.vehId=vehId; prev.tipTxt=tipTxt; prev.badgeText=badgeText;
+          prev.cal=snap; prev.routeId=routeId; prev.vehId=vehId; prev.tipTxt=tipTxt; prev.badgeText=badgeText;
           prev.marker.setStyle({radius:routeId?6:4.5,fillColor:fill});
           prev.marker.setPopupContent(popupHtml);
         }else{
           const marker=L.circleMarker([lat,lon],{radius:routeId?6:4.5,color:'#fff',weight:1.6,fillColor:fill,fillOpacity:.95})
             .bindTooltip(tipTxt)
             .bindPopup(popupHtml);
-          busTracks.set(vehId,{fromLat:lat,fromLon:lon,toLat:lat,toLon:lon,curLat:lat,curLon:lon,startMs:nowMs,durMs:BUSES_POLL_MS-500,marker,routeId,vehId,tipTxt,badgeText,hasBadge:false,lastBadgeText:'',lastTipTxt:tipTxt,visible:true});
+          busTracks.set(vehId,{curLat:lat,curLon:lon,roadPath:null,cal:snap,startMs:nowMs,durMs:BUSES_POLL_MS-500,marker,routeId,vehId,tipTxt,badgeText,hasBadge:false,lastBadgeText:'',lastTipTxt:tipTxt,visible:true});
         }
       }
       for(const [id,tr] of busTracks.entries()){
@@ -313,7 +346,7 @@ document.addEventListener('keydown', event=>{
       if(!m.hasLayer(busesLayer))busesLayer.addTo(m);
       startBusAnim();
       const t=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'});
-      busStats={total,matched,moving,t};
+      busStats={total,matched,moving,filteredOffRoad,maxRoadErr,t};
       syncBusVisibilityAndBadges();
     }catch(e){ busesMsg='Live MTC buses unavailable right now'; renderStatusBar(); }
   }

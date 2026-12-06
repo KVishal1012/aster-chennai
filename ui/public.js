@@ -243,11 +243,17 @@ function flyPublic3dToPreset(presetId) {
   }
 }
 
+const ENABLE_PUBLIC_3D_HUBS = false;
+
 function setPublicViewMode(mode) {
+  if (mode === '3d-hub' && !ENABLE_PUBLIC_3D_HUBS) {
+    mode = '3d-city';
+  }
   const prevMode = activePublicViewMode;
   const saved2d = prevMode === '2d' && leafMap ? { center: leafMap.getCenter(), zoom: leafMap.getZoom() } : null;
   const saved3d = prevMode === '3d-city' && publicMap3dMounted && window.AsterMap3D?.getCameraCenter ? window.AsterMap3D.getCameraCenter() : null;
   activePublicViewMode = mode;
+  document.getElementById('map-wrap')?.classList.toggle('is-3d', mode === '3d-city');
   const leafEl = document.getElementById('leaflet-map');
   const svgEl = document.getElementById('ward-map');
   const map3dEl = document.getElementById('map3dContainer');
@@ -257,6 +263,7 @@ function setPublicViewMode(mode) {
   for (const [m, id] of Object.entries(btnMap)) {
     const btn = document.getElementById(id);
     if (btn) btn.setAttribute('aria-pressed', String(m === mode));
+    if (m === '3d-hub' && btn) btn.hidden = !ENABLE_PUBLIC_3D_HUBS;
   }
   if (toolsEl) toolsEl.hidden = mode !== '2d';
   const liveStatusEl = document.getElementById('liveTrafficStatus');

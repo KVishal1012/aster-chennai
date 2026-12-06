@@ -526,7 +526,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
     <section class="card workspace-stage" id="auditStage">
       <div class="stage-top-bar">
         <div id="summary-scope" class="summary-scope">Chennai-Wide Snapshot (200 GCC Wards)</div>
-        <div class="segmented view-mode-switcher" role="group" aria-label="Map View Mode"><button id="view2dBtn" type="button" aria-pressed="true">🗺 2D Map</button><button id="view3dCityBtn" type="button" aria-pressed="false">🏙 3D Buildings</button><button id="view3dHubBtn" type="button" aria-pressed="false">🏛 3D Hubs</button></div>
+        <div class="segmented view-mode-switcher" role="group" aria-label="Map View Mode"><button id="view2dBtn" type="button" aria-pressed="true">🗺 2D Map</button><button id="view3dCityBtn" type="button" aria-pressed="false">🏙 3D Buildings</button><button id="view3dHubBtn" type="button" aria-pressed="false" hidden>🏛 3D Hubs</button></div>
       </div>
       <div class="summary-grid" id="summary-grid"></div>
       <div class="map-tools"><button id="resetView">↺ Reset View</button><details class="layers-drawer"><summary>Map Layers</summary><div class="layers-content">      <div>
@@ -1312,7 +1312,9 @@ def build_public_dist(
     display_name_local = cfg.raw.get("display_name_local", "சென்னை")
     studio3d_css_path = ROOT / "ui/studio3d.css"
     studio3d_css = studio3d_css_path.read_text(encoding="utf-8") if studio3d_css_path.is_file() else ""
-    ui_js = (ROOT / "ui/shared.js").read_text(encoding="utf-8") + (ROOT / "ui/public.js").read_text(encoding="utf-8")
+    bus_cal_path = ROOT / "ui/bus_calibration.js"
+    bus_cal_js = (bus_cal_path.read_text(encoding="utf-8") + "\n") if bus_cal_path.is_file() else ""
+    ui_js = bus_cal_js + (ROOT / "ui/shared.js").read_text(encoding="utf-8") + (ROOT / "ui/public.js").read_text(encoding="utf-8")
     ui_js = ui_js.replace("/*BASEMAP_CONFIG*/", "const CARTO_KEY = " + json.dumps(os.environ.get("ASTER_CARTO_BASEMAP_KEY", "")) + ";")
     app_js_text = _render_app_js().replace("/*PUBLIC_UI*/", ui_js)
     (dist_dir / "assets" / "app.js").write_text(app_js_text, encoding="utf-8")

@@ -176,6 +176,7 @@ class Public3dStudioTests(unittest.TestCase):
                 './assets/hub3d.js',
             ):
                 self.assertIn(required_id, index_html)
+            self.assertIn('<button id="view3dHubBtn" type="button" aria-pressed="false" hidden>', index_html)
 
             app_js = (dist_dir / "assets" / "app.js").read_text(encoding="utf-8")
             self.assertIn("AsterMap3D.mount", app_js)

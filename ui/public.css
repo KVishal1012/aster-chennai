@@ -77,6 +77,8 @@ body { display:flex; flex-direction:column; height:100dvh; overflow:hidden; }
 .ward-tier-badge.pct-gap { color:#fb923c; border-color:rgba(249,115,22,0.4); background:rgba(249,115,22,0.12); }
 .ward-tier-badge.pct-low { color:#fb7185; border-color:rgba(244,63,94,0.4); background:rgba(244,63,94,0.12); }
 #map-wrap { flex:1 0 320px; min-height:320px; height:auto; aspect-ratio:auto; position:relative; }
+#map-wrap.is-3d { min-height:520px; }
+.view-mode-switcher button[hidden] { display:none !important; }
 #leaflet-map,#ward-map { position:absolute; width:100%; height:100%; inset:0; }
 .ward-list,.preset-list { max-height:none; overflow:visible; }
 .item-btn { background:var(--surface); color:var(--text); }
