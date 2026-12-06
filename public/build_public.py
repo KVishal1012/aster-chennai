@@ -167,6 +167,12 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
   <meta property="og:description" content="200-ward transit walk-access audit, live road-calibrated MTC buses, and civic advocacy explorer for Chennai." />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./assets/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
   <title>ASTER Public · {display_name} ({display_name_local})</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -1347,6 +1353,46 @@ def build_public_dist(
     for asset_name, short_sha in asset_hashes.items():
         index_html = index_html.replace(f"./assets/{asset_name}", f"./assets/{asset_name}?v={short_sha}")
     (dist_dir / "index.html").write_text(index_html, encoding="utf-8")
+
+    icon_svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <circle cx="64" cy="54" r="24" fill="none" stroke="#38bdf8" stroke-width="6"/>
+  <path d="M64 26v56M36 54h56" stroke="#34d399" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="64" cy="54" r="8" fill="#fbbf24"/>
+  <text x="64" y="106" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="20" font-weight="800" fill="#f8fafc">ASTER</text>
+</svg>
+"""
+    (dist_dir / "assets" / "icon.svg").write_text(icon_svg, encoding="utf-8")
+    pwa_manifest = {
+        "name": f"ASTER Public · {cfg.display_name} ({display_name_local})",
+        "short_name": f"ASTER {cfg.display_name}",
+        "description": "Walk-access scores, live road-calibrated MTC buses, and ward transit explorer for Chennai.",
+        "start_url": "/",
+        "scope": "/",
+        "display": "standalone",
+        "orientation": "any",
+        "background_color": "#0f172a",
+        "theme_color": "#0f172a",
+        "icons": [
+            {
+                "src": "./icon.svg",
+                "sizes": "any",
+                "type": "image/svg+xml",
+                "purpose": "any maskable",
+            }
+        ],
+    }
+    (dist_dir / "assets" / "manifest.webmanifest").write_text(
+        json.dumps(pwa_manifest, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+
     transit_catalog = build_transit_catalog(qualified_dir)
     for stop in transit_catalog["stops"]:
         stop["windows"] = {
