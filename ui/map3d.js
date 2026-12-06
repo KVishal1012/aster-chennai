@@ -2074,7 +2074,7 @@
       if (state.liveBusesEnabled) parts.push(state.liveBusesStatus || '🚌 Live MTC Buses');
       refs.disclosure.textContent = parts.length
         ? parts.join(' · ') + ' (Reclaim City)'
-        : 'Scheduled Timetable 3D Visualization · Not Live GPS';
+        : 'Ward Colors: Scheduled GTFS · Toggle Live Buses / Traffic for Real-Time GPS';
     }
 
     if (refs.presetButtons) {
@@ -2269,7 +2269,7 @@
 
     const disclosure = document.createElement('div');
     disclosure.className = 'aster-3d-disclosure';
-    disclosure.textContent = 'Scheduled Timetable 3D Visualization · Not Live GPS';
+    disclosure.textContent = 'Ward Colors: Scheduled GTFS · Toggle Live Buses / Traffic for Real-Time GPS';
     metaGroup.appendChild(disclosure);
 
     bottomBar.appendChild(metaGroup);

@@ -467,10 +467,12 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
 
   <div class="guide-box guide-popover" id="metric-guide" hidden>
   <div class="disclosure" id="disclosure-banner">
-    <strong>Scheduled vs. Observed Disclosure:</strong> Metrics shown are computed from
-    scheduled static GTFS timetables in <code>EPSG:32644</code> and projected to
-    <code>EPSG:4326</code> for display. They do not represent real-time observed vehicle
-    positions or traffic delays.
+    <strong>Scheduled vs. Observed Disclosure:</strong> Ward walk-access scores are
+    computed from scheduled static GTFS timetables in <code>EPSG:32644</code> and
+    projected to <code>EPSG:4326</code> for display. Real-time observed MTC bus
+    positions (road-calibrated), next-stop ETAs, live road speeds, and traffic police
+    alerts are available separately via <strong>Live buses</strong>,
+    <strong>Live traffic</strong>, and the <strong>Live Ops</strong> tab (Reclaim City open feeds).
   </div>
 
     <strong>Quick Guide · What these numbers mean &amp; how to use this</strong>
@@ -551,7 +553,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
         </select>
       </div>
 
-<p id="basemapStatus" role="status" class="item-sub"></p><p class="item-sub">Ward colour shows frequent land coverage. Planned and live layers stay internal.</p></div></details></div>
+<p id="basemapStatus" role="status" class="item-sub"></p><p class="item-sub">Ward colour shows scheduled frequent land coverage; toggle <strong>Live traffic</strong> or <strong>Live buses</strong> for real-time Reclaim City feeds.</p></div></details></div>
       <div id="map-wrap">
         <div id="leaflet-map" aria-label="Chennai Wards Interactive Map"></div>
         <svg id="ward-map" viewBox="0 0 800 600" role="img" aria-label="Chennai Wards EPSG:4326 Map" style="display:none;"></svg>
