@@ -6,7 +6,8 @@ __pycache__/
 .pytest_cache/
 
 # Raw archives, local DuckDB ledgers & build artifacts
-data/
+data/*
+!data/public_archive/
 dist/
 dist-public/
 dist-private/

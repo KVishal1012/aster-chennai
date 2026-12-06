@@ -1,0 +1,36 @@
+name: Collect Live Chennai Reliability Archive
+
+on:
+  schedule:
+    - cron: "30 3,7,12,15 * * *" # 09:00, 13:00, 18:00, 21:00 IST daily
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Collect live MTC reliability snapshot
+        run: python public/collect_reliability_archive.py --output data/public_archive/chennai_reliability_archive.json --max-days 30
+
+      - name: Commit updated archive if changed
+        run: |
+          if [ -n "$(git status --porcelain data/public_archive/chennai_reliability_archive.json)" ]; then
+            git config user.name "aster-reliability-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/public_archive/chennai_reliability_archive.json
+            git commit -m "Update rolling Chennai live MTC reliability archive"
+            git push
+          else
+            echo "No archive change to commit."
+          fi

@@ -28,6 +28,7 @@ from pyproj import Transformer
 from shapely.geometry import Point, shape
 from shapely.ops import transform as shapely_transform
 
+from public.collect_reliability_archive import empty_archive
 from public.transit_catalog import build_transit_catalog
 from core.boundary_check import check_public_build
 from core.contracts import CityConfig, load_city_config
@@ -160,6 +161,12 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Explore walk-access scores, live MTC bus positions, traffic bottlenecks, and GTFS timetables across all 200 Greater Chennai Corporation wards." />
+  <meta name="theme-color" content="#0f172a" />
+  <meta property="og:title" content="ASTER Public · {display_name} ({display_name_local}) Transit Explorer" />
+  <meta property="og:description" content="200-ward transit walk-access audit, live road-calibrated MTC buses, and civic advocacy explorer for Chennai." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
   <title>ASTER Public · {display_name} ({display_name_local})</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -626,6 +633,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       </div>
       <div class="live-ops-kpis" id="liveOpsKpis"></div>
       <div class="live-speed-chart" id="liveSpeedChart" hidden></div>
+      <div class="live-speed-chart" id="liveReliabilityArchive" hidden></div>
       <div class="live-ops-grid">
         <div class="live-panel">
           <h3>🐢 Slowest Corridors Right Now</h3>
@@ -1346,6 +1354,13 @@ def build_public_dist(
             for mode, metrics in (("all_including_expired", stop_window_all), ("active_only", stop_window_active))
         }
     (dist_dir / "data-public" / "transit_catalog.json").write_text(json.dumps(transit_catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+    archive_src = ROOT / "data" / "public_archive" / "chennai_reliability_archive.json"
+    archive_dst = dist_dir / "data-public" / "reliability_archive.json"
+    if archive_src.is_file():
+        shutil.copy2(archive_src, archive_dst)
+    else:
+        archive_dst.write_text(json.dumps(empty_archive(), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     wards_summary_payload = {
         "schema_version": "aster-public-wards/v1",

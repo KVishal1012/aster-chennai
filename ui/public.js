@@ -1,4 +1,54 @@
-let transitCatalog=null, transitPromise=null, transitOverlay=null;
+let transitCatalog=null, transitPromise=null, transitOverlay=null, transitStopsById=null, reliabilityArchiveData=null, reliabilityArchivePromise=null;
+function loadReliabilityArchive() {
+  if (reliabilityArchiveData) return Promise.resolve(reliabilityArchiveData);
+  if (!reliabilityArchivePromise) {
+    reliabilityArchivePromise = fetch('./data-public/reliability_archive.json')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data) reliabilityArchiveData = data;
+        return data;
+      })
+      .catch(() => null)
+      .finally(() => {
+        reliabilityArchivePromise = null;
+      });
+  }
+  return reliabilityArchivePromise;
+}
+function indexTransitStops(catalog) {
+  if (!catalog || !Array.isArray(catalog.stops)) return new Map();
+  if (!transitStopsById || transitStopsById._src !== catalog.stops) {
+    transitStopsById = new Map(catalog.stops.map((s) => [s.id, s]));
+    transitStopsById._src = catalog.stops;
+  }
+  return transitStopsById;
+}
+window.getPublicTransitRouteByShortName = async function(query) {
+  const raw = String(query || '').trim().toLowerCase();
+  if (!raw) return null;
+  const catalog = await loadTransitCatalog().catch(() => null);
+  if (!catalog || !Array.isArray(catalog.routes)) return null;
+  const mtcRoutes = catalog.routes.filter((r) => r && r.operator === 'MTC');
+  let matches = mtcRoutes.filter((r) => String(r.short_name || '').trim().toLowerCase() === raw);
+  if (!matches.length) {
+    matches = mtcRoutes.filter((r) => String(r.short_name || '').trim().toLowerCase().startsWith(raw));
+  }
+  if (!matches.length) return null;
+  matches.sort((a, b) => ((b.ordered_stops?.length || 0) - (a.ordered_stops?.length || 0)) || ((b.scheduled_trips || 0) - (a.scheduled_trips || 0)));
+  const chosen = matches[0];
+  const stopMap = indexTransitStops(catalog);
+  const rawIds = Array.isArray(chosen.ordered_stops) && chosen.ordered_stops.length
+    ? chosen.ordered_stops
+    : [...new Set(Object.values(chosen.services || {}).flat())];
+  const stops = rawIds.map((id) => stopMap.get(id)).filter((s) => s && Number.isFinite(Number(s.lat)) && Number.isFinite(Number(s.lon)));
+  if (!stops.length) return null;
+  return {
+    id: chosen.id,
+    short_name: chosen.short_name || raw.toUpperCase(),
+    name: chosen.name || '',
+    stops: stops.map((s) => ({ id: s.id, name: s.name, lat: Number(s.lat), lon: Number(s.lon) })),
+  };
+};
 function escapeText(value) {return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function setupPublicUI() {
   configureBasemapOptions(document.getElementById('basemap-select'));
@@ -126,10 +176,13 @@ function renderWardInspector(ward) {
   const m=getWardMetric(ward);
   const gap=waitTimeGapPct(m.any_service_area_pct,m.frequent_service_area_pct);
   const grade=wardAssessment(m.frequent_service_area_pct,gap);
+  if (!window._asterDefaultDocTitle) window._asterDefaultDocTitle = document.title;
+  document.title = `Ward ${ward.ward_no} (${ward.zone_name}) · ${Number(m.frequent_service_area_pct||0).toFixed(1)}% Frequent — ASTER Chennai`;
   const el=document.getElementById('wardInspector');
   el.hidden=false;
   el.innerHTML=`<div class="inspector-head"><div class="inspector-title-row"><h3>Ward ${ward.ward_no} · ${escapeText(ward.zone_name)}</h3><span class="ward-tier-badge ${grade.tone}">${grade.tier}</span></div><div class="inspector-head-actions"><button class="brief-btn" id="inspectorPrint">🖨 Print Brief</button><button class="brief-btn" id="closeInspector" aria-label="Close ward inspector">×</button></div></div><p class="inspector-takeaway">${grade.summary}</p><div class="inspector-metrics">${metricBar('Frequent (≥4/hr) · ≤15 min wait',m.frequent_service_area_pct)}${metricBar('Any Transit · within walk',m.any_service_area_pct)}${metricBar('Wait-Time Gap · waits >15 min',gap)}<div class="metric inspector-area-card"><div class="metric-label"><span>Area &amp; Modes</span><strong>${Number(ward.area_km2||0).toFixed(2)} km²</strong></div><small id="wardModes">Loading scheduled modes…</small></div></div><div id="wardLiveTraffic" style="margin-top:6px;"></div><div class="inspector-action-row"><button class="brief-btn" id="inspectorCopyMemo" type="button">📋 Copy MTC/CUMTA Memo</button><button class="brief-btn" id="inspectorCopyLink" type="button">🔗 Copy Share Link</button><button class="brief-btn" id="inspectorCompare" type="button">⚖ Compare Ward</button><span id="inspectorToast" class="copy-toast" role="status"></span></div><p class="item-sub inspector-footnote">Land-area coverage from official static GTFS timetables (straight-line walk zone; not live arrivals).</p>`;
   if(typeof window.loadWardLiveTraffic==='function')window.loadWardLiveTraffic(ward.geometry,document.getElementById('wardLiveTraffic'));
+  loadReliabilityArchive().catch(()=>null);
   if(typeof civicLang!=='undefined'&&civicLang==='ta')applyCivicLang('ta');
   if(typeof syncUrlState==='function')syncUrlState();
   document.getElementById('inspectorPrint').onclick=()=>openWardBrief(ward);
@@ -138,6 +191,20 @@ function renderWardInspector(ward) {
     const locs=(ward.localities||[]).slice(0,5).join(', ');
     const url=buildShareUrl(ward.ward_no);
     const ctx=window._lastWardCivicContext||{};
+    let archiveNote='';
+    const arch=reliabilityArchiveData?.summary;
+    if(arch&&arch.snapshot_count>0){
+      const span=arch.first_ist&&arch.last_ist&&arch.first_ist!==arch.last_ist?`${arch.first_ist} to ${arch.last_ist}`:arch.last_ist||'recent runs';
+      archiveNote=`\nMulti-Day Live Reliability Evidence (${arch.snapshot_count} snapshots across ${arch.days_covered} day${arch.days_covered===1?'':'s'}, ${span}):\n`+
+        `${arch.avg_city_median_kmph!=null?`- Citywide MTC median bus speed: ${arch.avg_city_median_kmph} km/h`:''}`+
+        `${arch.am_peak_median_kmph!=null?` · AM Peak ${arch.am_peak_median_kmph} km/h`:''}`+
+        `${arch.pm_peak_median_kmph!=null?` · PM Peak ${arch.pm_peak_median_kmph} km/h`:''}\n`;
+      const wc=ward.center_wgs84;
+      const nearby=(arch.chronic_bottlenecks||[]).filter(b=>wc&&b.lat!=null&&b.lon!=null&&Math.hypot((b.lon-wc[0])*108,(b.lat-wc[1])*111.3)<=2.5).slice(0,3);
+      if(nearby.length){
+        archiveNote+='- Nearby chronic slowdowns (≤2.5 km): '+nearby.map(b=>`${b.from_stop} → ${b.to_stop} (avg ${b.avg_speed_kmph??'–'} km/h, ${b.avg_slowdown_pct??'–'}% slower across ${b.appearances} check${b.appearances===1?'':'s'})`).join('; ')+'\n';
+      }
+    }
     const memo=`Subject: Transit Frequency & Walk-Access Audit — GCC Ward ${ward.ward_no} (${ward.zone_name})\n\n`+
       `Dear MTC / CUMTA / GCC Transit Team,\n\n`+
       `Based on Chennai scheduled GTFS timetable analysis (ASTER Chennai Civic Explorer, ${winLabel}, ${state.radiusM} m walk radius):\n`+
@@ -148,7 +215,8 @@ function renderWardInspector(ward) {
       `- Assessment: ${grade.tier} — ${grade.summary}\n`+
       `${ctx.trafficPolice?`- Traffic Police Jurisdiction: ${ctx.trafficPolice}\n`:''}`+
       `${ctx.lawOrderPolice?`- Law & Order Police Station: ${ctx.lawOrderPolice}\n`:''}`+
-      `${ctx.airWeather?`- Nearby Air & Weather: ${ctx.airWeather}\n`:''}\n`+
+      `${ctx.airWeather?`- Nearby Air & Weather: ${ctx.airWeather}\n`:''}`+
+      archiveNote+`\n`+
       `Interactive ward audit & verification link: ${url}\n`;
     copyCivicText(memo,'Memo copied — ready to paste into email/WhatsApp');
   };
@@ -160,7 +228,7 @@ function renderWardInspector(ward) {
     if(compareWardNos.length>=2)setCivicTab('table');
     else showInspectorToast(`Added Ward ${ward.ward_no} to compare — pick a 2nd ward`);
   };
-  document.getElementById('closeInspector').onclick=()=>{state.selectedWardNo=null;el.hidden=true;document.getElementById('print-brief-btn').style.display='none';document.getElementById('selected-detail').textContent='Tap a ward or preset to inspect coverage.';leafMap?.invalidateSize();resizePublic3dView();if(typeof syncUrlState==='function')syncUrlState();};
+  document.getElementById('closeInspector').onclick=()=>{state.selectedWardNo=null;el.hidden=true;if(window._asterDefaultDocTitle)document.title=window._asterDefaultDocTitle;document.getElementById('print-brief-btn').style.display='none';document.getElementById('selected-detail').textContent='Tap a ward or preset to inspect coverage.';leafMap?.invalidateSize();resizePublic3dView();if(typeof syncUrlState==='function')syncUrlState();};
   const windowId=state.windowId,calMode=state.calMode;
   loadTransitCatalog().then(()=>{
     if(state.selectedWardNo!==ward.ward_no||state.windowId!==windowId||state.calMode!==calMode)return;
@@ -706,14 +774,16 @@ async function loadLiveOps() {
   const minBuses = Number(document.getElementById('liveMinBuses')?.value || 3) || 1;
   if (summaryEl) summaryEl.textContent = 'Loading live Chennai MTC buses, road speeds, and police alerts from Reclaim City…';
   try {
-    const [sum, sp, al, alHist, vp, tu] = await Promise.all([
+    const [sum, sp, al, alHist, vp, tu, arch] = await Promise.all([
       fetch('https://api.reclaim.city/traffic/v1/chennai').then((r) => r.json()).catch(() => null),
       fetch(`https://api.reclaim.city/traffic/v1/chennai/speeds?sort=congested&min_buses=${minBuses}&limit=40`).then((r) => r.json()).catch(() => ({ features: [] })),
       fetch('https://api.reclaim.city/traffic/v1/chennai/alerts?limit=50').then((r) => r.json()).catch(() => ({ features: [] })),
       fetch('https://api.reclaim.city/traffic/v1/chennai/alerts/history?limit=5').then((r) => r.json()).catch(() => ({ features: [] })),
       fetch('https://maps.reclaim.city/mapsv2/rt/vehicle_positions.json').then((r) => r.json()).catch(() => ({ entity: [] })),
       fetch('https://maps.reclaim.city/mapsv2/rt/trip_updates.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      loadReliabilityArchive(),
     ]);
+    if (arch) reliabilityArchiveData = arch;
 
     const etaMap = new Map();
     for (const e of (tu && tu.entity) || []) {
@@ -876,6 +946,7 @@ function renderLiveOps() {
       `<div class="stat"><div class="stat-val">${alerts.length}</div><div class="stat-sub">Active Traffic Police Alerts</div></div>`;
   }
   renderLiveSpeedChart(summary);
+  renderReliabilityArchivePanel(reliabilityArchiveData);
 
   const bBody = document.getElementById('liveBottlenecksBody');
   if (bBody) {
@@ -920,6 +991,40 @@ function renderLiveOps() {
   }
 }
 
+function renderReliabilityArchivePanel(arch) {
+  const el = document.getElementById('liveReliabilityArchive');
+  if (!el) return;
+  const s = arch && arch.summary;
+  if (!s || !s.snapshot_count) {
+    el.hidden = true;
+    return;
+  }
+  const span = s.first_ist && s.last_ist && s.first_ist !== s.last_ist ? `${escapeText(s.first_ist)} → ${escapeText(s.last_ist)}` : escapeText(s.last_ist || '');
+  const peakParts = [];
+  if (s.avg_city_median_kmph != null) peakParts.push(`Overall median: <strong>${s.avg_city_median_kmph} km/h</strong>`);
+  if (s.am_peak_median_kmph != null) peakParts.push(`AM peak: <strong>${s.am_peak_median_kmph} km/h</strong>`);
+  if (s.pm_peak_median_kmph != null) peakParts.push(`PM peak: <strong>${s.pm_peak_median_kmph} km/h</strong>`);
+  const topChronic = (s.chronic_bottlenecks || []).slice(0, 6);
+  const chips = topChronic.map((b) =>
+    `<button type="button" class="brief-btn" data-arch-lat="${b.lat ?? ''}" data-arch-lon="${b.lon ?? ''}" style="font-size:11px;">` +
+    `${escapeText(b.from_stop)} → ${escapeText(b.to_stop)} · ${b.avg_speed_kmph ?? '–'} km/h (${b.avg_slowdown_pct ?? '–'}% · ${b.appearances}×)</button>`
+  ).join(' ');
+
+  el.hidden = false;
+  el.innerHTML =
+    `<div class="live-speed-chart-head">` +
+    `<span><strong>🗂 Multi-Day Live Reliability Archive</strong> · ${s.snapshot_count} snapshot${s.snapshot_count === 1 ? '' : 's'} over ${s.days_covered} day${s.days_covered === 1 ? '' : 's'}${span ? ` (${span})` : ''}</span>` +
+    `<span>${peakParts.join(' · ')}</span>` +
+    `</div>` +
+    (chips ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">${chips}</div>` : '');
+  el.querySelectorAll('[data-arch-lat]').forEach((btn) => {
+    btn.onclick = () => {
+      const lat = Number(btn.dataset.archLat), lon = Number(btn.dataset.archLon);
+      if (Number.isFinite(lat) && Number.isFinite(lon)) focusLivePointOnMap(lat, lon, true, false);
+    };
+  });
+}
+
 function renderLiveBusesTable() {
   const tbody = document.getElementById('liveBusesBody');
   if (!tbody) return;
@@ -935,7 +1040,7 @@ function renderLiveBusesTable() {
             <td class="num">${escapeText(b.vehId)}</td>
             <td>${escapeText(status)}</td>
             <td class="num">${b.etaIst ? `${escapeText(b.etaIst)} IST` : '—'}</td>
-            <td><button type="button" class="brief-btn" data-live-bus-lat="${b.lat}" data-live-bus-lon="${b.lon}">Map</button></td>
+            <td class="row-actions">${b.hasRoute ? `<button type="button" class="brief-btn" data-live-bus-route="${escapeText(b.routeId)}">Route</button>` : ''}<button type="button" class="brief-btn" data-live-bus-lat="${b.lat}" data-live-bus-lon="${b.lon}">Map</button></td>
           </tr>`;
         })
         .join('')
@@ -954,6 +1059,20 @@ function exportBottlenecksCsv() {
   );
   downloadTextFile('chennai-live-bottlenecks.csv', lines.join('\n') + '\n', 'text/csv;charset=utf-8');
 }
+
+window.focusLiveRouteOnMap = function(routeId) {
+  setCivicTab('audit');
+  setPublicViewMode('2d');
+  const bb = document.getElementById('liveBusesBtn');
+  if (bb && bb.getAttribute('aria-pressed') !== 'true') bb.click();
+  setTimeout(() => {
+    const inp = document.getElementById('liveBusRouteFilter');
+    if (inp) {
+      inp.value = String(routeId || '');
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  }, 160);
+};
 
 function focusLivePointOnMap(lat, lon, enableTraffic, enableBuses) {
   setCivicTab('audit');
@@ -1025,6 +1144,11 @@ function initCivicPortal() {
   });
 
   document.getElementById('liveBusesBody')?.addEventListener('click', (e) => {
+    const rBtn = e.target.closest('[data-live-bus-route]');
+    if (rBtn) {
+      window.focusLiveRouteOnMap(rBtn.dataset.liveBusRoute);
+      return;
+    }
     const btn = e.target.closest('[data-live-bus-lat]');
     if (!btn) return;
     focusLivePointOnMap(Number(btn.dataset.liveBusLat), Number(btn.dataset.liveBusLon), false, true);

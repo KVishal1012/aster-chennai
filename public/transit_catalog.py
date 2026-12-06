@@ -54,22 +54,44 @@ def build_transit_catalog(qualified_dir: Path) -> dict[str, Any]:
     known_routes = {r['route_id'] for r in routes if r.get('lifecycle') == 'operating'}
     associations: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
     trips: dict[str, set[str]] = defaultdict(set)
+    trip_stops: dict[str, dict[str, list[tuple[float, int, str]]]] = defaultdict(lambda: defaultdict(list))
     with (qualified_dir / 'gtfs_stop_departures.csv').open(encoding='utf-8', newline='') as handle:
-        for row in csv.DictReader(handle):
+        for row_idx, row in enumerate(csv.DictReader(handle)):
             if row['lifecycle'] != 'operating' or row['route_id'] not in known_routes or row['stop_id'] not in known_stops:
                 continue
-            associations[row['route_id']][row['service_id']].add(row['stop_id'])
-            trips[row['route_id']].add(row['trip_id'])
+            rid = row['route_id']
+            sid = row['stop_id']
+            tid = row['trip_id']
+            associations[rid][row['service_id']].add(sid)
+            trips[rid].add(tid)
+            dep_raw = row.get('departure_seconds', '')
+            try:
+                dep_sec = float(dep_raw) if dep_raw != '' and dep_raw is not None else 0.0
+            except (TypeError, ValueError):
+                dep_sec = 0.0
+            trip_stops[rid][tid].append((dep_sec, row_idx, sid))
     exported_routes = []
     for route in routes:
         rid = route['route_id']
         if rid not in associations:
             continue
+        best_ordered: list[str] = []
+        best_trip_map = trip_stops.get(rid, {})
+        if best_trip_map:
+            best_tid = max(
+                best_trip_map.keys(),
+                key=lambda tid: (len({item[2] for item in best_trip_map[tid]}), len(best_trip_map[tid]), tid),
+            )
+            seq = sorted(best_trip_map[best_tid], key=lambda x: (x[0], x[1]))
+            for _, _, stop_id in seq:
+                if not best_ordered or best_ordered[-1] != stop_id:
+                    best_ordered.append(stop_id)
         exported_routes.append({
             'id': rid, 'short_name': route.get('route_short_name', ''),
             'name': route.get('route_long_name', ''), 'operator': route['operator_id'],
             'corridor': corridor_name(route),
             'services': {sid: sorted(ids) for sid, ids in sorted(associations[rid].items())},
+            'ordered_stops': best_ordered,
             'scheduled_trips': len(trips[rid]),
         })
     used = {sid for groups in associations.values() for ids in groups.values() for sid in ids}

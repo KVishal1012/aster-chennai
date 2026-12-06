@@ -46,4 +46,4 @@ header.app-header { min-height:56px; height:auto; padding:8px 16px; display:flex
 @media(max-width:700px) { .app-header .badge { display:none; } .app-header .brand-title,.app-header h1 { font-size:13px; } .header-actions .btn { font-size:11px; padding:7px; } .inspector-metrics { gap:8px; } }
 :root[data-theme="light"] .compare-card [style*="color:#cbd5e1"],:root[data-theme="light"] .compare-card [style*="color:#34d399"] { color:var(--text)!important; }
 :root[data-theme="light"] tbody tr.ward-row:hover { background:var(--surface); }
-@media(max-width:600px) { .app-header { gap:6px!important; padding:0 10px!important; } .app-header .brand-title { max-width:160px; overflow:hidden; text-overflow:ellipsis; } .app-header .header-actions { gap:4px; } }
+@media(max-width:600px) { .app-header { gap:6px!important; padding:8px 10px!important; } .app-header .brand-title { max-width:none; } .app-header .header-actions { gap:4px; } }

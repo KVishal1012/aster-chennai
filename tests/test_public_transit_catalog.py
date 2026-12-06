@@ -36,5 +36,31 @@ class PublicTransitCatalogTests(unittest.TestCase):
             self.assertNotIn('P2',json.dumps(catalog))
             self.assertIn('unordered',catalog['disclosure'])
 
+    def test_ordered_stops_sorted_by_departure_seconds(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'gtfs_routes.json').write_text(json.dumps([
+                {'route_id': 'MTC-1', 'route_short_name': '21G', 'route_long_name': 'A to C', 'operator_id': 'MTC', 'lifecycle': 'operating'}
+            ]), encoding='utf-8')
+            (root / 'gtfs_stops.json').write_text(json.dumps([
+                {'stop_id': 'S1', 'stop_name': 'Stop 1', 'stop_lat': 13.01, 'stop_lon': 80.21, 'operator_id': 'MTC'},
+                {'stop_id': 'S2', 'stop_name': 'Stop 2', 'stop_lat': 13.02, 'stop_lon': 80.22, 'operator_id': 'MTC'},
+                {'stop_id': 'S3', 'stop_name': 'Stop 3', 'stop_lat': 13.03, 'stop_lon': 80.23, 'operator_id': 'MTC'},
+            ]), encoding='utf-8')
+            (root / 'gtfs_calendar.json').write_text(json.dumps([
+                {'service_id': 'WD', 'wednesday': 1, 'is_expired_against_utc_today': False}
+            ]), encoding='utf-8')
+            (root / 'gtfs_stop_departures.csv').write_text(
+                'stop_id,trip_id,route_id,service_id,lifecycle,departure_seconds\n'
+                'S3,T_FULL,MTC-1,WD,operating,36600\n'
+                'S1,T_FULL,MTC-1,WD,operating,36000\n'
+                'S2,T_FULL,MTC-1,WD,operating,36300\n'
+                'S1,T_SHORT,MTC-1,WD,operating,40000\n',
+                encoding='utf-8',
+            )
+            catalog = build_transit_catalog(root)
+            self.assertEqual(catalog['routes'][0]['ordered_stops'], ['S1', 'S2', 'S3'])
+            self.assertIn('unordered', catalog['disclosure'])
+
 if __name__=='__main__':
     unittest.main()

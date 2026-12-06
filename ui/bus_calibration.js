@@ -645,6 +645,242 @@
       const last = path[path.length - 1];
       return { lon: last.lon, lat: last.lat, bearing: last.bearing || 0, roadDiscrepancyM: 0 };
     }
+
+    _calibrateWithGate(lon, lat, gateM) {
+      if (!this.microSegs.length) return null;
+      const cx = Math.floor(lon / CELL_DEG);
+      const cy = Math.floor(lat / CELL_DEG);
+      let best = null;
+      let bestDist = Infinity;
+      for (let dcx = -1; dcx <= 1; dcx++) {
+        for (let dcy = -1; dcy <= 1; dcy++) {
+          const bucket = this.grid.get(cellKey(cx + dcx, cy + dcy));
+          if (!bucket) continue;
+          for (let i = 0; i < bucket.length; i++) {
+            const seg = this.microSegs[bucket[i]];
+            const proj = this.projectToMicroSeg(lon, lat, seg);
+            if (proj.distM < bestDist) {
+              bestDist = proj.distM;
+              best = { seg, proj };
+            }
+          }
+        }
+      }
+      if (!best || bestDist > gateM) return null;
+      const poly = this.polylines[best.seg.polyIdx];
+      return {
+        calibrated: true,
+        lat: best.proj.lat,
+        lon: best.proj.lon,
+        bearing: Math.round(best.seg.bearing),
+        polyIdx: best.seg.polyIdx,
+        ptIdx: best.seg.ptIdx,
+        segT: best.proj.t,
+        distAlongPolyM: poly.cumDistM[best.seg.ptIdx] + best.proj.t * best.seg.lenM,
+      };
+    }
+
+    projectPointToPolyline(lon, lat, coords, cumM) {
+      if (!Array.isArray(coords) || coords.length < 2) return null;
+      let best = null;
+      let bestDist = Infinity;
+      for (let i = 0; i < coords.length - 1; i++) {
+        const a = coords[i];
+        const b = coords[i + 1];
+        const proj = this.projectToMicroSeg(lon, lat, { lon1: a[0], lat1: a[1], lon2: b[0], lat2: b[1] });
+        if (proj.distM < bestDist) {
+          bestDist = proj.distM;
+          const segSpan = (cumM[i + 1] || 0) - (cumM[i] || 0);
+          best = {
+            distM: proj.distM,
+            lon: proj.lon,
+            lat: proj.lat,
+            chainageM: (cumM[i] || 0) + proj.t * segSpan,
+          };
+        }
+      }
+      return best;
+    }
+
+    buildRouteCorridor(orderedStops) {
+      if (!Array.isArray(orderedStops) || !orderedStops.length) return null;
+      const stopStates = [];
+      for (const st of orderedStops) {
+        const lat = Number(st && st.lat);
+        const lon = Number(st && st.lon);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+        const calStop = this._calibrateWithGate(lon, lat, 60);
+        stopStates.push({
+          id: String(st.id || ''),
+          name: String(st.name || st.id || 'Stop'),
+          rawLat: lat,
+          rawLon: lon,
+          lat: calStop ? calStop.lat : lat,
+          lon: calStop ? calStop.lon : lon,
+          cal: calStop,
+        });
+      }
+      if (!stopStates.length) return null;
+
+      const coords = [];
+      const appendCoord = (lon, lat) => {
+        if (coords.length > 0) {
+          const prev = coords[coords.length - 1];
+          if (metricDistM(prev[0], prev[1], lon, lat) < 0.25) return;
+        }
+        coords.push([lon, lat]);
+      };
+
+      const stopChainages = [0];
+      appendCoord(stopStates[0].lon, stopStates[0].lat);
+      let runningM = 0;
+
+      for (let i = 0; i < stopStates.length - 1; i++) {
+        const a = stopStates[i];
+        const b = stopStates[i + 1];
+        const roadPath = a.cal && b.cal ? this.buildRoadPath(a.cal, b.cal) : null;
+        if (roadPath && roadPath.length >= 2) {
+          for (let k = 0; k < roadPath.length; k++) {
+            const p = roadPath[k];
+            const last = coords[coords.length - 1];
+            runningM += metricDistM(last[0], last[1], p.lon, p.lat);
+            appendCoord(p.lon, p.lat);
+          }
+        } else {
+          const last = coords[coords.length - 1];
+          runningM += metricDistM(last[0], last[1], b.lon, b.lat);
+          appendCoord(b.lon, b.lat);
+        }
+        stopChainages.push(runningM);
+      }
+
+      const cumM = new Array(coords.length);
+      cumM[0] = 0;
+      for (let i = 0; i < coords.length - 1; i++) {
+        cumM[i + 1] = cumM[i] + metricDistM(coords[i][0], coords[i][1], coords[i + 1][0], coords[i + 1][1]);
+      }
+      const totalLenM = cumM.length ? cumM[cumM.length - 1] : 0;
+
+      const stopsOut = stopStates.map((s, idx) => ({
+        id: s.id,
+        name: s.name,
+        lat: s.lat,
+        lon: s.lon,
+        chainageM: stopChainages[idx] != null ? stopChainages[idx] : 0,
+      }));
+
+      return { coords, cumM, totalLenM, stops: stopsOut };
+    }
+
+    analyzeRouteBunching(corridor, buses, bunchThresholdM = 400) {
+      const list = Array.isArray(buses) ? buses.filter((b) => b && Number.isFinite(Number(b.lat)) && Number.isFinite(Number(b.lon))) : [];
+      const corridorKm = corridor && corridor.totalLenM > 0 ? corridor.totalLenM / 1000 : 0;
+      if (list.length < 2) {
+        return {
+          busCount: list.length,
+          corridorKm,
+          avgGapKm: null,
+          minGapM: null,
+          bunchedPairs: [],
+          statusText:
+            list.length === 1
+              ? `1 live bus${corridorKm > 0 ? ` along ${corridorKm.toFixed(1)} km route` : ''}`
+              : '0 live buses right now',
+        };
+      }
+
+      const hasLine = corridor && Array.isArray(corridor.coords) && corridor.coords.length >= 2;
+      const bunchedPairs = [];
+      let gapsM = [];
+
+      if (hasLine) {
+        const projected = list
+          .map((b) => {
+            const pr = this.projectPointToPolyline(Number(b.lon), Number(b.lat), corridor.coords, corridor.cumM);
+            return {
+              ...b,
+              chainageM: pr ? pr.chainageM : 0,
+            };
+          })
+          .sort((a, b) => a.chainageM - b.chainageM);
+
+        for (let i = 0; i < projected.length - 1; i++) {
+          const a = projected[i];
+          const b = projected[i + 1];
+          const gapM = Math.max(0, b.chainageM - a.chainageM);
+          gapsM.push(gapM);
+          if (gapM <= bunchThresholdM) {
+            bunchedPairs.push({
+              a: a.vehId || 'Bus A',
+              b: b.vehId || 'Bus B',
+              gapM: Math.round(gapM),
+              lat: (Number(a.lat) + Number(b.lat)) * 0.5,
+              lon: (Number(a.lon) + Number(b.lon)) * 0.5,
+            });
+          }
+        }
+      } else {
+        for (let i = 0; i < list.length; i++) {
+          for (let j = i + 1; j < list.length; j++) {
+            const dM = metricDistM(Number(list[i].lon), Number(list[i].lat), Number(list[j].lon), Number(list[j].lat));
+            gapsM.push(dM);
+            if (dM <= bunchThresholdM) {
+              bunchedPairs.push({
+                a: list[i].vehId || 'Bus A',
+                b: list[j].vehId || 'Bus B',
+                gapM: Math.round(dM),
+                lat: (Number(list[i].lat) + Number(list[j].lat)) * 0.5,
+                lon: (Number(list[i].lon) + Number(list[j].lon)) * 0.5,
+              });
+            }
+          }
+        }
+      }
+
+      const minGapM = gapsM.length ? Math.round(Math.min(...gapsM)) : null;
+      const avgGapKm = gapsM.length ? gapsM.reduce((s, v) => s + v, 0) / gapsM.length / 1000 : null;
+      const bunchNote = bunchedPairs.length
+        ? `⚠ ${bunchedPairs.length} bunched pair${bunchedPairs.length === 1 ? '' : 's'} (≤${bunchThresholdM}m)`
+        : '✓ Evenly spaced';
+      const spacingTxt = avgGapKm != null ? `avg gap ${avgGapKm.toFixed(1)} km · ` : '';
+      return {
+        busCount: list.length,
+        corridorKm,
+        avgGapKm,
+        minGapM,
+        bunchedPairs,
+        statusText: `${list.length} buses · ${spacingTxt}${bunchNote}`,
+      };
+    }
+
+    estimateStopArrivals(stop, corridor, stopChainageM, buses) {
+      if (!stop || !Array.isArray(buses) || !buses.length) return [];
+      const hasLine = corridor && Array.isArray(corridor.coords) && corridor.coords.length >= 2 && Number.isFinite(stopChainageM);
+      const out = [];
+      for (const b of buses) {
+        const lat = Number(b && b.lat);
+        const lon = Number(b && b.lon);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+        let distM = metricDistM(Number(stop.lon), Number(stop.lat), lon, lat);
+        if (hasLine) {
+          const pr = this.projectPointToPolyline(lon, lat, corridor.coords, corridor.cumM);
+          if (pr) {
+            distM = Math.max(distM, Math.abs(pr.chainageM - stopChainageM));
+          }
+        }
+        const etaMin = Math.max(1, Math.round(distM / 300)); // ~18 km/h urban MTC bus pace
+        out.push({
+          vehId: String(b.vehId || 'MTC'),
+          routeId: String(b.routeId || ''),
+          distM: Math.round(distM),
+          etaMin,
+          etaIst: b.etaIst ? String(b.etaIst) : '',
+          delayMin: b.delayMin != null ? Number(b.delayMin) : null,
+        });
+      }
+      out.sort((a, b) => a.distM - b.distM);
+      return out.slice(0, 4);
+    }
   }
 
   function createCalibrator() {
@@ -676,5 +912,9 @@
     calibrateVehicle: (input) => defaultInstance.calibrateVehicle(input),
     buildRoadPath: (prevCal, nextCal) => defaultInstance.buildRoadPath(prevCal, nextCal),
     samplePath: (path, u) => defaultInstance.samplePath(path, u),
+    projectPointToPolyline: (lon, lat, coords, cumM) => defaultInstance.projectPointToPolyline(lon, lat, coords, cumM),
+    buildRouteCorridor: (orderedStops) => defaultInstance.buildRouteCorridor(orderedStops),
+    analyzeRouteBunching: (corridor, buses, bunchThresholdM) => defaultInstance.analyzeRouteBunching(corridor, buses, bunchThresholdM),
+    estimateStopArrivals: (stop, corridor, stopChainageM, buses) => defaultInstance.estimateStopArrivals(stop, corridor, stopChainageM, buses),
   };
 });

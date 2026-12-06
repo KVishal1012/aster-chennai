@@ -189,6 +189,8 @@
     liveBusTracks: new Map(),
     liveBusRaf: 0,
     liveBusLastFrame: 0,
+    selectedRouteMeta: null,
+    selectedRouteToken: 0,
     followBusId: null,
     followBusLabel: '',
     activePreset: 'central',
@@ -593,6 +595,8 @@
         'aster-live-traffic-alerts': { type: 'geojson', data: emptyFeatureCollection() },
         'aster-live-traffic-alert-pillars': { type: 'geojson', data: emptyFeatureCollection() },
         'aster-live-mtc-buses': { type: 'geojson', data: emptyFeatureCollection() },
+        'aster-selected-route-line': { type: 'geojson', data: emptyFeatureCollection() },
+        'aster-selected-route-stops': { type: 'geojson', data: emptyFeatureCollection() },
       },
       layers: [
         {
@@ -753,6 +757,54 @@
             'line-color': ['coalesce', ['get', 'color'], '#64748b'],
             'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2.5, 14, 4.5, 17, 6.5],
             'line-opacity': 0.95,
+          },
+        },
+        {
+          id: 'selected-route-glow',
+          type: 'line',
+          source: 'aster-selected-route-line',
+          layout: {
+            visibility: state.liveBusesEnabled ? 'visible' : 'none',
+            'line-cap': 'round',
+            'line-join': 'round',
+          },
+          paint: {
+            'line-color': '#38bdf8',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 10, 7, 14, 12, 17, 18],
+            'line-opacity': 0.3,
+            'line-blur': 4,
+          },
+        },
+        {
+          id: 'selected-route-line',
+          type: 'line',
+          source: 'aster-selected-route-line',
+          layout: {
+            visibility: state.liveBusesEnabled ? 'visible' : 'none',
+            'line-cap': 'round',
+            'line-join': 'round',
+          },
+          paint: {
+            'line-color': '#0ea5e9',
+            'line-width': ['interpolate', ['linear'], ['zoom'], 10, 3, 14, 4.5, 17, 6.5],
+            'line-dasharray': [2, 1.2],
+            'line-opacity': 0.95,
+          },
+        },
+        {
+          id: 'selected-route-stops',
+          type: 'circle',
+          source: 'aster-selected-route-stops',
+          layout: {
+            visibility: state.liveBusesEnabled ? 'visible' : 'none',
+          },
+          paint: {
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 10, 3, 14, 4.8, 17, 6.5],
+            'circle-color': '#f8fafc',
+            'circle-stroke-color': '#0284c7',
+            'circle-stroke-width': 2.1,
+            'circle-opacity': 0.96,
+            'circle-pitch-alignment': 'map',
           },
         },
         {
@@ -1465,6 +1517,9 @@
     if (map.getLayer('live-mtc-buses-labels')) {
       map.setLayoutProperty('live-mtc-buses-labels', 'visibility', vis);
     }
+    for (const rId of ['selected-route-glow', 'selected-route-line', 'selected-route-stops']) {
+      if (map.getLayer(rId)) map.setLayoutProperty(rId, 'visibility', vis);
+    }
   }
 
   function busMatchesFilter(props, qLower) {
@@ -1712,6 +1767,7 @@
       state.liveBusFilteredCount = filteredOffRoad;
       state.liveBusUpdatedTime = t;
       updateLiveBusesStatus();
+      updateRouteExplorer3D(state.busRouteFilter);
       syncHudState();
     } catch (_) {
       if (state.liveBusesEnabled && !state.destroyed) {
@@ -1719,6 +1775,129 @@
         syncHudState();
       }
     }
+  }
+
+  function clearRouteExplorer3D() {
+    state.selectedRouteMeta = null;
+    const map = state.map;
+    if (map && state.ready) {
+      if (map.getSource('aster-selected-route-line')) {
+        map.getSource('aster-selected-route-line').setData(emptyFeatureCollection());
+      }
+      if (map.getSource('aster-selected-route-stops')) {
+        map.getSource('aster-selected-route-stops').setData(emptyFeatureCollection());
+      }
+    }
+  }
+
+  function activeMatchedBusesFor3D(qLower) {
+    const out = [];
+    for (const tr of state.liveBusTracks.values()) {
+      if (!busMatchesFilter(tr.props, qLower)) continue;
+      out.push({
+        vehId: tr.props.vehicle_id,
+        routeId: tr.props.route_id,
+        lat: tr.curLat,
+        lon: tr.curLon,
+        etaIst: tr.props.next_eta_ist || '',
+        delayMin: tr.props.delay_min,
+      });
+    }
+    return out;
+  }
+
+  async function updateRouteExplorer3D(rawQuery) {
+    const map = state.map;
+    const cal = global.AsterBusCalibrator;
+    const raw = String(rawQuery || '').trim();
+    const qLower = raw.toLowerCase();
+    if (!state.liveBusesEnabled || !qLower) {
+      clearRouteExplorer3D();
+      updateLiveBusesStatus();
+      syncHudState();
+      return;
+    }
+
+    if (state.selectedRouteMeta && state.selectedRouteMeta.key === qLower) {
+      state.selectedRouteMeta.bunch = cal
+        ? cal.analyzeRouteBunching(state.selectedRouteMeta.corridor, activeMatchedBusesFor3D(qLower))
+        : null;
+      updateLiveBusesStatus();
+      syncHudState();
+      return;
+    }
+
+    const token = ++state.selectedRouteToken;
+    const resolver = global.getPublicTransitRouteByShortName;
+    if (typeof resolver !== 'function') {
+      state.selectedRouteMeta = {
+        key: qLower,
+        route: { short_name: raw },
+        corridor: null,
+        bunch: cal ? cal.analyzeRouteBunching(null, activeMatchedBusesFor3D(qLower)) : null,
+      };
+      updateLiveBusesStatus();
+      syncHudState();
+      return;
+    }
+
+    const route = await resolver(raw).catch(() => null);
+    if (token !== state.selectedRouteToken || state.destroyed || state.map !== map) return;
+    if ((state.busRouteFilter || '').trim().toLowerCase() !== qLower || !state.liveBusesEnabled) return;
+
+    if (!route) {
+      clearRouteExplorer3D();
+      state.selectedRouteMeta = {
+        key: qLower,
+        route: { short_name: raw },
+        corridor: null,
+        bunch: cal ? cal.analyzeRouteBunching(null, activeMatchedBusesFor3D(qLower)) : null,
+      };
+      updateLiveBusesStatus();
+      syncHudState();
+      return;
+    }
+
+    const corridor = cal ? cal.buildRouteCorridor(route.stops) : null;
+    const bunch = cal ? cal.analyzeRouteBunching(corridor, activeMatchedBusesFor3D(qLower)) : null;
+    state.selectedRouteMeta = { key: qLower, route, corridor, bunch };
+
+    if (map && state.ready && corridor) {
+      const lineFc =
+        corridor.coords.length >= 2
+          ? {
+              type: 'FeatureCollection',
+              features: [
+                {
+                  type: 'Feature',
+                  properties: { short_name: route.short_name },
+                  geometry: { type: 'LineString', coordinates: corridor.coords },
+                },
+              ],
+            }
+          : emptyFeatureCollection();
+      const stopsFc = {
+        type: 'FeatureCollection',
+        features: (corridor.stops || []).map((st) => ({
+          type: 'Feature',
+          properties: {
+            stop_id: st.id,
+            stop_name: st.name,
+            route_short_name: route.short_name,
+            chainage_m: st.chainageM,
+          },
+          geometry: { type: 'Point', coordinates: [st.lon, st.lat] },
+        })),
+      };
+      if (map.getSource('aster-selected-route-line')) {
+        map.getSource('aster-selected-route-line').setData(lineFc);
+      }
+      if (map.getSource('aster-selected-route-stops')) {
+        map.getSource('aster-selected-route-stops').setData(stopsFc);
+      }
+    }
+    updateLiveBusesStatus();
+    syncHudState();
   }
 
   function updateLiveBusesStatus() {
@@ -1733,7 +1912,12 @@
       for (const tr of state.liveBusTracks.values()) {
         if (busMatchesFilter(tr.props, qLower)) count++;
       }
-      state.liveBusesStatus = `● LIVE 🚌 ${count} matching "${rawFilter}" (of ${total} road-calibrated · err < 1e-3)${timeSuffix}`;
+      const meta = state.selectedRouteMeta && state.selectedRouteMeta.key === qLower ? state.selectedRouteMeta : null;
+      const routeNote =
+        meta && meta.bunch
+          ? ` · 🛣 ${meta.route.short_name}${meta.corridor && meta.corridor.stops ? ` (${meta.corridor.stops.length} stops)` : ''}: ${meta.bunch.statusText}`
+          : '';
+      state.liveBusesStatus = `● LIVE 🚌 ${count} matching "${rawFilter}" (of ${total} road-calibrated · err < 1e-3)${routeNote}${timeSuffix}`;
     } else {
       const matched = state.liveBusMatchedCount;
       const moving = state.liveBusMovingCount;
@@ -1758,6 +1942,7 @@
         }
       } catch (_) {}
     }
+    updateRouteExplorer3D(state.busRouteFilter);
     updateLiveBusesStatus();
     syncHudState();
   }
@@ -1779,6 +1964,7 @@
       state.liveBusesTimer = setInterval(refreshLiveBuses, LIVE_BUSES_POLL_MS);
     } else {
       stopBus3dAnim();
+      clearRouteExplorer3D();
       state.liveBusesStatus = '';
       applyLiveBusesVisibility();
       syncHudState();
@@ -2278,6 +2464,34 @@
           `${p.text ? `<br/>${escHtml(p.text)}` : ''}`,
       ],
       [
+        'selected-route-stops',
+        (p, e) => {
+          const cal = global.AsterBusCalibrator;
+          const meta = state.selectedRouteMeta;
+          const coords = e && e.lngLat ? e.lngLat : { lat: 13.08, lng: 80.27 };
+          const qLower = (state.busRouteFilter || '').trim().toLowerCase();
+          const active = activeMatchedBusesFor3D(qLower);
+          const arr = cal
+            ? cal.estimateStopArrivals(
+                { lat: coords.lat, lon: coords.lng },
+                meta ? meta.corridor : null,
+                Number(p.chainage_m),
+                active
+              )
+            : [];
+          const rows = arr.length
+            ? arr
+                .map((a) => {
+                  const distTxt = a.distM >= 1000 ? `${(a.distM / 1000).toFixed(1)} km` : `${a.distM} m`;
+                  const etaTxt = a.etaIst ? `${escHtml(a.etaIst)} IST` : `~${a.etaMin} min`;
+                  return `<li><strong>${escHtml(a.vehId)}</strong> · ${distTxt} · <strong>${etaTxt}</strong></li>`;
+                })
+                .join('')
+            : '<li>No live buses nearby on this route</li>';
+          return `<strong>🚏 ${escHtml(p.stop_name || 'Stop')}</strong> (Route ${escHtml(p.route_short_name || '')})<br/>Approaching live buses:<ul style="margin:4px 0 0 14px;padding:0;font-size:11px;">${rows}</ul>`;
+        },
+      ],
+      [
         'live-mtc-buses-markers',
         (p) => formatBusPopupHtml(p),
       ],
@@ -2305,7 +2519,7 @@
       map.on('mousemove', layerId, (e) => {
         if (!e.features || !e.features.length) return;
         map.getCanvas().style.cursor = 'pointer';
-        popup.setLngLat(e.lngLat).setHTML(fmt(e.features[0].properties)).addTo(map);
+        popup.setLngLat(e.lngLat).setHTML(fmt(e.features[0].properties, e)).addTo(map);
       });
       map.on('mouseleave', layerId, () => {
         map.getCanvas().style.cursor = '';

@@ -206,6 +206,67 @@ console.log(JSON.stringify({{
         self.assertLessEqual(out["maxRoadDiscrepancyDeg"], 1e-3)
         self.assertEqual(out["koyambeduWaterCount"], 0)
 
+    def test_route_corridor_bunching_and_stop_arrivals(self) -> None:
+        script = f"""
+const assert = require('assert');
+const fs = require('fs');
+const vm = require('vm');
+const sb = {{}}; sb.globalThis = sb;
+vm.runInNewContext(fs.readFileSync({json.dumps(str(CAL_JS))}, 'utf8'), sb);
+const cal = sb.AsterBusCalibrator.createCalibrator();
+
+cal.ingestGeoJson({{
+  type: 'FeatureCollection',
+  features: [{{
+    type: 'Feature',
+    properties: {{ id: 'anna_salai', from_stop: 'Saidapet', to_stop: 'Mount Rd' }},
+    geometry: {{
+      type: 'LineString',
+      coordinates: [
+        [80.22000, 13.02000],
+        [80.22000, 13.03000],
+        [80.23000, 13.03000]
+      ]
+    }}
+  }}]
+}});
+
+const stops = [
+  {{ id: 'S1', name: 'Stop 1', lat: 13.02050, lon: 80.22002 }},
+  {{ id: 'S2', name: 'Stop 2 (Corner)', lat: 13.02998, lon: 80.22003 }},
+  {{ id: 'S3', name: 'Stop 3', lat: 13.03002, lon: 80.22800 }}
+];
+const corridor = cal.buildRouteCorridor(stops);
+assert(corridor && corridor.coords.length >= 4, 'expected road-following corridor coordinates');
+assert(corridor.totalLenM > 1500, 'expected > 1.5km corridor, got ' + corridor.totalLenM);
+assert.strictEqual(corridor.stops.length, 3);
+
+// Two bunched buses (~220m apart) + one distant spaced bus
+const bunch = cal.analyzeRouteBunching(corridor, [
+  {{ vehId: 'B1', routeId: '21G', lat: 13.02200, lon: 80.22000 }},
+  {{ vehId: 'B2', routeId: '21G', lat: 13.02400, lon: 80.22000 }},
+  {{ vehId: 'B3', routeId: '21G', lat: 13.03000, lon: 80.22700 }}
+], 400);
+assert.strictEqual(bunch.busCount, 3);
+assert.strictEqual(bunch.bunchedPairs.length, 1);
+assert(bunch.minGapM < 250 && bunch.minGapM > 180, 'unexpected minGapM: ' + bunch.minGapM);
+assert(bunch.statusText.includes('bunched pair'), bunch.statusText);
+
+const arrivals = cal.estimateStopArrivals(corridor.stops[2], corridor, corridor.stops[2].chainageM, [
+  {{ vehId: 'B1', routeId: '21G', lat: 13.02200, lon: 80.22000 }},
+  {{ vehId: 'B3', routeId: '21G', lat: 13.03000, lon: 80.22700, etaIst: '09:15' }}
+]);
+assert.strictEqual(arrivals.length, 2);
+assert.strictEqual(arrivals[0].vehId, 'B3');
+assert.strictEqual(arrivals[0].etaIst, '09:15');
+assert(arrivals[0].distM < arrivals[1].distM);
+
+console.log(JSON.stringify({{ ok: true, lenM: Math.round(corridor.totalLenM), minGapM: bunch.minGapM }}));
+"""
+        out = _run_node_check(script)
+        self.assertTrue(out["ok"])
+        self.assertGreater(out["lenM"], 1500)
+
 
 if __name__ == "__main__":
     unittest.main()

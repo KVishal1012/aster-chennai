@@ -1,0 +1,418 @@
+{
+  "schema_version": "aster-reliability-archive/v1",
+  "city": "Chennai",
+  "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
+  "updated_utc": "2026-12-06T01:47:26Z",
+  "summary": {
+    "snapshot_count": 1,
+    "days_covered": 1,
+    "first_ist": "2026-12-06 07:17 IST",
+    "last_ist": "2026-12-06 07:17 IST",
+    "avg_city_median_kmph": 24.7,
+    "am_peak_median_kmph": 24.7,
+    "pm_peak_median_kmph": null,
+    "chronic_bottlenecks": [
+      {
+        "id": "chennai:8a388e47b1|58401f37a3",
+        "from_stop": "M.G.R. Koyambedu",
+        "to_stop": "Koyambedu P.S.",
+        "appearances": 1,
+        "avg_speed_kmph": 3.8,
+        "avg_typical_kmph": 24.2,
+        "avg_slowdown_pct": 90,
+        "lat": 13.07097,
+        "lon": 80.20162
+      },
+      {
+        "id": "chennai:770c9837d6|8c6e80e1bb",
+        "from_stop": "Redhills Bus Terminus",
+        "to_stop": "Mondiyaman Nagar",
+        "appearances": 1,
+        "avg_speed_kmph": 3.5,
+        "avg_typical_kmph": 21.3,
+        "avg_slowdown_pct": 85,
+        "lat": 13.19741,
+        "lon": 80.18012
+      },
+      {
+        "id": "chennai:ac9a5e5438|0aaa29608a",
+        "from_stop": "Kolathur Junction",
+        "to_stop": "Mambakkam",
+        "appearances": 1,
+        "avg_speed_kmph": 4.8,
+        "avg_typical_kmph": 25.0,
+        "avg_slowdown_pct": 80,
+        "lat": 12.82453,
+        "lon": 80.16338
+      },
+      {
+        "id": "chennai:afb43c2d78|mtc9538",
+        "from_stop": "Ezhilagam",
+        "to_stop": "Ezhilagam",
+        "appearances": 1,
+        "avg_speed_kmph": 3.7,
+        "avg_typical_kmph": 12.3,
+        "avg_slowdown_pct": 77,
+        "lat": 13.06392,
+        "lon": 80.28339
+      },
+      {
+        "id": "chennai:3a4a043e5a|2afbce3d89",
+        "from_stop": "Kaviarasu Kannadasan Nagar B.T.",
+        "to_stop": "Manali Road Junction",
+        "appearances": 1,
+        "avg_speed_kmph": 10.2,
+        "avg_typical_kmph": 14.4,
+        "avg_slowdown_pct": 74,
+        "lat": 13.13655,
+        "lon": 80.25542
+      },
+      {
+        "id": "chennai:prm_3fdfc5eeb0|782ab908d2",
+        "from_stop": "Pallavaram New Bridge",
+        "to_stop": "Pallavaram",
+        "appearances": 1,
+        "avg_speed_kmph": 6.8,
+        "avg_typical_kmph": 32.0,
+        "avg_slowdown_pct": 74,
+        "lat": 12.96028,
+        "lon": 80.14526
+      },
+      {
+        "id": "chennai:7a6930a1fd|1c197836d6",
+        "from_stop": "Thirumangalam",
+        "to_stop": "M.G.R. Koyambedu B.T.",
+        "appearances": 1,
+        "avg_speed_kmph": 5.9,
+        "avg_typical_kmph": 18.9,
+        "avg_slowdown_pct": 74,
+        "lat": 13.0733,
+        "lon": 80.20106
+      },
+      {
+        "id": "chennai:09534a63ff|8ae394f9df",
+        "from_stop": "Chindathiri Pettai Police Station",
+        "to_stop": "Potti Kadai",
+        "appearances": 1,
+        "avg_speed_kmph": 4.6,
+        "avg_typical_kmph": 12.2,
+        "avg_slowdown_pct": 71,
+        "lat": 13.07509,
+        "lon": 80.27076
+      },
+      {
+        "id": "chennai:8e956c8e72|e726690614",
+        "from_stop": "Egmore Hotel Everest",
+        "to_stop": "M.G.R. Central",
+        "appearances": 1,
+        "avg_speed_kmph": 5.8,
+        "avg_typical_kmph": 17.4,
+        "avg_slowdown_pct": 71,
+        "lat": 13.08104,
+        "lon": 80.27106
+      },
+      {
+        "id": "chennai:9828d9b153|8ae394f9df",
+        "from_stop": "Mayor Kabali Moorthy Road",
+        "to_stop": "Potti Kadai",
+        "appearances": 1,
+        "avg_speed_kmph": 4.5,
+        "avg_typical_kmph": 12.9,
+        "avg_slowdown_pct": 69,
+        "lat": 13.0742,
+        "lon": 80.27343
+      },
+      {
+        "id": "chennai:ec004c0d41|0cf8266230",
+        "from_stop": "Chinnambedu Lake",
+        "to_stop": "Sevittupanapakkam Agaram",
+        "appearances": 1,
+        "avg_speed_kmph": 11.3,
+        "avg_typical_kmph": 31.0,
+        "avg_slowdown_pct": 67,
+        "lat": 13.33459,
+        "lon": 80.10775
+      },
+      {
+        "id": "chennai:63488e7de2|92a7685144",
+        "from_stop": "Mangalapuri",
+        "to_stop": "Perambur Lourdes School",
+        "appearances": 1,
+        "avg_speed_kmph": 7.2,
+        "avg_typical_kmph": 20.1,
+        "avg_slowdown_pct": 67,
+        "lat": 13.10865,
+        "lon": 80.24295
+      },
+      {
+        "id": "chennai:stn_acdb5d530a|4c4d9e4da7",
+        "from_stop": "Dead Kilometer",
+        "to_stop": "Tambaram Sanatorium Bus Stand",
+        "appearances": 1,
+        "avg_speed_kmph": 10.3,
+        "avg_typical_kmph": 19.8,
+        "avg_slowdown_pct": 66,
+        "lat": 12.93475,
+        "lon": 80.12581
+      },
+      {
+        "id": "chennai:8a388e47b1|1c197836d6",
+        "from_stop": "M.G.R. Koyambedu",
+        "to_stop": "M.G.R. Koyambedu B.T.",
+        "appearances": 1,
+        "avg_speed_kmph": 7.2,
+        "avg_typical_kmph": 18.1,
+        "avg_slowdown_pct": 63,
+        "lat": 13.07012,
+        "lon": 80.20491
+      },
+      {
+        "id": "chennai:8a388e47b1|28def2d86f",
+        "from_stop": "M.G.R. Koyambedu",
+        "to_stop": "CMBT Koyembedu Bus Depot",
+        "appearances": 1,
+        "avg_speed_kmph": 7.4,
+        "avg_typical_kmph": 17.8,
+        "avg_slowdown_pct": 62,
+        "lat": 13.06944,
+        "lon": 80.20592
+      }
+    ]
+  },
+  "snapshots": [
+    {
+      "bucket_15m": "2026-12-06T01:45Z",
+      "captured_utc": "2026-12-06T01:47:26Z",
+      "captured_ist": "2026-12-06 07:17 IST",
+      "ist_date": "2026-12-06",
+      "ist_hour": 7,
+      "peak_period": "am_peak",
+      "city_median_kmph": 24.7,
+      "live_buses_total": 1893,
+      "live_buses_on_route": 1435,
+      "active_alerts_count": 0,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:8a388e47b1|58401f37a3",
+          "from_stop": "M.G.R. Koyambedu",
+          "to_stop": "Koyambedu P.S.",
+          "speed_now": 3.8,
+          "speed_typical": 24.2,
+          "congestion": 0.9,
+          "buses_hr": 3,
+          "lat": 13.07097,
+          "lon": 80.20162
+        },
+        {
+          "id": "chennai:770c9837d6|8c6e80e1bb",
+          "from_stop": "Redhills Bus Terminus",
+          "to_stop": "Mondiyaman Nagar",
+          "speed_now": 3.5,
+          "speed_typical": 21.3,
+          "congestion": 0.85,
+          "buses_hr": 5,
+          "lat": 13.19741,
+          "lon": 80.18012
+        },
+        {
+          "id": "chennai:ac9a5e5438|0aaa29608a",
+          "from_stop": "Kolathur Junction",
+          "to_stop": "Mambakkam",
+          "speed_now": 4.8,
+          "speed_typical": 25.0,
+          "congestion": 0.8,
+          "buses_hr": 3,
+          "lat": 12.82453,
+          "lon": 80.16338
+        },
+        {
+          "id": "chennai:afb43c2d78|mtc9538",
+          "from_stop": "Ezhilagam",
+          "to_stop": "Ezhilagam",
+          "speed_now": 3.7,
+          "speed_typical": 12.3,
+          "congestion": 0.77,
+          "buses_hr": 3,
+          "lat": 13.06392,
+          "lon": 80.28339
+        },
+        {
+          "id": "chennai:prm_3fdfc5eeb0|782ab908d2",
+          "from_stop": "Pallavaram New Bridge",
+          "to_stop": "Pallavaram",
+          "speed_now": 6.8,
+          "speed_typical": 32.0,
+          "congestion": 0.74,
+          "buses_hr": 4,
+          "lat": 12.96028,
+          "lon": 80.14526
+        },
+        {
+          "id": "chennai:3a4a043e5a|2afbce3d89",
+          "from_stop": "Kaviarasu Kannadasan Nagar B.T.",
+          "to_stop": "Manali Road Junction",
+          "speed_now": 10.2,
+          "speed_typical": 14.4,
+          "congestion": 0.74,
+          "buses_hr": 3,
+          "lat": 13.13655,
+          "lon": 80.25542
+        },
+        {
+          "id": "chennai:7a6930a1fd|1c197836d6",
+          "from_stop": "Thirumangalam",
+          "to_stop": "M.G.R. Koyambedu B.T.",
+          "speed_now": 5.9,
+          "speed_typical": 18.9,
+          "congestion": 0.74,
+          "buses_hr": 12,
+          "lat": 13.0733,
+          "lon": 80.20106
+        },
+        {
+          "id": "chennai:8e956c8e72|e726690614",
+          "from_stop": "Egmore Hotel Everest",
+          "to_stop": "M.G.R. Central",
+          "speed_now": 5.8,
+          "speed_typical": 17.4,
+          "congestion": 0.71,
+          "buses_hr": 14,
+          "lat": 13.08104,
+          "lon": 80.27106
+        },
+        {
+          "id": "chennai:09534a63ff|8ae394f9df",
+          "from_stop": "Chindathiri Pettai Police Station",
+          "to_stop": "Potti Kadai",
+          "speed_now": 4.6,
+          "speed_typical": 12.2,
+          "congestion": 0.71,
+          "buses_hr": 23,
+          "lat": 13.07509,
+          "lon": 80.27076
+        },
+        {
+          "id": "chennai:9828d9b153|8ae394f9df",
+          "from_stop": "Mayor Kabali Moorthy Road",
+          "to_stop": "Potti Kadai",
+          "speed_now": 4.5,
+          "speed_typical": 12.9,
+          "congestion": 0.69,
+          "buses_hr": 7,
+          "lat": 13.0742,
+          "lon": 80.27343
+        },
+        {
+          "id": "chennai:ec004c0d41|0cf8266230",
+          "from_stop": "Chinnambedu Lake",
+          "to_stop": "Sevittupanapakkam Agaram",
+          "speed_now": 11.3,
+          "speed_typical": 31.0,
+          "congestion": 0.67,
+          "buses_hr": 3,
+          "lat": 13.33459,
+          "lon": 80.10775
+        },
+        {
+          "id": "chennai:63488e7de2|92a7685144",
+          "from_stop": "Mangalapuri",
+          "to_stop": "Perambur Lourdes School",
+          "speed_now": 7.2,
+          "speed_typical": 20.1,
+          "congestion": 0.67,
+          "buses_hr": 5,
+          "lat": 13.10865,
+          "lon": 80.24295
+        },
+        {
+          "id": "chennai:stn_acdb5d530a|4c4d9e4da7",
+          "from_stop": "Dead Kilometer",
+          "to_stop": "Tambaram Sanatorium Bus Stand",
+          "speed_now": 10.3,
+          "speed_typical": 19.8,
+          "congestion": 0.66,
+          "buses_hr": 26,
+          "lat": 12.93475,
+          "lon": 80.12581
+        },
+        {
+          "id": "chennai:8a388e47b1|1c197836d6",
+          "from_stop": "M.G.R. Koyambedu",
+          "to_stop": "M.G.R. Koyambedu B.T.",
+          "speed_now": 7.2,
+          "speed_typical": 18.1,
+          "congestion": 0.63,
+          "buses_hr": 33,
+          "lat": 13.07012,
+          "lon": 80.20491
+        },
+        {
+          "id": "chennai:8a388e47b1|28def2d86f",
+          "from_stop": "M.G.R. Koyambedu",
+          "to_stop": "CMBT Koyembedu Bus Depot",
+          "speed_now": 7.4,
+          "speed_typical": 17.8,
+          "congestion": 0.62,
+          "buses_hr": 16,
+          "lat": 13.06944,
+          "lon": 80.20592
+        },
+        {
+          "id": "chennai:3246c5dccf|b494693fcb",
+          "from_stop": "Ammapettai Sengazhani Temple",
+          "to_stop": "Geeyee Housing",
+          "speed_now": 11.6,
+          "speed_typical": 23.0,
+          "congestion": 0.61,
+          "buses_hr": 3,
+          "lat": 12.74017,
+          "lon": 80.12642
+        },
+        {
+          "id": "chennai:7485f4082c|stn_04324b913f",
+          "from_stop": "Pallavan Salai",
+          "to_stop": "M.G.R. Central R.S.",
+          "speed_now": 7.5,
+          "speed_typical": 15.8,
+          "congestion": 0.59,
+          "buses_hr": 123,
+          "lat": 13.07871,
+          "lon": 80.27509
+        },
+        {
+          "id": "chennai:5f6a3334fb|86db218cf6",
+          "from_stop": "Perumbakkam Tnuhdb",
+          "to_stop": "Semmancheri Tnuhdb",
+          "speed_now": 11.8,
+          "speed_typical": 26.2,
+          "congestion": 0.57,
+          "buses_hr": 6,
+          "lat": 12.87959,
+          "lon": 80.21058
+        },
+        {
+          "id": "chennai:e726690614|ddb2878e53",
+          "from_stop": "M.G.R. Central",
+          "to_stop": "Muthiyar Palam",
+          "speed_now": 6.9,
+          "speed_typical": 15.1,
+          "congestion": 0.56,
+          "buses_hr": 18,
+          "lat": 13.08175,
+          "lon": 80.27578
+        },
+        {
+          "id": "chennai:stn_6083c8f1d1|1c197836d6",
+          "from_stop": "Anna Nagar C.P.W.D. Quarters",
+          "to_stop": "M.G.R. Koyambedu B.T.",
+          "speed_now": 9.1,
+          "speed_typical": 20.8,
+          "congestion": 0.55,
+          "buses_hr": 27,
+          "lat": 13.07413,
+          "lon": 80.2001
+        }
+      ]
+    }
+  ]
+}
