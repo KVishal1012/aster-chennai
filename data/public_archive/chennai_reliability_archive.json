@@ -2,13 +2,13 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-06T12:21:37Z",
+  "updated_utc": "2026-12-06T20:47:25Z",
   "summary": {
-    "snapshot_count": 2,
-    "days_covered": 1,
+    "snapshot_count": 3,
+    "days_covered": 2,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-06 17:51 IST",
-    "avg_city_median_kmph": 22.5,
+    "last_ist": "2026-12-07 02:17 IST",
+    "avg_city_median_kmph": 27.8,
     "am_peak_median_kmph": 24.7,
     "pm_peak_median_kmph": 20.4,
     "chronic_bottlenecks": [
@@ -647,6 +647,19 @@
           "lon": 80.28436
         }
       ]
+    },
+    {
+      "bucket_15m": "2026-12-06T20:45Z",
+      "captured_utc": "2026-12-06T20:47:25Z",
+      "captured_ist": "2026-12-07 02:17 IST",
+      "ist_date": "2026-12-07",
+      "ist_hour": 2,
+      "peak_period": "off_peak",
+      "city_median_kmph": 38.3,
+      "live_buses_total": 116,
+      "live_buses_on_route": 11,
+      "active_alerts_count": 1,
+      "top_slow_corridors": []
     }
   ]
 }
