@@ -2,16 +2,60 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-07T13:58:30Z",
+  "updated_utc": "2026-12-08T04:31:48Z",
   "summary": {
-    "snapshot_count": 4,
-    "days_covered": 2,
+    "snapshot_count": 5,
+    "days_covered": 3,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-07 19:28 IST",
-    "avg_city_median_kmph": 24.5,
-    "am_peak_median_kmph": 24.7,
+    "last_ist": "2026-12-08 10:01 IST",
+    "avg_city_median_kmph": 23.2,
+    "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 17.5,
     "chronic_bottlenecks": [
+      {
+        "id": "chennai:30e602ca02|a439f2a5dd",
+        "from_stop": "Women's Polytechnic",
+        "to_stop": "Tidel Park",
+        "appearances": 2,
+        "avg_speed_kmph": 4.8,
+        "avg_typical_kmph": 13.1,
+        "avg_slowdown_pct": 87,
+        "lat": 12.9944,
+        "lon": 80.24986
+      },
+      {
+        "id": "chennai:stn_57f90e67ef|16e4f2cafb",
+        "from_stop": "S.R.P. Tools",
+        "to_stop": "Stop",
+        "appearances": 2,
+        "avg_speed_kmph": 5.1,
+        "avg_typical_kmph": 6.1,
+        "avg_slowdown_pct": 81,
+        "lat": 12.9821,
+        "lon": 80.25255
+      },
+      {
+        "id": "chennai:prm_c5440b7e18|prm_c04159bc14",
+        "from_stop": "Stop",
+        "to_stop": "Stop",
+        "appearances": 2,
+        "avg_speed_kmph": 5.5,
+        "avg_typical_kmph": 7.1,
+        "avg_slowdown_pct": 77,
+        "lat": 12.98036,
+        "lon": 80.25263
+      },
+      {
+        "id": "chennai:40e61f3ec0|815e949573",
+        "from_stop": "Women's Polytechnic",
+        "to_stop": "Thiruvanmiyur Railway Station",
+        "appearances": 1,
+        "avg_speed_kmph": 3.0,
+        "avg_typical_kmph": 48.1,
+        "avg_slowdown_pct": 94,
+        "lat": 12.98723,
+        "lon": 80.25574
+      },
       {
         "id": "chennai:prm_bd04835bdf|prm_7a950acaee",
         "from_stop": "Vels University",
@@ -79,17 +123,6 @@
         "lon": 80.24345
       },
       {
-        "id": "chennai:30e602ca02|a439f2a5dd",
-        "from_stop": "Women's Polytechnic",
-        "to_stop": "Tidel Park",
-        "appearances": 1,
-        "avg_speed_kmph": 4.5,
-        "avg_typical_kmph": 7.1,
-        "avg_slowdown_pct": 88,
-        "lat": 12.9944,
-        "lon": 80.24986
-      },
-      {
         "id": "chennai:5335f97fac|mtc11135",
         "from_stop": "Kannigapuram Ramalinga Temple",
         "to_stop": "Earikarai",
@@ -123,6 +156,17 @@
         "lon": 80.20119
       },
       {
+        "id": "chennai:f15506f3d2|25568705fd",
+        "from_stop": "Puzhal Jail",
+        "to_stop": "Kavangarai",
+        "appearances": 1,
+        "avg_speed_kmph": 5.3,
+        "avg_typical_kmph": 19.2,
+        "avg_slowdown_pct": 85,
+        "lat": 13.16766,
+        "lon": 80.20089
+      },
+      {
         "id": "chennai:770c9837d6|8c6e80e1bb",
         "from_stop": "Redhills Bus Terminus",
         "to_stop": "Mondiyaman Nagar",
@@ -132,50 +176,6 @@
         "avg_slowdown_pct": 85,
         "lat": 13.19741,
         "lon": 80.18012
-      },
-      {
-        "id": "chennai:709ab7ffed|2c33ad1d4f",
-        "from_stop": "Sriperumbudur Bypass",
-        "to_stop": "Sriperumbudur Bus Stand",
-        "appearances": 1,
-        "avg_speed_kmph": 3.2,
-        "avg_typical_kmph": 10.3,
-        "avg_slowdown_pct": 85,
-        "lat": 12.96493,
-        "lon": 79.94538
-      },
-      {
-        "id": "chennai:f7d2a4a3f3|e54fc73dc3",
-        "from_stop": "Velachery",
-        "to_stop": "Dhandeeswaran Nagar",
-        "appearances": 1,
-        "avg_speed_kmph": 2.9,
-        "avg_typical_kmph": 11.5,
-        "avg_slowdown_pct": 85,
-        "lat": 12.98134,
-        "lon": 80.22111
-      },
-      {
-        "id": "chennai:7036ca82b1|3a24e25ca8",
-        "from_stop": "Eachangadu Kaveri Hospital",
-        "to_stop": "Stop",
-        "appearances": 1,
-        "avg_speed_kmph": 4.0,
-        "avg_typical_kmph": 21.6,
-        "avg_slowdown_pct": 84,
-        "lat": 12.94911,
-        "lon": 80.18503
-      },
-      {
-        "id": "chennai:faa205e195|8ceaa9cb8c",
-        "from_stop": "Kalpana Lamps",
-        "to_stop": "Stop",
-        "appearances": 1,
-        "avg_speed_kmph": 4.8,
-        "avg_typical_kmph": 18.9,
-        "avg_slowdown_pct": 84,
-        "lat": 13.14414,
-        "lon": 80.2199
       }
     ]
   },
@@ -892,6 +892,240 @@
           "buses_hr": 36,
           "lat": 12.9821,
           "lon": 80.25255
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-08T04:30Z",
+      "captured_utc": "2026-12-08T04:31:48Z",
+      "captured_ist": "2026-12-08 10:01 IST",
+      "ist_date": "2026-12-08",
+      "ist_hour": 10,
+      "peak_period": "am_peak",
+      "city_median_kmph": 17.9,
+      "live_buses_total": 2707,
+      "live_buses_on_route": 2029,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:40e61f3ec0|815e949573",
+          "from_stop": "Women's Polytechnic",
+          "to_stop": "Thiruvanmiyur Railway Station",
+          "speed_now": 3.0,
+          "speed_typical": 48.1,
+          "congestion": 0.94,
+          "buses_hr": 4,
+          "lat": 12.98723,
+          "lon": 80.25574
+        },
+        {
+          "id": "chennai:30e602ca02|a439f2a5dd",
+          "from_stop": "Women's Polytechnic",
+          "to_stop": "Tidel Park",
+          "speed_now": 5.2,
+          "speed_typical": 19.2,
+          "congestion": 0.86,
+          "buses_hr": 17,
+          "lat": 12.9944,
+          "lon": 80.24986
+        },
+        {
+          "id": "chennai:f15506f3d2|25568705fd",
+          "from_stop": "Puzhal Jail",
+          "to_stop": "Kavangarai",
+          "speed_now": 5.3,
+          "speed_typical": 19.2,
+          "congestion": 0.85,
+          "buses_hr": 248,
+          "lat": 13.16766,
+          "lon": 80.20089
+        },
+        {
+          "id": "chennai:73fe3efa2d|280de2ce5c",
+          "from_stop": "Guru Nanak College",
+          "to_stop": "Padavattamman School",
+          "speed_now": 3.7,
+          "speed_typical": null,
+          "congestion": 0.84,
+          "buses_hr": 3,
+          "lat": 12.99524,
+          "lon": 80.21687
+        },
+        {
+          "id": "chennai:57f90e67ef|16e4f2cafb",
+          "from_stop": "S.R.P. Tools",
+          "to_stop": "Stop",
+          "speed_now": 4.4,
+          "speed_typical": 8.3,
+          "congestion": 0.83,
+          "buses_hr": 3,
+          "lat": 12.98146,
+          "lon": 80.25246
+        },
+        {
+          "id": "chennai:20d8207307|16e4f2cafb",
+          "from_stop": "Tharamani Spastic Socity School",
+          "to_stop": "Stop",
+          "speed_now": 3.8,
+          "speed_typical": 8.9,
+          "congestion": 0.82,
+          "buses_hr": 11,
+          "lat": 12.98658,
+          "lon": 80.25166
+        },
+        {
+          "id": "chennai:88b5c8fa57|40e163717d",
+          "from_stop": "Ambattur Police Station",
+          "to_stop": "Toll Plaza",
+          "speed_now": 4.7,
+          "speed_typical": 22.6,
+          "congestion": 0.82,
+          "buses_hr": 39,
+          "lat": 13.05858,
+          "lon": 80.16068
+        },
+        {
+          "id": "chennai:65fb6704dc|3ff1f81f64",
+          "from_stop": "Sasthiri Nagar",
+          "to_stop": "Thiruvanmiyur Jayanthi Theatre",
+          "speed_now": 4.1,
+          "speed_typical": 7.1,
+          "congestion": 0.82,
+          "buses_hr": 7,
+          "lat": 12.99424,
+          "lon": 80.256
+        },
+        {
+          "id": "chennai:17210f5ff6|stn_447a2e85c2",
+          "from_stop": "Puliyanthopu TB Hospital",
+          "to_stop": "P1 Puliyanthope Police Station",
+          "speed_now": 3.5,
+          "speed_typical": 15.1,
+          "congestion": 0.81,
+          "buses_hr": 3,
+          "lat": 13.09966,
+          "lon": 80.26171
+        },
+        {
+          "id": "chennai:10afdd1338|3d264e2ef4",
+          "from_stop": "Retteri Junction",
+          "to_stop": "Kolathur",
+          "speed_now": 3.8,
+          "speed_typical": 16.2,
+          "congestion": 0.81,
+          "buses_hr": 5,
+          "lat": 13.12891,
+          "lon": 80.21556
+        },
+        {
+          "id": "chennai:7d0a654c0e|b767fd2414",
+          "from_stop": "Arun Hotel",
+          "to_stop": "Metha Nagar",
+          "speed_now": 6.8,
+          "speed_typical": 35.1,
+          "congestion": 0.8,
+          "buses_hr": 4,
+          "lat": 13.07434,
+          "lon": 80.22089
+        },
+        {
+          "id": "chennai:86b48b723f|8ceaa9cb8c",
+          "from_stop": "Kolathur R.T.O. Office",
+          "to_stop": "Stop",
+          "speed_now": 6.4,
+          "speed_typical": 27.6,
+          "congestion": 0.79,
+          "buses_hr": 49,
+          "lat": 13.14062,
+          "lon": 80.21839
+        },
+        {
+          "id": "chennai:2f866200b2|3e6a7b1020",
+          "from_stop": "Sadanandapuram",
+          "to_stop": "Peerkankaranai Kodikambam",
+          "speed_now": 6.8,
+          "speed_typical": 28.0,
+          "congestion": 0.79,
+          "buses_hr": 8,
+          "lat": 12.89798,
+          "lon": 80.10731
+        },
+        {
+          "id": "chennai:stn_57f90e67ef|16e4f2cafb",
+          "from_stop": "S.R.P. Tools",
+          "to_stop": "Stop",
+          "speed_now": 5.6,
+          "speed_typical": 5.5,
+          "congestion": 0.79,
+          "buses_hr": 72,
+          "lat": 12.9821,
+          "lon": 80.25255
+        },
+        {
+          "id": "chennai:e99b1f664c|1cb73b0efe",
+          "from_stop": "Madhavaram Bypass",
+          "to_stop": "M.M.B.T.",
+          "speed_now": 9.3,
+          "speed_typical": null,
+          "congestion": 0.79,
+          "buses_hr": 4,
+          "lat": 13.14481,
+          "lon": 80.22057
+        },
+        {
+          "id": "chennai:mtc11135|05c91cd7f3",
+          "from_stop": "Earikarai",
+          "to_stop": "Sharma Nagar",
+          "speed_now": 6.6,
+          "speed_typical": 26.2,
+          "congestion": 0.78,
+          "buses_hr": 12,
+          "lat": 13.11791,
+          "lon": 80.26154
+        },
+        {
+          "id": "chennai:mtc5771|b7e5a19312",
+          "from_stop": "D.L.F.",
+          "to_stop": "Mugalivakkam",
+          "speed_now": 5.7,
+          "speed_typical": 31.0,
+          "congestion": 0.78,
+          "buses_hr": 3,
+          "lat": 13.02622,
+          "lon": 80.17448
+        },
+        {
+          "id": "chennai:prm_c5440b7e18|prm_c04159bc14",
+          "from_stop": "Stop",
+          "to_stop": "Stop",
+          "speed_now": 5.4,
+          "speed_typical": 7.7,
+          "congestion": 0.77,
+          "buses_hr": 18,
+          "lat": 12.98036,
+          "lon": 80.25263
+        },
+        {
+          "id": "chennai:86b48b723f|e99b1f664c",
+          "from_stop": "Kolathur R.T.O. Office",
+          "to_stop": "Madhavaram Bypass",
+          "speed_now": 7.1,
+          "speed_typical": 26.9,
+          "congestion": 0.77,
+          "buses_hr": 38,
+          "lat": 13.13643,
+          "lon": 80.21658
+        },
+        {
+          "id": "chennai:d21c830a1f|c5d518143d",
+          "from_stop": "Tharamani Pillaiyar Temple",
+          "to_stop": "I.R.T. Road Junction",
+          "speed_now": 7.0,
+          "speed_typical": 17.1,
+          "congestion": 0.77,
+          "buses_hr": 57,
+          "lat": 12.98141,
+          "lon": 80.2427
         }
       ]
     }
