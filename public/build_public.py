@@ -466,22 +466,24 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
   </header>
 
   <div class="guide-box guide-popover" id="metric-guide" hidden>
-  <div class="disclosure" id="disclosure-banner">
-    <strong>Scheduled vs. Observed Disclosure:</strong> Ward walk-access scores are
-    computed from scheduled static GTFS timetables in <code>EPSG:32644</code> and
-    projected to <code>EPSG:4326</code> for display. Real-time observed MTC bus
-    positions (road-calibrated), next-stop ETAs, live road speeds, and traffic police
-    alerts are available separately via <strong>Live buses</strong>,
-    <strong>Live traffic</strong>, and the <strong>Live Ops</strong> tab (Reclaim City open feeds).
-  </div>
-
-    <strong>Quick Guide · What these numbers mean &amp; how to use this</strong>
+    <strong>Quick Guide · How to read this map</strong>
     <div class="guide-grid">
-      <div class="guide-item"><strong>Frequent (≥4/hr):</strong> % of ward land within walking distance of stops served <strong>every 15 min or faster</strong> — the benchmark for reliable everyday commuting.</div>
-      <div class="guide-item"><strong>Any Transit:</strong> % of ward land within walking distance of <strong>at least 1 scheduled trip</strong> in this window, even if infrequent.</div>
-      <div class="guide-item"><strong>Wait-Time Gap:</strong> Any Transit minus Frequent (≥4/hr). A <strong>high gap</strong> means bus stops exist nearby, but riders face long waits or infrequent routes.</div>
-      <div class="guide-item"><strong>Why use this tool:</strong> Check transit equity in your neighbourhood (English / தமிழ்), compare morning vs. late-evening drop-offs, export CSV/GeoJSON tables, and print a 1-page <strong>Ward Brief</strong> for RWAs, MTC, or CUMTA.</div>
+      <div class="guide-item"><strong>Frequent buses &amp; trains:</strong> How much of your area is a short walk from a bus or train arriving every <strong>15 minutes or faster</strong>.</div>
+      <div class="guide-item"><strong>Any nearby stop:</strong> How much of your area has a bus stop or train station within walking distance — even if buses come rarely.</div>
+      <div class="guide-item"><strong>Long waits:</strong> Places that <em>have</em> a stop nearby, but riders still wait <strong>more than 15 minutes</strong> between buses or trains.</div>
+      <div class="guide-item"><strong>Live buses &amp; traffic:</strong> Turn on <strong>Live buses</strong> or <strong>Live traffic</strong> (or open <strong>Live Ops</strong>) to track MTC buses on the road right now, check arrival times at stops, or print a 1-page summary for your area.</div>
     </div>
+    <details style="margin-top:10px;font-size:11.5px;color:var(--muted);">
+      <summary style="cursor:pointer;">Data &amp; technical notes</summary>
+      <div class="disclosure" id="disclosure-banner" style="margin:6px 0 0;">
+        <strong>Scheduled vs. Observed Disclosure:</strong> Ward walk-access scores are
+        computed from scheduled static GTFS timetables in <code>EPSG:32644</code> and
+        projected to <code>EPSG:4326</code> for display. Real-time observed MTC bus
+        positions (road-calibrated), next-stop ETAs, live road speeds, and traffic police
+        alerts come from Reclaim City open feeds via <strong>Live buses</strong>,
+        <strong>Live traffic</strong>, and <strong>Live Ops</strong>.
+      </div>
+    </details>
   </div>
 
   <main class="layout" id="civicMain">
