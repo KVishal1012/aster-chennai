@@ -13,6 +13,7 @@ ALLOWED_PUBLIC_ROOT_FILES = {
     ".nojekyll",
     "release-validation.json",
     ".vite/manifest.json",
+    "sw.js",
 }
 
 ALLOWED_PUBLIC_PREFIXES = (

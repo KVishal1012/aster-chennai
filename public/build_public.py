@@ -29,13 +29,14 @@ from shapely.geometry import Point, shape
 from shapely.ops import transform as shapely_transform
 
 from public.collect_reliability_archive import empty_archive
-from public.transit_catalog import build_transit_catalog
+from public.pwa_assets import render_aster_icon_png, render_service_worker_js
+from public.transit_catalog import build_transit_catalog, compact_transit_catalog
 from core.boundary_check import check_public_build
-from core.contracts import CityConfig, load_city_config
+from core.contracts import CityConfig, load_city_config, sha256_file
 from core.gtfs_screening import compute_stop_window_departures, run_spatial_screening
 
 ALLOWED_PUBLIC_SOURCE_KEYS = ("chennai_unified_gtfs", "gcc_wards_200")
-OPTIONAL_PUBLIC_SOURCE_KEYS = ("cmrl_official_headways",)
+OPTIONAL_PUBLIC_SOURCE_KEYS = ("cmrl_official_headways", "worldpop_india_100m", "cmrl_phase2_planned")
 
 
 def _verify_public_sources(sources_path: Path) -> dict[str, dict[str, Any]]:
@@ -172,7 +173,8 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="./assets/manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
-  <link rel="apple-touch-icon" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
+  <meta name="aster-hub3d-src" content="./assets/hub3d.js" />
   <title>ASTER Public · {display_name} ({display_name_local})</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -555,7 +557,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
         </select>
       </div>
 
-<p id="basemapStatus" role="status" class="item-sub"></p><p class="item-sub">Ward colour shows scheduled frequent land coverage; toggle <strong>Live traffic</strong> or <strong>Live buses</strong> for real-time Reclaim City feeds.</p></div></details></div>
+<p id="basemapStatus" role="status" class="item-sub"></p><label class="layer-toggle"><input type="checkbox" id="toggleOuterCma" /> <span id="lblToggleOuterCma">Outer CMA 1 km Grid (Tambaram / Avadi / OMR)</span></label><label class="layer-toggle"><input type="checkbox" id="togglePlannedMetro" /> <span id="lblTogglePlannedMetro">Planned Metro Phase 2 (Under Construction · Not Operating)</span></label><p class="item-sub" id="layersHintText">Ward colour shows scheduled frequent land coverage; toggle <strong>Live traffic</strong> or <strong>Live buses</strong> for real-time Reclaim City feeds.</p></div></details></div>
       <div id="map-wrap">
         <div id="leaflet-map" aria-label="Chennai Wards Interactive Map"></div>
         <svg id="ward-map" viewBox="0 0 800 600" role="img" aria-label="Chennai Wards EPSG:4326 Map" style="display:none;"></svg>
@@ -670,7 +672,6 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
   </main>
 
   <script defer src="./assets/map3d.js"></script>
-  <script defer src="./assets/hub3d.js"></script>
   <script type="module" src="./assets/app.js"></script>
 </body>
 </html>
@@ -707,6 +708,11 @@ function openWardBrief(ward) {
   const winList = state.wardsData?.windows || [];
   const radii = [400, 800, 1600];
   const byCal = ward.metrics?.[state.calMode] || {};
+  const mNow = getWardMetric(ward);
+  const gapNow = waitTimeGapPct(mNow.any_service_area_pct, mNow.frequent_service_area_pct);
+  const grade = typeof wardAssessment === "function" ? wardAssessment(mNow.frequent_service_area_pct, gapNow) : { tier: "", summary: "" };
+  const dropoffPp = typeof wardDropoffPp === "function" ? wardDropoffPp(ward) : 0;
+  const hasWardPop = ward.population_modelled != null;
   const rowsHtml = winList
     .map((w) =>
       radii
@@ -716,26 +722,70 @@ function openWardBrief(ward) {
             frequent_service_area_pct: 0,
           };
           const gap = waitTimeGapPct(m.any_service_area_pct, m.frequent_service_area_pct);
-          return `<tr><td>${w.label}</td><td>${walkRadiusLabel(r)}</td><td>${m.any_service_area_pct}%</td><td><strong>${m.frequent_service_area_pct}%</strong></td><td>${gap}%</td></tr>`;
+          const popCell = hasWardPop
+            ? `<td>${m.frequent_service_pop_pct != null ? `${m.frequent_service_pop_pct}%` : "—"}</td>`
+            : "";
+          return `<tr><td>${escapeText(w.label)}</td><td>${escapeText(walkRadiusLabel(r))}</td><td>${m.any_service_area_pct}%</td><td><strong>${m.frequent_service_area_pct}%</strong></td><td>${gap}%</td>${popCell}</tr>`;
         })
         .join("")
     )
     .join("");
+  const locsStr = (ward.localities || []).join(" · ");
+  const popSummaryHtml = hasWardPop
+    ? ` · Est. 2025 Residents (WorldPop): ~${Math.round(Number(ward.population_modelled)).toLocaleString()}`
+    : "";
+  const popColHead = hasWardPop ? "<th>Residents Freq (2025 est.)</th>" : "";
+  const ctx = window._lastWardCivicContext || {};
+  const dossierItems = [];
+  if (ctx.trafficPolice) dossierItems.push(`<li><strong>Traffic Police Jurisdiction:</strong> ${escapeText(ctx.trafficPolice)}</li>`);
+  if (ctx.lawOrderPolice) dossierItems.push(`<li><strong>Law &amp; Order Police Station:</strong> ${escapeText(ctx.lawOrderPolice)}</li>`);
+  if (ctx.airWeather) dossierItems.push(`<li><strong>Nearby Air &amp; Weather:</strong> ${escapeText(ctx.airWeather)}</li>`);
+  const arch = typeof reliabilityArchiveData !== "undefined" ? reliabilityArchiveData?.summary : null;
+  if (arch && arch.snapshot_count > 0) {
+    const span = arch.first_ist && arch.last_ist && arch.first_ist !== arch.last_ist ? `${arch.first_ist} to ${arch.last_ist}` : arch.last_ist || "recent runs";
+    dossierItems.push(
+      `<li><strong>Multi-Day Live MTC Reliability (${arch.snapshot_count} checks / ${arch.days_covered} day${arch.days_covered === 1 ? "" : "s"}, ${escapeText(span)}):</strong> ` +
+      `Citywide median ${arch.avg_city_median_kmph ?? "–"} km/h` +
+      `${arch.am_peak_median_kmph != null ? ` · AM peak ${arch.am_peak_median_kmph} km/h` : ""}` +
+      `${arch.pm_peak_median_kmph != null ? ` · PM peak ${arch.pm_peak_median_kmph} km/h` : ""}</li>`
+    );
+    const wc = ward.centroid_wgs84 || ward.center_wgs84;
+    const nearby = (arch.chronic_bottlenecks || []).filter((b) => wc && b.lat != null && b.lon != null && Math.hypot((b.lon - wc[0]) * 108, (b.lat - wc[1]) * 111.3) <= 2.5).slice(0, 4);
+    if (nearby.length) {
+      dossierItems.push(
+        `<li><strong>Nearby Chronic Slowdowns (≤2.5 km):</strong> ${nearby.map((b) => `${escapeText(b.from_stop)} → ${escapeText(b.to_stop)} (${b.avg_speed_kmph ?? "–"} km/h, ${b.avg_slowdown_pct ?? "–"}% slower, ${b.appearances}×)`).join("; ")}</li>`
+      );
+    }
+  }
+  const dossierHtml = dossierItems.length ? `<h3>Local Civic &amp; Live Reliability Context</h3><ul>${dossierItems.join("")}</ul>` : "";
   const receiptsHtml = (state.receiptsData?.receipts || [])
-    .map((r) => `<li><code>${r.source_key}</code> (${r.licence}) — SHA-256: <code>${r.sha256}</code></li>`)
+    .map((r) => `<li><code>${escapeText(r.source_key)}</code> (${escapeText(r.licence)}) — SHA-256: <code>${escapeText(r.sha256)}</code></li>`)
+    .join("");
+  const attrList = state.receiptsData?.attributions || [
+    "© OpenStreetMap contributors (ODbL-1.0) — https://www.openstreetmap.org/copyright",
+  ];
+  const liveFeedDisclosures = (state.receiptsData?.live_feeds || [])
+    .map((f) => `<li><strong>${escapeText(f.name)}:</strong> ${escapeText(f.disclosure || f.scope || "")}</li>`)
     .join("");
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"/><title>Ward ${ward.ward_no} Transit Brief · ASTER Public</title>
-  <style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:820px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}
-  h1{margin:0 0 4px;} .sub{color:#475569;margin-bottom:14px;} .note{background:#fef3c7;border:1px solid #f59e0b;padding:10px 12px;border-radius:6px;font-size:13px;margin:12px 0;}
-  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px;} th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;} th{background:#f1f5f9;}
+  <style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}
+  h1{margin:0 0 4px;} h3{margin:16px 0 6px;} .sub{color:#475569;margin-bottom:10px;font-size:13.5px;}
+  .tier-box{background:#f8fafc;border:1px solid #cbd5e1;padding:10px 12px;border-radius:6px;margin:10px 0;font-size:13.5px;}
+  .note{background:#fef3c7;border:1px solid #f59e0b;padding:10px 12px;border-radius:6px;font-size:12.5px;margin:12px 0;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px;} th,td{border:1px solid #cbd5e1;padding:6px 8px;text-align:left;} th{background:#f1f5f9;}
   .print-btn{padding:8px 14px;background:#0284c7;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600;margin-bottom:12px;}
   @media print{.print-btn{display:none;}}</style></head><body>
   <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
   <h1>GCC Ward #${ward.ward_no} — Transit Coverage Brief</h1>
-  <div class="sub">Zone ${ward.zone_no} · ${ward.zone_name} · Land Area: ${ward.area_km2} km² · Calendar Scope: ${state.calMode}</div>
-  <div class="note"><strong>Scheduled vs. Observed Disclosure:</strong> Computed from static GTFS timetables in EPSG:32644. Does not represent live vehicle arrivals or traffic delays.</div>
-  <table><thead><tr><th>Service Window</th><th>Walking Distance</th><th>Any Transit</th><th>Frequent (≥4/hr)</th><th>Wait-Time Gap</th></tr></thead><tbody>${rowsHtml}</tbody></table>
-  <h3>Verified Public Source Receipts</h3><ul>${receiptsHtml}</ul>
+  <div class="sub">Zone ${escapeText(ward.zone_no)} · ${escapeText(ward.zone_name)} · Land Area: ${ward.area_km2} km²${popSummaryHtml} · Calendar Scope: ${escapeText(state.calMode)}</div>
+  ${locsStr ? `<div class="sub"><strong>Localities:</strong> ${escapeText(locsStr)}</div>` : ""}
+  <div class="tier-box"><strong>${escapeText(grade.tier)}</strong> (${escapeText(walkRadiusLabel(state.radiusM))}, AM→Late-Eve Drop: -${dropoffPp.toFixed(1)} pp) — ${escapeText(grade.summary)}</div>
+  <div class="note"><strong>Methodological Disclosures:</strong> Scheduled coverage is computed from static GTFS timetables in EPSG:32644 (not live arrivals).${hasWardPop ? " Population figures are modelled 2025 WorldPop R2025A 100 m estimates (CC-BY-4.0), not official Census counts." : ""} Live road speeds and MTC bus observations come from Reclaim City open feeds.</div>
+  <table><thead><tr><th>Service Window</th><th>Walking Distance</th><th>Any Transit</th><th>Frequent (≥4/hr)</th><th>Wait-Time Gap</th>${popColHead}</tr></thead><tbody>${rowsHtml}</tbody></table>
+  ${dossierHtml}
+  <h3>Verified Public Source Receipts &amp; Attributions</h3>
+  <ul>${receiptsHtml}${liveFeedDisclosures}</ul>
+  <p style="font-size:12px;color:#475569;">${attrList.map(escapeText).join(" · ")}</p>
   </body></html>`;
   const win = window.open("", "_blank");
   if (win) {
@@ -794,35 +844,56 @@ function renderSummary() {
   const winObj = (state.wardsData?.windows || []).find((w) => w.window_id === state.windowId);
   const winLbl = winObj ? winObj.label : state.windowId;
   const walkLbl = walkRadiusLabel(state.radiusM);
+  const isTa = typeof civicLang !== "undefined" && civicLang === "ta";
   if (scopeEl) {
-    scopeEl.textContent = `Chennai-Wide Snapshot (200 GCC Wards) · ${winLbl} · ${walkLbl}`;
+    scopeEl.textContent = isTa
+      ? `சென்னை முழுமை (200 GCC வார்டுகள்) · ${winLbl} · ${walkLbl}`
+      : `Chennai-Wide Snapshot (200 GCC Wards) · ${winLbl} · ${walkLbl}`;
   }
   const gapPct = waitTimeGapPct(match.admin_area_any_pct, match.admin_area_frequent_pct);
   const freqColor = colorForPct(match.admin_area_frequent_pct);
   const activeStops = Number(match.active_stops_count || 0);
   const freqStops = Number(match.frequent_stops_count || 0);
   const stopShare = activeStops > 0 ? Math.round((freqStops / activeStops) * 100) : 0;
+  const lblFreq = isTa ? "அடிக்கடி சேவை (≥4/மணி)" : "Frequent (≥4/hr)";
+  const subFreq = isTa ? "≤15 நிமிடத்தில் பேருந்து/ரயில்" : "Walkable to a bus/train every ≤15 min";
+  const lblAny = isTa ? "ஏதேனும் போக்குவரத்து" : "Any Transit";
+  const subAny = isTa ? `${walkLbl} தூரத்தில் குறைந்தபட்சம் 1 பயணம்` : `Within ${walkLbl} of ≥1 scheduled trip`;
+  const lblGap = isTa ? "காத்திருப்பு இடைவெளி" : "Wait-Time Gap";
+  const subGap = isTa ? "நிறுத்தம் உள்ளது, ஆனால் >15 நிமிடம் காத்திருப்பு" : "Stops exist nearby, but waits &gt;15 min";
+  const lblStops = isTa ? "அடிக்கடி / செயல் நிறுத்தங்கள்" : "Frequent / Active Stops";
+  const subStops = isTa ? `செயல் நிறுத்தங்களில் ${stopShare}% ≤15 நிமிட சேவை` : `${stopShare}% of active stops run ≤15 min`;
+  const lblPop = isTa ? "மக்கள் தொகை அணுகல் (மதிப்பீடு)" : "Residents Frequent (est.)";
+  const subPop = isTa ? "2025 WorldPop மதிப்பீடு (CC-BY-4.0); கணக்கெடுப்பு அல்ல" : "Modelled 2025 WorldPop (CC-BY-4.0); not census";
+  const popKpiHtml = match.pop_frequent_pct != null
+    ? `
+    <div class="stat">
+      <div class="stat-val" style="color:${colorForPct(match.pop_frequent_pct)}">${match.pop_frequent_pct}%</div>
+      <div class="stat-lbl">${lblPop}</div>
+      <div class="stat-sub">${subPop}</div>
+    </div>`
+    : "";
   grid.innerHTML = `
     <div class="stat">
       <div class="stat-val" style="color:${freqColor}">${match.admin_area_frequent_pct}%</div>
-      <div class="stat-lbl">Frequent (≥4/hr)</div>
-      <div class="stat-sub">Walkable to a bus/train every ≤15 min</div>
+      <div class="stat-lbl">${lblFreq}</div>
+      <div class="stat-sub">${subFreq}</div>
     </div>
     <div class="stat">
       <div class="stat-val">${match.admin_area_any_pct}%</div>
-      <div class="stat-lbl">Any Transit</div>
-      <div class="stat-sub">Within ${walkLbl} of ≥1 scheduled trip</div>
+      <div class="stat-lbl">${lblAny}</div>
+      <div class="stat-sub">${subAny}</div>
     </div>
     <div class="stat">
       <div class="stat-val">${gapPct}%</div>
-      <div class="stat-lbl">Wait-Time Gap</div>
-      <div class="stat-sub">Stops exist nearby, but waits &gt;15 min</div>
+      <div class="stat-lbl">${lblGap}</div>
+      <div class="stat-sub">${subGap}</div>
     </div>
     <div class="stat">
       <div class="stat-val">${freqStops.toLocaleString()} / ${activeStops.toLocaleString()}</div>
-      <div class="stat-lbl">Frequent / Active Stops</div>
-      <div class="stat-sub">${stopShare}% of active stops run ≤15 min</div>
-    </div>
+      <div class="stat-lbl">${lblStops}</div>
+      <div class="stat-sub">${subStops}</div>
+    </div>${popKpiHtml}
   `;
 }
 
@@ -1089,14 +1160,25 @@ function renderMap() {
 function renderReceipts() {
   const el = document.getElementById("receipts-panel");
   const receipts = state.receiptsData?.receipts || [];
+  const liveFeeds = state.receiptsData?.live_feeds || [];
+  const attrs = state.receiptsData?.attributions || [];
+  const liveHtml = liveFeeds.length
+    ? "<br/><br/><strong>Live Open Feeds (browser-direct, real-time only):</strong><br/>" +
+      liveFeeds.map((f) => `<code>${escapeText(f.name)}</code> — ${escapeText(f.scope || "")}`).join("<br/>")
+    : "";
+  const attrHtml = attrs.length
+    ? `<br/><br/><strong>Map &amp; Context Attributions:</strong><br/>${attrs.map(escapeText).join("<br/>")}`
+    : "";
   el.innerHTML =
     "<strong>Verified Public Source Receipts:</strong><br/>" +
     receipts
       .map(
         (r) =>
-          `<code>${r.source_key}</code> (${r.licence}) · accepted=${r.row_count_accepted}, excluded=${r.row_count_excluded} · sha256=<code>${r.sha256.slice(0, 16)}…</code>`
+          `<code>${escapeText(r.source_key)}</code> (${escapeText(r.licence)}) · accepted=${r.row_count_accepted}, excluded=${r.row_count_excluded} · sha256=<code>${escapeText(String(r.sha256 || "").slice(0, 16))}…</code>`
       )
-      .join("<br/>");
+      .join("<br/>") +
+    liveHtml +
+    attrHtml;
 }
 
 function renderAll() {
@@ -1104,6 +1186,7 @@ function renderAll() {
   renderPresets();
   renderWardsList();
   renderMap();
+  if (typeof refreshPublicOverlays === "function") refreshPublicOverlays();
   if (typeof refreshPublic3dTwin === "function") refreshPublic3dTwin();
   renderReceipts();
   const selected=state.wardsData?.wards.find(w=>w.ward_no===state.selectedWardNo);
@@ -1185,6 +1268,9 @@ def build_public_dist(
     presets_path: Path,
     sources_path: Path,
     localities_path: Path | None = None,
+    worldpop_equity_path: Path | None = None,
+    outer_cma_grid_path: Path | None = None,
+    phase2_planned_path: Path | None = None,
 ) -> dict[str, Any]:
     """Build the static ASTER Public distribution and validate its boundary."""
     cfg = load_city_config(city_config_path)
@@ -1346,18 +1432,6 @@ def build_public_dist(
             shutil.copy2(src_asset, dst_asset)
             asset_hashes[asset_name] = hashlib.sha256(dst_asset.read_bytes()).hexdigest()[:8]
 
-    index_html = _render_index_html(cfg.display_name, display_name_local).replace(
-        "</style>",
-        (ROOT / "ui/shared.css").read_text(encoding="utf-8")
-        + (ROOT / "ui/public.css").read_text(encoding="utf-8")
-        + studio3d_css
-        + "</style>",
-        1,
-    )
-    for asset_name, short_sha in asset_hashes.items():
-        index_html = index_html.replace(f"./assets/{asset_name}", f"./assets/{asset_name}?v={short_sha}")
-    (dist_dir / "index.html").write_text(index_html, encoding="utf-8")
-
     icon_svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -1373,6 +1447,16 @@ def build_public_dist(
 </svg>
 """
     (dist_dir / "assets" / "icon.svg").write_text(icon_svg, encoding="utf-8")
+    asset_hashes["icon.svg"] = hashlib.sha256(icon_svg.encode("utf-8")).hexdigest()[:8]
+    for png_name, px in (
+        ("apple-touch-icon.png", 180),
+        ("icon-192.png", 192),
+        ("icon-512.png", 512),
+    ):
+        png_bytes = render_aster_icon_png(px)
+        (dist_dir / "assets" / png_name).write_bytes(png_bytes)
+        asset_hashes[png_name] = hashlib.sha256(png_bytes).hexdigest()[:8]
+
     pwa_manifest = {
         "name": f"ASTER Public · {cfg.display_name} ({display_name_local})",
         "short_name": f"ASTER {cfg.display_name}",
@@ -1385,17 +1469,40 @@ def build_public_dist(
         "theme_color": "#0f172a",
         "icons": [
             {
+                "src": "./icon-192.png",
+                "sizes": "192x192",
+                "type": "image/png",
+                "purpose": "any",
+            },
+            {
+                "src": "./icon-512.png",
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "any maskable",
+            },
+            {
                 "src": "./icon.svg",
                 "sizes": "any",
                 "type": "image/svg+xml",
                 "purpose": "any maskable",
-            }
+            },
         ],
     }
-    (dist_dir / "assets" / "manifest.webmanifest").write_text(
-        json.dumps(pwa_manifest, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
+    manifest_text = json.dumps(pwa_manifest, indent=2, ensure_ascii=False) + "\n"
+    (dist_dir / "assets" / "manifest.webmanifest").write_text(manifest_text, encoding="utf-8")
+    asset_hashes["manifest.webmanifest"] = hashlib.sha256(manifest_text.encode("utf-8")).hexdigest()[:8]
+
+    index_html = _render_index_html(cfg.display_name, display_name_local).replace(
+        "</style>",
+        (ROOT / "ui/shared.css").read_text(encoding="utf-8")
+        + (ROOT / "ui/public.css").read_text(encoding="utf-8")
+        + studio3d_css
+        + "</style>",
+        1,
     )
+    for asset_name, short_sha in asset_hashes.items():
+        index_html = index_html.replace(f"./assets/{asset_name}", f"./assets/{asset_name}?v={short_sha}")
+    (dist_dir / "index.html").write_text(index_html, encoding="utf-8")
 
     transit_catalog = build_transit_catalog(qualified_dir)
     for stop in transit_catalog["stops"]:
@@ -1403,7 +1510,11 @@ def build_public_dist(
             mode: {win: metric["operators"] for win, metric in metrics.get(stop["id"], {}).items() if metric["departures"] > 0}
             for mode, metrics in (("all_including_expired", stop_window_all), ("active_only", stop_window_active))
         }
-    (dist_dir / "data-public" / "transit_catalog.json").write_text(json.dumps(transit_catalog, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    compact_catalog = compact_transit_catalog(transit_catalog)
+    (dist_dir / "data-public" / "transit_catalog.json").write_text(
+        json.dumps(compact_catalog, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
 
     archive_src = ROOT / "data" / "public_archive" / "chennai_reliability_archive.json"
     archive_dst = dist_dir / "data-public" / "reliability_archive.json"
@@ -1411,6 +1522,67 @@ def build_public_dist(
         shutil.copy2(archive_src, archive_dst)
     else:
         archive_dst.write_text(json.dumps(empty_archive(), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+
+    gtfs_rcpt_inner = gtfs_receipt.get("receipt", gtfs_receipt)
+    wards_rcpt_inner = wards_receipt.get("receipt", wards_receipt)
+    cmrl_rcpt_sha = (
+        cmrl_official_receipt.get("receipt", cmrl_official_receipt).get("sha256")
+        if cmrl_official_receipt is not None
+        else None
+    )
+
+    worldpop_equity: dict[str, Any] | None = None
+    if (
+        "worldpop_india_100m" in verified_sources
+        and worldpop_equity_path is not None
+        and worldpop_equity_path.is_file()
+    ):
+        try:
+            candidate_wp = json.loads(worldpop_equity_path.read_text(encoding="utf-8"))
+        except Exception:
+            candidate_wp = None
+        if isinstance(candidate_wp, dict):
+            bound = candidate_wp.get("bound_receipts") or {}
+            wp_sha = verified_sources["worldpop_india_100m"].get("verified_sha256")
+            if (
+                bound.get("gtfs_sha256") == gtfs_rcpt_inner.get("sha256")
+                and bound.get("wards_sha256") == wards_rcpt_inner.get("sha256")
+                and bound.get("worldpop_sha256") == wp_sha
+                and (
+                    bound.get("cmrl_official_sha256") is None
+                    or bound.get("cmrl_official_sha256") == cmrl_rcpt_sha
+                )
+            ):
+                worldpop_equity = candidate_wp
+
+    if worldpop_equity is not None:
+        wp_wards = worldpop_equity.get("wards") or {}
+        wp_city = worldpop_equity.get("city_summary") or {}
+        for w_out in wards_out:
+            wp_w = wp_wards.get(w_out["unit_id"])
+            if not wp_w:
+                continue
+            w_out["population_modelled"] = wp_w.get("population_modelled")
+            wp_m = wp_w.get("metrics") or {}
+            for mode_name, win_map in w_out["metrics"].items():
+                for win_id, rad_map in win_map.items():
+                    for rad_str, cell in rad_map.items():
+                        pop_cell = wp_m.get(mode_name, {}).get(win_id, {}).get(rad_str)
+                        if pop_cell:
+                            cell["any_service_pop_pct"] = pop_cell.get("any_service_pop_pct")
+                            cell["frequent_service_pop_pct"] = pop_cell.get("frequent_service_pop_pct")
+        for mode_name, summary_rows in (
+            ("all_including_expired", screening_all["city_summary"]),
+            ("active_only", screening_active["city_summary"]),
+        ):
+            for s_row in summary_rows:
+                wp_c = wp_city.get(mode_name, {}).get(s_row["window_id"], {}).get(str(s_row["radius_m"]))
+                if wp_c:
+                    s_row["population_any_pct"] = wp_c.get("any_service_pop_pct")
+                    s_row["population_frequent_pct"] = wp_c.get("frequent_service_pop_pct")
+                    s_row["pop_any_pct"] = wp_c.get("any_service_pop_pct")
+                    s_row["pop_frequent_pct"] = wp_c.get("frequent_service_pop_pct")
+                    s_row["total_population_modelled"] = wp_c.get("total_population_modelled")
 
     wards_summary_payload = {
         "schema_version": "aster-public-wards/v1",
@@ -1431,6 +1603,8 @@ def build_public_dist(
         },
         "wards": wards_out,
     }
+    if worldpop_equity is not None:
+        wards_summary_payload["worldpop_disclosure"] = worldpop_equity.get("disclosure")
     (dist_dir / "data-public" / "wards_summary.json").write_text(
         json.dumps(wards_summary_payload, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
@@ -1447,8 +1621,6 @@ def build_public_dist(
     )
 
     qualified_sources_used = list(ALLOWED_PUBLIC_SOURCE_KEYS)
-    gtfs_rcpt_inner = gtfs_receipt.get("receipt", gtfs_receipt)
-    wards_rcpt_inner = wards_receipt.get("receipt", wards_receipt)
     receipt_items: list[dict[str, Any]] = [
         {
             **gtfs_rcpt_inner,
@@ -1473,12 +1645,120 @@ def build_public_dist(
                 "stops_covered": cmrl_official_receipt.get("stops_covered"),
             }
         )
+    if worldpop_equity is not None:
+        qualified_sources_used.append("worldpop_india_100m")
+        wp_rcpt_inner = worldpop_equity.get("receipt") or {}
+        receipt_items.append(
+            {
+                **wp_rcpt_inner,
+                "source_name": verified_sources["worldpop_india_100m"]["name"],
+                "gcc_200_wards_modelled_population_2025": worldpop_equity.get(
+                    "gcc_200_wards_modelled_population_2025"
+                ),
+                "gcc_census_2011_baseline": worldpop_equity.get(
+                    "gcc_census_2011_baseline"
+                ),
+                "disclosure": worldpop_equity.get("disclosure"),
+            }
+        )
+
+    if outer_cma_grid_path is not None and outer_cma_grid_path.is_file():
+        try:
+            outer_cma_doc = json.loads(outer_cma_grid_path.read_text(encoding="utf-8"))
+        except Exception:
+            outer_cma_doc = None
+        if isinstance(outer_cma_doc, dict):
+            ob = outer_cma_doc.get("bound_receipts") or {}
+            if (
+                ob.get("gtfs_sha256") == gtfs_rcpt_inner.get("sha256")
+                and ob.get("wards_sha256") == wards_rcpt_inner.get("sha256")
+            ):
+                (dist_dir / "data-public" / "outer_cma_grid.json").write_text(
+                    json.dumps(outer_cma_doc, ensure_ascii=False, separators=(",", ":")),
+                    encoding="utf-8",
+                )
+
+    if (
+        "cmrl_phase2_planned" in verified_sources
+        and phase2_planned_path is not None
+        and phase2_planned_path.is_file()
+    ):
+        p2_sha = sha256_file(phase2_planned_path)
+        p2_meta = verified_sources["cmrl_phase2_planned"]
+        if p2_sha == p2_meta.get("verified_sha256"):
+            p2_raw = json.loads(phase2_planned_path.read_text(encoding="utf-8"))
+            p2_stations = p2_raw.get("stations") or []
+            for st in p2_stations:
+                if (
+                    st.get("lifecycle") != "planned_under_construction"
+                    or st.get("original_status") != "planned_under_construction"
+                ):
+                    raise ValueError(
+                        f"Planned Phase 2 station {st.get('station_id')} must have lifecycle='planned_under_construction'"
+                    )
+            planned_payload = {
+                "schema_version": "aster-public-planned-metro/v1",
+                "city_id": cfg.city_id,
+                "operator_id": "CMRL_P2",
+                "lifecycle": "planned_under_construction",
+                "exclude_from_operating_metrics": True,
+                "disclosure": p2_raw.get(
+                    "disclosure",
+                    "PLANNED / UNDER-CONSTRUCTION ASSETS ONLY: Excluded from operating transit coverage.",
+                ),
+                "corridors": p2_raw.get("corridors") or [],
+                "stations": p2_stations,
+            }
+            (dist_dir / "data-public" / "planned_metro.json").write_text(
+                json.dumps(planned_payload, ensure_ascii=False, separators=(",", ":")),
+                encoding="utf-8",
+            )
+            qualified_sources_used.append("cmrl_phase2_planned")
+            receipt_items.append(
+                {
+                    "source_key": "cmrl_phase2_planned",
+                    "source_name": p2_meta["name"],
+                    "sha256": p2_sha,
+                    "licence": p2_meta["licence"],
+                    "row_count_input": len(p2_stations),
+                    "row_count_accepted": len(p2_stations),
+                    "row_count_excluded": 0,
+                    "lifecycle": "planned_under_construction",
+                    "exclude_from_operating_metrics": True,
+                }
+            )
 
     receipts_payload = {
         "schema_version": "aster-public-receipts/v1",
         "city_id": cfg.city_id,
         "qualified_sources": qualified_sources_used,
         "receipts": receipt_items,
+        "live_feeds": [
+            {
+                "name": "Reclaim City Open Traffic & MTC GTFS-RT",
+                "endpoints": [
+                    "https://api.reclaim.city/traffic/v1/chennai",
+                    "https://maps.reclaim.city/mapsv2/rt/vehicle_positions.json",
+                    "https://maps.reclaim.city/mapsv2/rt/trip_updates.json",
+                ],
+                "scope": "Browser-direct live MTC bus positions, next-stop ETAs, road speeds, and @ChennaiTraffic alerts",
+                "disclosure": "Real-time observed feeds kept distinct from scheduled static GTFS walk-access scores.",
+            },
+            {
+                "name": "Reclaim Chennai Police Geo Lookup & Open-Meteo",
+                "endpoints": [
+                    "https://api.reclaimchennai.city/geo/api/lookup",
+                    "https://api.open-meteo.com/v1/forecast",
+                    "https://air-quality-api.open-meteo.com/v1/air-quality",
+                ],
+                "licence": "CC-BY-4.0 (Open-Meteo)",
+                "scope": "Ward-level Traffic/L&O police jurisdiction and live air/weather context",
+            },
+        ],
+        "attributions": [
+            "© OpenStreetMap contributors (ODbL-1.0) — https://www.openstreetmap.org/copyright",
+            "Esri, Maxar, Earthstar Geographics (Satellite basemap option)",
+        ],
     }
     (dist_dir / "data-public" / "receipts.json").write_text(
         json.dumps(receipts_payload, ensure_ascii=False, indent=2),
@@ -1500,6 +1780,23 @@ def build_public_dist(
     }
     (dist_dir / "release-validation.json").write_text(
         json.dumps(release_validation, indent=2), encoding="utf-8"
+    )
+
+    wards_sha = hashlib.sha256((dist_dir / "data-public" / "wards_summary.json").read_bytes()).hexdigest()[:8]
+    sw_version = hashlib.sha256(f"{asset_hashes['app.js']}:{wards_sha}".encode("utf-8")).hexdigest()[:10]
+    precache_urls = [
+        "./",
+        "./index.html",
+        f"./assets/app.js?v={asset_hashes['app.js']}",
+        f"./assets/manifest.webmanifest?v={asset_hashes['manifest.webmanifest']}",
+        "./data-public/wards_summary.json",
+        "./data-public/presets.json",
+        "./data-public/localities.json",
+        "./data-public/receipts.json",
+    ]
+    (dist_dir / "sw.js").write_text(
+        render_service_worker_js(sw_version, precache_urls),
+        encoding="utf-8",
     )
 
     # Fail closed if any Lab module, marker, or non-allowlisted file leaked.
@@ -1550,6 +1847,21 @@ def main() -> None:
         type=Path,
         default=ROOT / "cities" / "chennai" / "localities.json",
     )
+    parser.add_argument(
+        "--worldpop-equity",
+        type=Path,
+        default=ROOT / "data" / "public_archive" / "chennai_worldpop_ward_equity.json",
+    )
+    parser.add_argument(
+        "--outer-cma-grid",
+        type=Path,
+        default=ROOT / "data" / "public_archive" / "chennai_outer_cma_grid.json",
+    )
+    parser.add_argument(
+        "--phase2-planned",
+        type=Path,
+        default=ROOT / "cities" / "chennai" / "cmrl_phase2_planned.json",
+    )
     args = parser.parse_args()
     summary = build_public_dist(
         qualified_dir=args.qualified_dir,
@@ -1558,6 +1870,9 @@ def main() -> None:
         presets_path=args.presets,
         sources_path=args.sources,
         localities_path=args.localities,
+        worldpop_equity_path=args.worldpop_equity,
+        outer_cma_grid_path=args.outer_cma_grid,
+        phase2_planned_path=args.phase2_planned,
     )
     print(json.dumps(summary, indent=2))
 

@@ -103,3 +103,122 @@ def build_transit_catalog(qualified_dir: Path) -> dict[str, Any]:
         'stops': [{'id': s['stop_id'], 'name': s['stop_name'], 'lat': s['stop_lat'], 'lon': s['stop_lon'], 'operator': s['operator_id']} for s in stops if s['stop_id'] in used],
         'calendars': [{key: c.get(key) for key in ('service_id','start_date','end_date','monday','tuesday','wednesday','thursday','friday','saturday','sunday','is_expired_against_utc_today')} for c in calendars],
     }
+
+
+def compact_transit_catalog(catalog: dict[str, Any]) -> dict[str, Any]:
+    """Pack a v1 transit catalog into compact indexed v2 format."""
+    if catalog.get('schema_version') == 'aster-public-transit/v2':
+        return catalog
+
+    stops_in = catalog.get('stops') or []
+    stop_idx_by_id: dict[str, int] = {}
+    window_profiles: list[dict[str, Any]] = []
+    wp_index_by_key: dict[str, int] = {}
+    packed_stops: list[list[Any]] = []
+
+    for idx, stop in enumerate(stops_in):
+        sid = str(stop['id'])
+        stop_idx_by_id[sid] = idx
+        win_obj = stop.get('windows') or {}
+        wp_key = json.dumps(win_obj, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
+        wp_idx = wp_index_by_key.get(wp_key)
+        if wp_idx is None:
+            wp_idx = len(window_profiles)
+            wp_index_by_key[wp_key] = wp_idx
+            window_profiles.append(win_obj)
+        packed_stops.append([
+            sid,
+            stop.get('name', ''),
+            round(float(stop['lat']), 5),
+            round(float(stop['lon']), 5),
+            stop.get('operator', ''),
+            wp_idx,
+        ])
+
+    packed_routes: list[dict[str, Any]] = []
+    for route in catalog.get('routes') or []:
+        ord_ids = [str(s) for s in (route.get('ordered_stops') or []) if str(s) in stop_idx_by_id]
+        ord_indices = [stop_idx_by_id[s] for s in ord_ids]
+        ord_set = set(ord_indices)
+        svc_packed: dict[str, list[int] | None] = {}
+        for svc_id, sids in (route.get('services') or {}).items():
+            svc_indices = [stop_idx_by_id[str(s)] for s in (sids or []) if str(s) in stop_idx_by_id]
+            if ord_indices and set(svc_indices) == ord_set:
+                svc_packed[str(svc_id)] = None
+            else:
+                svc_packed[str(svc_id)] = svc_indices
+        packed_routes.append({
+            'id': route['id'],
+            'short_name': route.get('short_name', ''),
+            'name': route.get('name', ''),
+            'operator': route.get('operator', ''),
+            'corridor': route.get('corridor'),
+            'scheduled_trips': route.get('scheduled_trips', 0),
+            'o': ord_indices,
+            's': svc_packed,
+        })
+
+    return {
+        'schema_version': 'aster-public-transit/v2',
+        'source_key': catalog.get('source_key', 'chennai_unified_gtfs'),
+        'disclosure': catalog.get('disclosure', ''),
+        'window_profiles': window_profiles,
+        'stops': packed_stops,
+        'routes': packed_routes,
+        'calendars': catalog.get('calendars') or [],
+    }
+
+
+def expand_transit_catalog(compact: dict[str, Any]) -> dict[str, Any]:
+    """Expand a v2 compact transit catalog back to v1 shape."""
+    if compact.get('schema_version') != 'aster-public-transit/v2':
+        return compact
+
+    profiles = compact.get('window_profiles') or []
+    stops_out: list[dict[str, Any]] = []
+    stop_ids_by_idx: list[str] = []
+    for row in compact.get('stops') or []:
+        sid = str(row[0])
+        stop_ids_by_idx.append(sid)
+        wp_idx = int(row[5]) if len(row) > 5 and row[5] is not None else -1
+        win = profiles[wp_idx] if 0 <= wp_idx < len(profiles) else {}
+        stop_obj: dict[str, Any] = {
+            'id': sid,
+            'name': row[1],
+            'lat': row[2],
+            'lon': row[3],
+            'operator': row[4],
+        }
+        if win:
+            stop_obj['windows'] = win
+        stops_out.append(stop_obj)
+
+    routes_out: list[dict[str, Any]] = []
+    for r in compact.get('routes') or []:
+        ord_ids = [stop_ids_by_idx[i] for i in (r.get('o') or []) if 0 <= i < len(stop_ids_by_idx)]
+        ord_unique = sorted(set(ord_ids))
+        services_out: dict[str, list[str]] = {}
+        for svc_id, idxs in (r.get('s') or {}).items():
+            if idxs is None:
+                services_out[svc_id] = list(ord_unique)
+            else:
+                services_out[svc_id] = [stop_ids_by_idx[i] for i in idxs if 0 <= i < len(stop_ids_by_idx)]
+        routes_out.append({
+            'id': r['id'],
+            'short_name': r.get('short_name', ''),
+            'name': r.get('name', ''),
+            'operator': r.get('operator', ''),
+            'corridor': r.get('corridor'),
+            'services': services_out,
+            'ordered_stops': ord_ids,
+            'scheduled_trips': r.get('scheduled_trips', 0),
+        })
+
+    return {
+        'schema_version': 'aster-public-transit/v1',
+        'source_key': compact.get('source_key', 'chennai_unified_gtfs'),
+        'disclosure': compact.get('disclosure', ''),
+        'routes': routes_out,
+        'stops': stops_out,
+        'calendars': compact.get('calendars') or [],
+    }

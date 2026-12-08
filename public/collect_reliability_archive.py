@@ -53,6 +53,10 @@ def empty_archive() -> dict[str, Any]:
             "avg_city_median_kmph": None,
             "am_peak_median_kmph": None,
             "pm_peak_median_kmph": None,
+            "weekday_median_kmph": None,
+            "weekend_median_kmph": None,
+            "recurring_bottlenecks_count": 0,
+            "daily_trend": [],
             "chronic_bottlenecks": [],
         },
         "snapshots": [],
@@ -177,6 +181,63 @@ def update_archive(
     ]
     days = {str(s.get("ist_date") or "") for s in kept if s.get("ist_date")}
 
+    weekday_meds: list[float] = []
+    weekend_meds: list[float] = []
+    by_day: dict[str, dict[str, Any]] = {}
+    for s in kept:
+        ist_date = str(s.get("ist_date") or "")
+        is_weekend = False
+        if ist_date:
+            try:
+                is_weekend = datetime.strptime(ist_date, "%Y-%m-%d").weekday() >= 5
+            except ValueError:
+                is_weekend = False
+        med_val = s.get("city_median_kmph")
+        if med_val is not None:
+            fmed = float(med_val)
+            if is_weekend:
+                weekend_meds.append(fmed)
+            else:
+                weekday_meds.append(fmed)
+        if ist_date:
+            drec = by_day.setdefault(
+                ist_date,
+                {
+                    "date": ist_date,
+                    "is_weekend": is_weekend,
+                    "snapshots": 0,
+                    "meds": [],
+                    "am_meds": [],
+                    "pm_meds": [],
+                    "buses": [],
+                },
+            )
+            drec["snapshots"] += 1
+            if med_val is not None:
+                fmed = float(med_val)
+                drec["meds"].append(fmed)
+                if s.get("peak_period") == "am_peak":
+                    drec["am_meds"].append(fmed)
+                elif s.get("peak_period") == "pm_peak":
+                    drec["pm_meds"].append(fmed)
+            if s.get("live_buses_total") is not None:
+                drec["buses"].append(int(s["live_buses_total"]))
+
+    daily_trend: list[dict[str, Any]] = []
+    for dkey in sorted(by_day.keys()):
+        drec = by_day[dkey]
+        daily_trend.append(
+            {
+                "date": drec["date"],
+                "is_weekend": drec["is_weekend"],
+                "snapshots": drec["snapshots"],
+                "median_kmph": round(sum(drec["meds"]) / len(drec["meds"]), 1) if drec["meds"] else None,
+                "am_kmph": round(sum(drec["am_meds"]) / len(drec["am_meds"]), 1) if drec["am_meds"] else None,
+                "pm_kmph": round(sum(drec["pm_meds"]) / len(drec["pm_meds"]), 1) if drec["pm_meds"] else None,
+                "avg_buses": round(sum(drec["buses"]) / len(drec["buses"])) if drec["buses"] else None,
+            }
+        )
+
     agg: dict[str, dict[str, Any]] = defaultdict(
         lambda: {
             "from_stop": "",
@@ -232,6 +293,7 @@ def update_archive(
         )
     )
 
+    recurring_count = sum(1 for r in chronic if int(r["appearances"]) >= 2)
     base["updated_utc"] = str(snapshot.get("captured_utc") or "")
     base["snapshots"] = kept
     base["summary"] = {
@@ -242,6 +304,10 @@ def update_archive(
         "avg_city_median_kmph": round(sum(meds) / len(meds), 1) if meds else None,
         "am_peak_median_kmph": round(sum(am_meds) / len(am_meds), 1) if am_meds else None,
         "pm_peak_median_kmph": round(sum(pm_meds) / len(pm_meds), 1) if pm_meds else None,
+        "weekday_median_kmph": round(sum(weekday_meds) / len(weekday_meds), 1) if weekday_meds else None,
+        "weekend_median_kmph": round(sum(weekend_meds) / len(weekend_meds), 1) if weekend_meds else None,
+        "recurring_bottlenecks_count": recurring_count,
+        "daily_trend": daily_trend,
         "chronic_bottlenecks": chronic[:15],
     }
     return base

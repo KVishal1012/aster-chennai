@@ -11,6 +11,47 @@
     "avg_city_median_kmph": 24.2,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 17.5,
+    "weekday_median_kmph": 25.1,
+    "weekend_median_kmph": 22.5,
+    "recurring_bottlenecks_count": 3,
+    "daily_trend": [
+      {
+        "date": "2026-12-06",
+        "is_weekend": true,
+        "snapshots": 2,
+        "median_kmph": 22.5,
+        "am_kmph": 24.7,
+        "pm_kmph": 20.4,
+        "avg_buses": 2088
+      },
+      {
+        "date": "2026-12-07",
+        "is_weekend": false,
+        "snapshots": 2,
+        "median_kmph": 26.5,
+        "am_kmph": null,
+        "pm_kmph": 14.7,
+        "avg_buses": 1380
+      },
+      {
+        "date": "2026-12-08",
+        "is_weekend": false,
+        "snapshots": 1,
+        "median_kmph": 17.9,
+        "am_kmph": 17.9,
+        "pm_kmph": null,
+        "avg_buses": 2707
+      },
+      {
+        "date": "2026-12-09",
+        "is_weekend": false,
+        "snapshots": 1,
+        "median_kmph": 29.4,
+        "am_kmph": null,
+        "pm_kmph": null,
+        "avg_buses": 197
+      }
+    ],
     "chronic_bottlenecks": [
       {
         "id": "chennai:30e602ca02|a439f2a5dd",

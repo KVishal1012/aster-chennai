@@ -331,6 +331,228 @@ class PublicBuildTests(unittest.TestCase):
             content.index("public/build_public.py"),
         )
 
+    def test_pwa_icons_sw_lazy_hub3d_compact_catalog_and_attributions(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            raw_gtfs = tmp_path / "gtfs.zip"
+            _write_synthetic_gtfs(raw_gtfs)
+            raw_bounds = tmp_path / "bounds"
+            _write_synthetic_wards(raw_bounds)
+
+            qual_dir = tmp_path / "qualified"
+            qualify_gtfs(raw_gtfs, CITY_CONFIG_PATH, SOURCES_PATH, qual_dir)
+            qualify_wards(raw_bounds, CITY_CONFIG_PATH, SOURCES_PATH, qual_dir)
+
+            dist_dir = tmp_path / "dist-public"
+            build_public_dist(
+                qualified_dir=qual_dir,
+                dist_dir=dist_dir,
+                city_config_path=CITY_CONFIG_PATH,
+                presets_path=PRESETS_PATH,
+                sources_path=SOURCES_PATH,
+            )
+            check_public_build(dist_dir)
+
+            for icon_rel in (
+                "assets/icon-192.png",
+                "assets/icon-512.png",
+                "assets/apple-touch-icon.png",
+                "sw.js",
+            ):
+                p = dist_dir / icon_rel
+                self.assertTrue(p.is_file(), f"Missing {icon_rel}")
+                if icon_rel.endswith(".png"):
+                    self.assertEqual(p.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
+
+            index_html = (dist_dir / "index.html").read_text(encoding="utf-8")
+            self.assertIn('<meta name="aster-hub3d-src" content="./assets/hub3d.js?v=', index_html)
+            self.assertNotIn('<script defer src="./assets/hub3d.js', index_html)
+            self.assertIn('./assets/app.js?v=', index_html)
+            self.assertIn('./assets/apple-touch-icon.png?v=', index_html)
+
+            manifest = json.loads((dist_dir / "assets" / "manifest.webmanifest").read_text(encoding="utf-8"))
+            icon_types = {ic["type"] for ic in manifest["icons"]}
+            self.assertIn("image/png", icon_types)
+
+            catalog = json.loads((dist_dir / "data-public" / "transit_catalog.json").read_text(encoding="utf-8"))
+            self.assertEqual(catalog["schema_version"], "aster-public-transit/v2")
+            self.assertIn("window_profiles", catalog)
+
+            receipts = json.loads((dist_dir / "data-public" / "receipts.json").read_text(encoding="utf-8"))
+            self.assertTrue(receipts.get("live_feeds"))
+            self.assertTrue(any("ODbL-1.0" in a for a in receipts.get("attributions", [])))
+
+    def test_public_build_attaches_receipt_bound_worldpop_equity(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            raw_gtfs = tmp_path / "gtfs.zip"
+            _write_synthetic_gtfs(raw_gtfs)
+            raw_bounds = tmp_path / "bounds"
+            _write_synthetic_wards(raw_bounds)
+
+            qual_dir = tmp_path / "qualified"
+            gtfs_rcpt = qualify_gtfs(raw_gtfs, CITY_CONFIG_PATH, SOURCES_PATH, qual_dir)
+            wards_rcpt = qualify_wards(raw_bounds, CITY_CONFIG_PATH, SOURCES_PATH, qual_dir)
+
+            sources_doc = json.loads(SOURCES_PATH.read_text(encoding="utf-8"))
+            wp_sha = next(
+                s["verified_sha256"] for s in sources_doc["sources"] if s["source_key"] == "worldpop_india_100m"
+            )
+            equity_path = tmp_path / "worldpop_equity.json"
+            equity_payload = {
+                "schema_version": "aster-public-worldpop-equity/v1",
+                "source_key": "worldpop_india_100m",
+                "bound_receipts": {
+                    "gtfs_sha256": gtfs_rcpt["receipt"]["sha256"],
+                    "wards_sha256": wards_rcpt["receipt"]["sha256"],
+                    "cmrl_official_sha256": None,
+                    "worldpop_sha256": wp_sha,
+                },
+                "receipt": {
+                    "source_key": "worldpop_india_100m",
+                    "sha256": wp_sha,
+                    "licence": "CC-BY-4.0 (WorldPop)",
+                    "row_count_accepted": 194184,
+                    "row_count_excluded": 122616,
+                },
+                "gcc_200_wards_modelled_population_2025": 3712076.7,
+                "gcc_census_2011_baseline": 6727000,
+                "disclosure": "Modelled 2025 WorldPop R2025A 100 m constrained estimates (CC-BY-4.0); not an official Census of India headcount.",
+                "city_summary": {
+                    "active_only": {
+                        "weekday_am": {
+                            "800": {
+                                "any_service_pop_pct": 88.2,
+                                "frequent_service_pop_pct": 76.4,
+                                "total_population_modelled": 3712076.7,
+                            }
+                        }
+                    }
+                },
+                "wards": {
+                    "GCC-WARD-001": {
+                        "ward_no": 1,
+                        "population_modelled": 18500.0,
+                        "metrics": {
+                            "active_only": {
+                                "weekday_am": {
+                                    "800": {
+                                        "any_service_pop_pct": 91.0,
+                                        "frequent_service_pop_pct": 82.5,
+                                    }
+                                }
+                            }
+                        },
+                    }
+                },
+            }
+            equity_path.write_text(json.dumps(equity_payload), encoding="utf-8")
+
+            dist_dir = tmp_path / "dist-public"
+            summary = build_public_dist(
+                qualified_dir=qual_dir,
+                dist_dir=dist_dir,
+                city_config_path=CITY_CONFIG_PATH,
+                presets_path=PRESETS_PATH,
+                sources_path=SOURCES_PATH,
+                worldpop_equity_path=equity_path,
+            )
+            check_public_build(dist_dir)
+            self.assertIn("worldpop_india_100m", summary["qualified_sources"])
+
+            wards_summary = json.loads((dist_dir / "data-public" / "wards_summary.json").read_text(encoding="utf-8"))
+            self.assertIn("CC-BY-4.0", wards_summary.get("worldpop_disclosure", ""))
+            ward1 = next(w for w in wards_summary["wards"] if w["ward_no"] == 1)
+            self.assertEqual(ward1["population_modelled"], 18500.0)
+            self.assertEqual(ward1["metrics"]["active_only"]["weekday_am"]["800"]["frequent_service_pop_pct"], 82.5)
+            city_am800 = next(
+                r
+                for r in wards_summary["city_summary"]["active_only"]
+                if r["window_id"] == "weekday_am" and r["radius_m"] == 800
+            )
+            self.assertEqual(city_am800["population_frequent_pct"], 76.4)
+            self.assertEqual(city_am800["pop_frequent_pct"], 76.4)
+
+            for file_path in dist_dir.rglob("*"):
+                if not file_path.is_file():
+                    continue
+                text = file_path.read_text(encoding="utf-8", errors="ignore")
+                for marker in (*FORBIDDEN_LAB_MARKERS, "cmrl_phase2_planned", "lab/"):
+                    self.assertNotIn(marker, text, f"Forbidden marker {marker} found in {file_path}")
+
+    def test_public_build_attaches_outer_cma_grid_and_planned_phase2_opt_in(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            raw_gtfs = tmp_path / "gtfs.zip"
+            _write_synthetic_gtfs(raw_gtfs)
+            raw_bounds = tmp_path / "bounds"
+            _write_synthetic_wards(raw_bounds)
+
+            qual_dir = tmp_path / "qualified"
+            gtfs_rcpt = qualify_gtfs(raw_gtfs, CITY_CONFIG_PATH, SOURCES_PATH, qual_dir)
+            wards_rcpt = qualify_wards(raw_bounds, CITY_CONFIG_PATH, SOURCES_PATH, qual_dir)
+
+            outer_path = tmp_path / "outer_cma_grid.json"
+            outer_payload = {
+                "schema_version": "aster-public-outer-cma-grid/v1",
+                "city_id": "in-tn-chennai",
+                "jurisdiction_id": "in-tn-cma-other",
+                "bound_receipts": {
+                    "gtfs_sha256": gtfs_rcpt["receipt"]["sha256"],
+                    "wards_sha256": wards_rcpt["receipt"]["sha256"],
+                },
+                "summary": {"cells_count": 1, "total_area_km2": 1.0},
+                "cells": [
+                    {
+                        "id": "CMA-GRID-0001",
+                        "subregion": "South Outer CMA (Tambaram–Pallavaram)",
+                        "area_km2": 1.0,
+                        "pop": 4500.0,
+                        "m": {"weekday_am": {"800": [80.0, 50.0, 55.0]}},
+                        "g": {"type": "Polygon", "coordinates": [[[80.1, 12.9], [80.11, 12.9], [80.11, 12.91], [80.1, 12.91], [80.1, 12.9]]]},
+                    }
+                ],
+            }
+            outer_path.write_text(json.dumps(outer_payload), encoding="utf-8")
+
+            phase2_path = ROOT / "cities" / "chennai" / "cmrl_phase2_planned.json"
+            dist_dir = tmp_path / "dist-public"
+            summary = build_public_dist(
+                qualified_dir=qual_dir,
+                dist_dir=dist_dir,
+                city_config_path=CITY_CONFIG_PATH,
+                presets_path=PRESETS_PATH,
+                sources_path=SOURCES_PATH,
+                outer_cma_grid_path=outer_path,
+                phase2_planned_path=phase2_path,
+            )
+            check_public_build(dist_dir)
+            self.assertIn("cmrl_phase2_planned", summary["qualified_sources"])
+
+            outer_out = json.loads((dist_dir / "data-public" / "outer_cma_grid.json").read_text(encoding="utf-8"))
+            self.assertEqual(outer_out["summary"]["cells_count"], 1)
+
+            planned_out = json.loads((dist_dir / "data-public" / "planned_metro.json").read_text(encoding="utf-8"))
+            self.assertEqual(planned_out["lifecycle"], "planned_under_construction")
+            self.assertTrue(planned_out["exclude_from_operating_metrics"])
+            self.assertEqual(len(planned_out["stations"]), 34)
+
+            wards_summary = json.loads((dist_dir / "data-public" / "wards_summary.json").read_text(encoding="utf-8"))
+            active_am_800 = next(
+                r for r in wards_summary["city_summary"]["active_only"]
+                if r["window_id"] == "weekday_am" and r["radius_m"] == 800
+            )
+            self.assertEqual(active_am_800["active_stops_count"], 1)
+
+            receipts = json.loads((dist_dir / "data-public" / "receipts.json").read_text(encoding="utf-8"))
+            self.assertIn("cmrl_phase2_planned", [r["source_key"] for r in receipts["receipts"]])
+
+            app_js = (dist_dir / "assets" / "app.js").read_text(encoding="utf-8")
+            self.assertIn("எளிய வழிகாட்டி", app_js)
+            self.assertIn("திட்டமிடப்பட்ட மெட்ரோ கட்டம் 2", app_js)
+            self.assertIn("toggleOuterCma", app_js)
+            self.assertIn("togglePlannedMetro", app_js)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,7 +4,7 @@
 
 ASTER Chennai adapts the [ASTER](https://github.com/KVishal1012/toronto_network_analysis) evidence-first civic twin architecture to Chennai’s multi-modal public transit network (**MTC**, **CMRL Metro**, **Southern Railway Suburban**, and **MRTS**) paired with **Population-Weighted Transit Equity** (WorldPop / ward density).
 
-> **Status:** Stage 1–3 implemented (`chennai_unified_gtfs`, `gcc_wards_200`, and `worldpop_india_100m` qualified with SHA-256 receipts; `EPSG:32644` multi-modal GTFS + Outer-CMA screening, printable Ward Transit Briefs, CMRL Phase 2 planned comparison layer, and `dist-public/` static build passing `core/boundary_check.py`).
+> **Status:** Stage 1–4 implemented (`chennai_unified_gtfs`, `gcc_wards_200`, `cmrl_official_headways`, `worldpop_india_100m`, and opt-in `cmrl_phase2_planned` qualified with SHA-256 receipts; `EPSG:32644` multi-modal GTFS + Outer-CMA 1 km grid screening, printable Ward Transit Briefs, 200-Ward CSV/GeoJSON exports, live road-calibrated MTC bus tracking + Route Explorer + rolling 30-day reliability archive, 3D Buildings twin, English + தமிழ் UI, installable offline PWA, and `dist-public/` static build deployed via GitHub Pages & Vercel passing `core/boundary_check.py`).
 
 ---
 
@@ -18,10 +18,10 @@ ASTER Chennai adapts the [ASTER](https://github.com/KVishal1012/toronto_network_
 
 Following the ASTER two-edition boundary ([docs/editions.md](docs/editions.md)):
 
-1. **Stage 1 — ASTER Lab (Personal Research Twin, local on Mac):** DuckDB snapshot ledger, `EPSG:32644` deterministic spatial screening, multi-modal GTFS frequency & transfer audits, WorldPop population-weighted coverage, and optional Lab-only experiments (GTFS-RT scheduled-vs-observed polling, 3D study windows).
-2. **Stage 2 — RWA & Civic Group Beta:** Ward & locality comparisons, local first/last-mile observation notes, and printable **Ward Transit Brief PDFs** for CUMTA / MTC / GCC ward submissions.
-3. **Stage 3 — Urban Planners & Journalists:** Full exclusion & completeness ledger (missing stop times, ghost routes, Phase 1 vs. planned Phase 2 gaps, North vs. South equity ratios) with reproducible JSON/CSV exports and SHA-256 receipts.
-4. **Stage 4 — ASTER Chennai Public (Everyday Residents):** Zero-backend, mobile-first static explorer with fast Android/4G load times and optional English + Tamil locality/stop search.
+1. **Stage 1 — ASTER Lab (Personal Research Twin, local on Mac):** DuckDB snapshot ledger, `EPSG:32644` deterministic spatial screening, multi-modal GTFS frequency & transfer audits, WorldPop 100 m population-weighted coverage, GTFS-RT scheduled-vs-observed polling, OR-Tools feeder optimization, and 3D Hub Diorama study windows.
+2. **Stage 2 — RWA & Civic Group Beta:** Ward & locality comparisons, local first/last-mile observation notes, copy-ready MTC/CUMTA memos, and printable **Ward Transit Briefs** for CUMTA / MTC / GCC ward submissions.
+3. **Stage 3 — Urban Planners & Journalists:** Full exclusion & completeness ledger (missing stop times, expired vs. active calendars, Phase 1 vs. opt-in planned Phase 2 overlay, Outer-CMA 1 km grid, rolling 30-day live MTC reliability archive) with reproducible JSON/CSV/GeoJSON exports and SHA-256 receipts.
+4. **Stage 4 — ASTER Chennai Public (Everyday Residents):** Zero-backend, mobile-first installable PWA (`vercel.json` + GitHub Pages) with compact static GTFS catalog, live road-calibrated MTC buses & ETAs, Route Explorer + bunching alerts, 3D Buildings view, shareable deep links, and English + Tamil (`தமிழ்`) UI.
 
 ---
 

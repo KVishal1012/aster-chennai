@@ -89,7 +89,7 @@ document.addEventListener('keydown', event=>{
       const warnStyle=routeBunchInfo.bunchedPairs&&routeBunchInfo.bunchedPairs.length?'color:#fbbf24;font-weight:600;':'color:#34d399;font-weight:600;';
       html+=`<div style="margin-top:4px;padding-top:4px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;">`+
         `<span>🛣 <strong>Route ${esc(routeCorridorRoute.short_name)}</strong>${kmTxt}${stCount} · <span style="${warnStyle}">${esc(routeBunchInfo.statusText)}</span></span>`+
-        `<button type="button" id="clearRouteFilterBtn" class="brief-btn">✕ Clear Route</button></div>`;
+        `<span style="display:inline-flex;gap:6px;align-items:center;"><button type="button" id="shareRouteFilterBtn" class="brief-btn">🔗 Share Route</button><button type="button" id="clearRouteFilterBtn" class="brief-btn">✕ Clear Route</button></span></div>`;
     }
     if(trafficOn&&topBottlenecks.length){
       const items=topBottlenecks.map((b,i)=>{
@@ -104,6 +104,18 @@ document.addEventListener('keydown', event=>{
     if(clearRouteBtn){
       clearRouteBtn.onclick=()=>{
         if(busFilterEl){ busFilterEl.value=''; syncBusVisibilityAndBadges(false); }
+        if(typeof syncUrlState==='function')syncUrlState();
+      };
+    }
+    const shareRouteBtn=statusEl.querySelector('#shareRouteFilterBtn');
+    if(shareRouteBtn){
+      shareRouteBtn.onclick=()=>{
+        const url=typeof buildShareUrl==='function'?buildShareUrl():window.location.href;
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(url).catch(()=>{});
+        }
+        shareRouteBtn.textContent='✓ Copied!';
+        setTimeout(()=>{ if(shareRouteBtn.isConnected)shareRouteBtn.textContent='🔗 Share Route'; },2000);
       };
     }
     statusEl.querySelectorAll('[data-bneck-idx]').forEach(btn=>{
@@ -489,6 +501,7 @@ document.addEventListener('keydown', event=>{
       clearInterval(busesTimer); stopBusAnim(); clearRouteCorridor2D();
       if(m&&busesLayer){ busesLayer.clearLayers(); m.removeLayer(busesLayer); }
       busStats=null; busesMsg=''; renderStatusBar();
+      if(typeof syncUrlState==='function')syncUrlState();
     }
   }
 
@@ -606,13 +619,14 @@ document.addEventListener('keydown', event=>{
     busFilterEl.setAttribute('aria-label','Filter live MTC buses by route');
     busFilterEl.hidden=true;
     busFilterEl.style.cssText='display:none;width:136px;padding:4px 8px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-size:12px;';
-    busFilterEl.addEventListener('input',()=>syncBusVisibilityAndBadges(false));
+    busFilterEl.addEventListener('input',()=>{ syncBusVisibilityAndBadges(false); if(typeof syncUrlState==='function')syncUrlState(); });
     tools.appendChild(busFilterEl);
     document.addEventListener('click',e=>{
       const rBtn=e.target&&e.target.closest?e.target.closest('[data-show-bus-route]'):null;
       if(!rBtn||!busFilterEl)return;
       busFilterEl.value=rBtn.dataset.showBusRoute||'';
       syncBusVisibilityAndBadges(true);
+      if(typeof syncUrlState==='function')syncUrlState();
     });
     const mapBox=document.getElementById('map-wrap')||document.querySelector('.map-shell')||tools.parentElement;
     statusEl=document.createElement('div'); statusEl.id='liveTrafficStatus';

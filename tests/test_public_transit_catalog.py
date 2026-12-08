@@ -3,7 +3,12 @@ from pathlib import Path
 import json
 import tempfile
 import unittest
-from public.transit_catalog import build_transit_catalog, corridor_name
+from public.transit_catalog import (
+    build_transit_catalog,
+    compact_transit_catalog,
+    corridor_name,
+    expand_transit_catalog,
+)
 
 
 class PublicTransitCatalogTests(unittest.TestCase):
@@ -61,6 +66,54 @@ class PublicTransitCatalogTests(unittest.TestCase):
             catalog = build_transit_catalog(root)
             self.assertEqual(catalog['routes'][0]['ordered_stops'], ['S1', 'S2', 'S3'])
             self.assertIn('unordered', catalog['disclosure'])
+
+    def test_compact_transit_catalog_roundtrip_and_size_reduction(self):
+        stops = [
+            {
+                'id': f'S{i}',
+                'name': f'Stop Name {i}',
+                'lat': 13.0 + i * 0.001,
+                'lon': 80.2 + i * 0.001,
+                'operator': 'MTC',
+                'windows': {'active_only': {'weekday_am': ['MTC']}},
+            }
+            for i in range(40)
+        ]
+        stop_ids = [s['id'] for s in stops]
+        v1 = {
+            'schema_version': 'aster-public-transit/v1',
+            'source_key': 'chennai_unified_gtfs',
+            'disclosure': 'Static qualified GTFS lookup.',
+            'routes': [
+                {
+                    'id': f'MTC-{r}',
+                    'short_name': f'{r}A',
+                    'name': f'Route {r}',
+                    'operator': 'MTC',
+                    'corridor': None,
+                    'services': {'WD': list(stop_ids), 'WE': list(stop_ids[:20])},
+                    'ordered_stops': list(stop_ids),
+                    'scheduled_trips': 10,
+                }
+                for r in range(12)
+            ],
+            'stops': stops,
+            'calendars': [{'service_id': 'WD', 'wednesday': 1, 'is_expired_against_utc_today': False}],
+        }
+        v2 = compact_transit_catalog(v1)
+        self.assertEqual(v2['schema_version'], 'aster-public-transit/v2')
+        self.assertEqual(len(v2['window_profiles']), 1)
+        v1_bytes = len(json.dumps(v1, separators=(',', ':')))
+        v2_bytes = len(json.dumps(v2, separators=(',', ':')))
+        self.assertLess(v2_bytes, v1_bytes * 0.5)
+
+        restored = expand_transit_catalog(v2)
+        self.assertEqual(restored['schema_version'], 'aster-public-transit/v1')
+        self.assertEqual(len(restored['stops']), 40)
+        self.assertEqual(restored['stops'][0]['windows'], {'active_only': {'weekday_am': ['MTC']}})
+        self.assertEqual(restored['routes'][0]['ordered_stops'], stop_ids)
+        self.assertEqual(set(restored['routes'][0]['services']['WD']), set(stop_ids))
+        self.assertEqual(restored['routes'][0]['services']['WE'], stop_ids[:20])
 
 if __name__=='__main__':
     unittest.main()

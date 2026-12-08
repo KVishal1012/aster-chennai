@@ -91,6 +91,22 @@ class ReliabilityArchiveTests(unittest.TestCase):
         self.assertEqual(s["avg_city_median_kmph"], 17.5)
         self.assertEqual(s["chronic_bottlenecks"][0]["from_stop"], "Broadway")
         self.assertEqual(s["chronic_bottlenecks"][0]["appearances"], 2)
+        # Dec 1 & 2, 2026 are Tue & Wed (weekdays)
+        self.assertEqual(s["weekday_median_kmph"], 17.5)
+        self.assertIsNone(s["weekend_median_kmph"])
+        self.assertEqual(s["recurring_bottlenecks_count"], 1)
+        self.assertEqual(len(s["daily_trend"]), 2)
+        self.assertEqual(s["daily_trend"][0]["date"], "2026-12-01")
+        self.assertEqual(s["daily_trend"][0]["am_kmph"], 19.0)
+        self.assertEqual(s["daily_trend"][1]["pm_kmph"], 16.0)
+
+        # Weekend snapshot (Dec 5, 2026 is Saturday) populates weekend_median_kmph
+        sat_dt = datetime(2026, 12, 5, 4, 0, 0, tzinfo=timezone.utc)
+        snap_sat = build_snapshot({"datasets": {"speeds": {"city_median_kmph_now": 25.0}}}, speeds_pm, alerts, vp, sat_dt)
+        arch_sat = update_archive(arch, snap_sat, max_days=30)
+        self.assertEqual(arch_sat["summary"]["weekend_median_kmph"], 25.0)
+        self.assertEqual(arch_sat["summary"]["weekday_median_kmph"], 17.5)
+        self.assertTrue(arch_sat["summary"]["daily_trend"][-1]["is_weekend"])
 
 
 if __name__ == "__main__":
