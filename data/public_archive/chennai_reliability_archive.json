@@ -2,13 +2,13 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-08T04:31:48Z",
+  "updated_utc": "2026-12-08T19:40:13Z",
   "summary": {
-    "snapshot_count": 5,
-    "days_covered": 3,
+    "snapshot_count": 6,
+    "days_covered": 4,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-08 10:01 IST",
-    "avg_city_median_kmph": 23.2,
+    "last_ist": "2026-12-09 01:10 IST",
+    "avg_city_median_kmph": 24.2,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 17.5,
     "chronic_bottlenecks": [
@@ -1126,6 +1126,240 @@
           "buses_hr": 57,
           "lat": 12.98141,
           "lon": 80.2427
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-08T19:30Z",
+      "captured_utc": "2026-12-08T19:40:13Z",
+      "captured_ist": "2026-12-09 01:10 IST",
+      "ist_date": "2026-12-09",
+      "ist_hour": 1,
+      "peak_period": "off_peak",
+      "city_median_kmph": 29.4,
+      "live_buses_total": 197,
+      "live_buses_on_route": 27,
+      "active_alerts_count": 2,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:e45cd69acc|f64ce630fe",
+          "from_stop": "D B Jain College",
+          "to_stop": "Seevaram",
+          "speed_now": 10.2,
+          "speed_typical": null,
+          "congestion": 0.6,
+          "buses_hr": 3,
+          "lat": 12.94887,
+          "lon": 80.2405
+        },
+        {
+          "id": "chennai:dbf31a8f6a|3f08cadc67",
+          "from_stop": "Ashok Nagar Canara Bank",
+          "to_stop": "Vadapalani Thiru Nagar",
+          "speed_now": 11.2,
+          "speed_typical": null,
+          "congestion": 0.58,
+          "buses_hr": 3,
+          "lat": 13.05454,
+          "lon": 80.21143
+        },
+        {
+          "id": "chennai:fda1c7496e|5399c4d8d0",
+          "from_stop": "Mootakaran Chavadi",
+          "to_stop": "Mettukuppam",
+          "speed_now": 18.3,
+          "speed_typical": null,
+          "congestion": 0.41,
+          "buses_hr": 4,
+          "lat": 12.93642,
+          "lon": 80.23388
+        },
+        {
+          "id": "chennai:7893e619d0|fda1c7496e",
+          "from_stop": "Okkiyampet",
+          "to_stop": "Mootakaran Chavadi",
+          "speed_now": 21.4,
+          "speed_typical": null,
+          "congestion": 0.36,
+          "buses_hr": 6,
+          "lat": 12.92963,
+          "lon": 80.23134
+        },
+        {
+          "id": "chennai:5399c4d8d0|e45cd69acc",
+          "from_stop": "Mettukuppam",
+          "to_stop": "D B Jain College",
+          "speed_now": 16.7,
+          "speed_typical": null,
+          "congestion": 0.36,
+          "buses_hr": 4,
+          "lat": 12.94329,
+          "lon": 80.23694
+        },
+        {
+          "id": "chennai:19f4e8f7c7|8a0085aa08",
+          "from_stop": "Guindy Cipet",
+          "to_stop": "Gangai Amman Temple",
+          "speed_now": 28.0,
+          "speed_typical": 36.0,
+          "congestion": 0.2,
+          "buses_hr": 5,
+          "lat": 13.01794,
+          "lon": 80.20417
+        },
+        {
+          "id": "chennai:a04ba80a8a|19f4e8f7c7",
+          "from_stop": "Alanthur Metro",
+          "to_stop": "Guindy Cipet",
+          "speed_now": 30.7,
+          "speed_typical": 31.3,
+          "congestion": 0.19,
+          "buses_hr": 7,
+          "lat": 13.007,
+          "lon": 80.20346
+        },
+        {
+          "id": "chennai:b6342893c8|c05bc91821",
+          "from_stop": "Thirumangalam EB Office",
+          "to_stop": "Collector Nagar",
+          "speed_now": 20.7,
+          "speed_typical": null,
+          "congestion": 0.18,
+          "buses_hr": 4,
+          "lat": 13.08772,
+          "lon": 80.18991
+        },
+        {
+          "id": "chennai:24adbcc81f|54b5ec378c",
+          "from_stop": "Meeanambakkam Metro",
+          "to_stop": "St. Thomas Mount Post Office",
+          "speed_now": 34.7,
+          "speed_typical": 38.0,
+          "congestion": 0.11,
+          "buses_hr": 3,
+          "lat": 12.99274,
+          "lon": 80.18303
+        },
+        {
+          "id": "chennai:317e2084f7|CHNS06746",
+          "from_stop": "Kalaimagal Nagar",
+          "to_stop": "Jaffarkhanpet",
+          "speed_now": 33.3,
+          "speed_typical": null,
+          "congestion": 0.07,
+          "buses_hr": 4,
+          "lat": 13.0263,
+          "lon": 80.20741
+        },
+        {
+          "id": "chennai:c00e3d6393|bb57781c23",
+          "from_stop": "Maduravoyal Ration Shop",
+          "to_stop": "Vengaya Mandi",
+          "speed_now": 26.6,
+          "speed_typical": null,
+          "congestion": 0.06,
+          "buses_hr": 4,
+          "lat": 13.06762,
+          "lon": 80.17778
+        },
+        {
+          "id": "chennai:6ac1931ad3|dbf31a8f6a",
+          "from_stop": "Udhyam Theatre",
+          "to_stop": "Ashok Nagar Canara Bank",
+          "speed_now": 27.4,
+          "speed_typical": 33.4,
+          "congestion": 0.05,
+          "buses_hr": 7,
+          "lat": 13.0377,
+          "lon": 80.21226
+        },
+        {
+          "id": "chennai:e533a5ba9c|7893e619d0",
+          "from_stop": "Karapakkam KCG College",
+          "to_stop": "Okkiyampet",
+          "speed_now": 32.9,
+          "speed_typical": null,
+          "congestion": 0.05,
+          "buses_hr": 5,
+          "lat": 12.92295,
+          "lon": 80.2304
+        },
+        {
+          "id": "chennai:067e09b5ba|c312bc3de6",
+          "from_stop": "Ambattur O T Bus Terminus",
+          "to_stop": "Ambattur O.T.",
+          "speed_now": 27.4,
+          "speed_typical": null,
+          "congestion": 0.03,
+          "buses_hr": 3,
+          "lat": 13.12064,
+          "lon": 80.14897
+        },
+        {
+          "id": "chennai:782ab908d2|mtc8729",
+          "from_stop": "Pallavaram",
+          "to_stop": "Meenambakkam Airport",
+          "speed_now": 30.1,
+          "speed_typical": 35.7,
+          "congestion": 0.03,
+          "buses_hr": 3,
+          "lat": 12.97723,
+          "lon": 80.15864
+        },
+        {
+          "id": "chennai:f4a7a3dce6|6ac1931ad3",
+          "from_stop": "Jaffarkhanpet",
+          "to_stop": "Udhyam Theatre",
+          "speed_now": 30.2,
+          "speed_typical": 33.4,
+          "congestion": 0.02,
+          "buses_hr": 6,
+          "lat": 13.03536,
+          "lon": 80.20915
+        },
+        {
+          "id": "chennai:stn_33c01m801|2203e3e5f5",
+          "from_stop": "Thirumullaivoyal Manikandapuram",
+          "to_stop": "Thirumullaivoyal Vaishnavi Nagar",
+          "speed_now": 28.6,
+          "speed_typical": null,
+          "congestion": 0.01,
+          "buses_hr": 3,
+          "lat": 13.13136,
+          "lon": 80.12777
+        },
+        {
+          "id": "chennai:023187b96c|729c95824a",
+          "from_stop": "Chromepet Ponds Company",
+          "to_stop": "Saravana Store Chromepet",
+          "speed_now": 30.2,
+          "speed_typical": null,
+          "congestion": 0.01,
+          "buses_hr": 3,
+          "lat": 12.95677,
+          "lon": 80.14352
+        },
+        {
+          "id": "chennai:f98015bc12|9545d8af39",
+          "from_stop": "Wavin",
+          "to_stop": "Ambattur IT Park",
+          "speed_now": 25.9,
+          "speed_typical": null,
+          "congestion": 0.0,
+          "buses_hr": 3,
+          "lat": 13.08865,
+          "lon": 80.1695
+        },
+        {
+          "id": "chennai:e55e97f4db|e533a5ba9c",
+          "from_stop": "Karapakkam",
+          "to_stop": "Karapakkam KCG College",
+          "speed_now": 33.3,
+          "speed_typical": null,
+          "congestion": 0.0,
+          "buses_hr": 6,
+          "lat": 12.91857,
+          "lon": 80.22984
         }
       ]
     }
