@@ -560,6 +560,34 @@ class PublicBuildTests(unittest.TestCase):
             self.assertIn('integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="', index_html)
             self.assertIn('id="feedbackLink"', index_html)
             self.assertIn('/_vercel/insights/script.js', index_html)
+            self.assertIn("Arugil (அருகில்)", index_html)
+
+            manifest_json = json.loads((dist_dir / "assets" / "manifest.webmanifest").read_text(encoding="utf-8"))
+            self.assertIn("Arugil (அருகில்)", manifest_json["name"])
+            self.assertEqual(manifest_json["short_name"], "Arugil")
+
+            self.assertTrue(all("key_stops" in w for w in wards_summary["wards"]))
+
+            from public.build_public import _extract_key_stops_by_ward
+            mock_fc = {
+                "features": [
+                    {
+                        "properties": {"source_record_id": "GCC-WARD-TEST"},
+                        "geometry": {
+                            "type": "Polygon",
+                            "coordinates": [[[80.20, 13.00], [80.22, 13.00], [80.22, 13.02], [80.20, 13.02], [80.20, 13.00]]],
+                        },
+                    }
+                ]
+            }
+            mock_stops = [
+                {"stop_id": "S1", "stop_name": "B1", "stop_lat": 13.01, "stop_lon": 80.21, "operator_id": "SRR"},
+                {"stop_id": "S2", "stop_name": "Guindy Metro", "stop_lat": 13.01, "stop_lon": 80.21, "operator_id": "CMRL_P1"},
+                {"stop_id": "S3", "stop_name": "Little Mount (Opp)", "stop_lat": 13.01, "stop_lon": 80.21, "operator_id": "MTC"},
+                {"stop_id": "S4", "stop_name": "Little Mount", "stop_lat": 13.01, "stop_lon": 80.21, "operator_id": "MTC"},
+            ]
+            extracted = _extract_key_stops_by_ward(mock_fc, mock_stops, {"S4": {"weekday_am": {"departures": 12}}})
+            self.assertEqual(extracted["GCC-WARD-TEST"], ["Guindy Metro", "Little Mount"])
 
             og_png = (dist_dir / "assets" / "og-preview.png").read_bytes()
             self.assertTrue(og_png.startswith(b"\x89PNG\r\n\x1a\n"))

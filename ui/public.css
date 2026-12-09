@@ -282,6 +282,8 @@ header.app-header {
   color: var(--muted);
 }
 .item-btn { background: var(--surface); color: var(--text); border-radius: 9px; }
+.loc-tag-stop { opacity: 0.85; border-style: dashed; }
+.table-locs { display: flex; flex-wrap: wrap; gap: 4px; max-width: 260px; }
 
 /* Floating Top Glass KPI Strip & 2D/3D Switcher */
 .stage-top-bar {

@@ -334,15 +334,15 @@ def render_og_preview_png(
                 buf[idx], buf[idx + 1], buf[idx + 2] = (251, 191, 36)
 
     # Left column typography
-    _draw_text(buf, w2, h2, 82, 36, "ASTER", 3, (248, 250, 252))
-    _draw_text(buf, w2, h2, 82, 60, "PUBLIC CHENNAI", 2, (56, 189, 248))
+    _draw_text(buf, w2, h2, 82, 36, "ARUGIL", 3, (248, 250, 252))
+    _draw_text(buf, w2, h2, 82, 60, "CHENNAI TRANSIT", 2, (56, 189, 248))
 
     _draw_text(buf, w2, h2, 28, 108, "200-WARD TRANSIT", 2, (248, 250, 252))
     _draw_text(buf, w2, h2, 28, 128, "WALK-ACCESS EXPLORER", 2, (248, 250, 252))
 
     _draw_text(buf, w2, h2, 28, 166, "FREQUENT BUSES · METRO · MRTS · SUBURBAN", 1, (203, 213, 225))
     _draw_text(buf, w2, h2, 28, 182, "LIVE MTC BUS GPS · CORRIDOR BOTTLENECKS", 1, (148, 163, 184))
-    _draw_text(buf, w2, h2, 28, 198, "EPSG:32644 METRIC · OPEN SOURCE CIVIC AUDIT", 1, (148, 163, 184))
+    _draw_text(buf, w2, h2, 28, 198, "EPSG:32644 METRIC · POWERED BY ASTER", 1, (148, 163, 184))
 
     # 5-tier swatch strip
     _draw_text(buf, w2, h2, 28, 244, "FREQUENT ACCESS TIERS:", 1, (203, 213, 225))

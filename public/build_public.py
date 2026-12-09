@@ -16,6 +16,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import sys
 from typing import Any
@@ -27,6 +28,7 @@ if str(ROOT) not in sys.path:
 from pyproj import Transformer
 from shapely.geometry import Point, shape
 from shapely.ops import transform as shapely_transform
+from shapely.prepared import prep
 
 from public.collect_reliability_archive import empty_archive
 from public.pwa_assets import render_aster_icon_png, render_og_preview_png, render_service_worker_js
@@ -156,21 +158,80 @@ def _polygon_centroid_wgs84(geometry: dict[str, Any]) -> list[float]:
     return [round((min(xs) + max(xs)) / 2.0, 5), round((min(ys) + max(ys)) / 2.0, 5)]
 
 
+def _extract_key_stops_by_ward(
+    wards_fc: dict[str, Any],
+    stops: list[dict[str, Any]],
+    stop_window_metrics: dict[str, Any],
+    max_per_ward: int = 3,
+) -> dict[str, list[str]]:
+    """Assign up to `max_per_ward` representative GTFS stop names inside each ward polygon."""
+    ward_entries: list[tuple[str, Any]] = []
+    for feat in wards_fc.get("features", []):
+        props = feat.get("properties") or {}
+        uid = props.get("source_record_id")
+        geom = feat.get("geometry")
+        if uid and geom:
+            ward_entries.append((str(uid), prep(shape(geom))))
+
+    rail_ops = {"CMRL_P1", "SRR", "MRTS"}
+    per_ward: dict[str, dict[str, tuple[int, int, str]]] = {}
+
+    def _clean_key(name: str) -> str:
+        s = re.sub(r"\s*\([^)]*\)\s*$", "", name.strip())
+        return re.sub(r"\s+", " ", s).strip().lower()
+
+    for stop in stops:
+        lat = stop.get("stop_lat", stop.get("lat"))
+        lon = stop.get("stop_lon", stop.get("lon"))
+        raw_name = str(stop.get("stop_name", stop.get("name", "")) or "").strip()
+        if lat is None or lon is None or not raw_name:
+            continue
+        pt = Point(float(lon), float(lat))
+        matched_uid: str | None = None
+        for uid, pgeom in ward_entries:
+            if pgeom.contains(pt):
+                matched_uid = uid
+                break
+        if matched_uid is None:
+            continue
+        op = str(stop.get("operator_id", stop.get("operator", "")) or "")
+        is_rail = 1 if op in rail_ops else 0
+        sid = str(stop.get("stop_id", stop.get("id", "")) or "")
+        dep_am = int(
+            (stop_window_metrics.get(sid) or {}).get("weekday_am", {}).get("departures", 0) or 0
+        )
+        key = _clean_key(raw_name)
+        if not key or len(key) < 3 or re.fullmatch(r"[a-z]\d{1,2}|\d+", key):
+            continue
+        display_name = re.sub(r"\s+", " ", raw_name).strip()
+        cand = (is_rail, dep_am, display_name)
+        ward_map = per_ward.setdefault(matched_uid, {})
+        prev = ward_map.get(key)
+        if prev is None or (cand[0], cand[1]) > (prev[0], prev[1]):
+            ward_map[key] = cand
+
+    out: dict[str, list[str]] = {}
+    for uid, ward_map in per_ward.items():
+        ranked = sorted(ward_map.values(), key=lambda x: (-x[0], -x[1], x[2]))
+        out[uid] = [item[2] for item in ranked[:max_per_ward]]
+    return out
+
+
 def _render_index_html(display_name: str, display_name_local: str) -> str:
     return f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Explore walk-access scores, live MTC bus positions, traffic bottlenecks, and GTFS timetables across all 200 Greater Chennai Corporation wards." />
+  <meta name="description" content="Arugil (அருகில்) — Explore walk-access scores, live MTC bus positions, traffic bottlenecks, and GTFS timetables across all 200 Greater Chennai Corporation wards. Powered by ASTER." />
   <meta name="theme-color" content="#0f172a" />
-  <meta property="og:title" content="ASTER Public · {display_name} ({display_name_local}) Transit Explorer" />
-  <meta property="og:description" content="200-ward transit walk-access audit, live road-calibrated MTC buses, and civic advocacy explorer for Chennai." />
+  <meta property="og:title" content="Arugil (அருகில்) · {display_name} ({display_name_local}) Transit Nearby" />
+  <meta property="og:description" content="200-ward transit walk-access audit, live road-calibrated MTC buses, and civic advocacy explorer for Chennai (Powered by ASTER)." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="__OG_IMAGE_URL__" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="ASTER Public Chennai — 200-Ward Transit Walk-Access Map &amp; Live MTC Bus Explorer" />
+  <meta property="og:image:alt" content="Arugil (அருகில்) Chennai — 200-Ward Transit Walk-Access Map &amp; Live MTC Bus Explorer" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="__OG_IMAGE_URL__" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -180,7 +241,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
   <meta name="aster-hub3d-src" content="./assets/hub3d.js" />
-  <title>ASTER Public · {display_name} ({display_name_local})</title>
+  <title>Arugil (அருகில்) · {display_name} ({display_name_local})</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';s.integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';s.crossOrigin='';document.head.appendChild(s);"></script>
   <script>
@@ -469,8 +530,8 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
 <body>
   <header class="app-header">
     <h1>
-      <span>ASTER Public · {display_name} · {display_name_local}</span>
-      <span class="badge">Civic Transit &amp; Traffic Workspace</span>
+      <span>Arugil · அருகில் · {display_name}</span>
+      <span class="badge">Chennai Transit Nearby</span>
     </h1>
     <nav class="civic-nav" role="tablist" aria-label="Civic Workspace">
       <button type="button" data-civic-tab="audit" aria-pressed="true">Ward Audit</button>
@@ -478,7 +539,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       <button type="button" data-civic-tab="live" aria-pressed="false">Live Ops</button>
       <button type="button" data-civic-tab="transit" aria-pressed="false">Lines &amp; Stations</button>
     </nav>
-    <div class="header-actions"><button id="langToggle" class="brief-btn" type="button" aria-label="Switch language between English and Tamil">தமிழ்</button><button id="themeToggle" class="brief-btn" aria-label="Toggle light or dark theme">☀ Light</button><button id="guideBtn" class="brief-btn" aria-controls="metric-guide" aria-expanded="false">? Methodology</button><a id="feedbackLink" class="brief-btn feedback-link" href="https://github.com/KVishal1012/aster-chennai/issues/new?labels=public-feedback&amp;title=ASTER+Chennai+Feedback%3A+" target="_blank" rel="noopener noreferrer" title="Report a data issue, locality spelling, or UI bug">💬 Feedback</a></div>
+    <div class="header-actions"><button id="langToggle" class="brief-btn" type="button" aria-label="Switch language between English and Tamil">தமிழ்</button><button id="themeToggle" class="brief-btn" aria-label="Toggle light or dark theme">☀ Light</button><button id="guideBtn" class="brief-btn" aria-controls="metric-guide" aria-expanded="false">? Methodology</button><a id="feedbackLink" class="brief-btn feedback-link" href="https://github.com/KVishal1012/aster-chennai/issues/new?labels=public-feedback&amp;title=Arugil+Chennai+Feedback%3A+" target="_blank" rel="noopener noreferrer" title="Report a data issue, locality spelling, or UI bug">💬 Feedback</a></div>
   </header>
 
   <div class="guide-box guide-popover" id="metric-guide" hidden>
@@ -489,13 +550,14 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       <div class="guide-item"><strong>Long waits:</strong> Places that <em>have</em> a stop nearby, but riders still wait <strong>more than 15 minutes</strong> between buses or trains.</div>
       <div class="guide-item"><strong>Live buses &amp; traffic:</strong> Turn on <strong>Live buses</strong> or <strong>Live traffic</strong> (or open <strong>Live Ops</strong>) to track MTC buses on the road right now, check arrival times at stops, or print a 1-page summary for your area.</div>
     </div>
-    <p style="margin:8px 0 0;font-size:11.5px;color:var(--muted);">Spotted a missing stop, locality spelling, or bug? <a id="guideFeedbackLink" href="https://github.com/KVishal1012/aster-chennai/issues/new?labels=public-feedback&amp;title=ASTER+Chennai+Feedback%3A+" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Report an issue on GitHub</a>.</p>
+    <p style="margin:8px 0 0;font-size:11.5px;color:var(--muted);">Spotted a missing stop, locality spelling, or bug? <a id="guideFeedbackLink" href="https://github.com/KVishal1012/aster-chennai/issues/new?labels=public-feedback&amp;title=Arugil+Chennai+Feedback%3A+" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Report an issue on GitHub</a>.</p>
     <details style="margin-top:10px;font-size:11.5px;color:var(--muted);">
       <summary style="cursor:pointer;">Data &amp; technical notes</summary>
       <div class="disclosure" id="disclosure-banner" style="margin:6px 0 0;">
         <strong>Scheduled vs. Observed Disclosure:</strong> Ward walk-access scores are
         computed from scheduled static GTFS timetables in <code>EPSG:32644</code> and
-        projected to <code>EPSG:4326</code> for display. Real-time observed MTC bus
+        projected to <code>EPSG:4326</code> for display. Powered by ASTER open transit engine.
+        Real-time observed MTC bus
         positions (road-calibrated), next-stop ETAs, live road speeds, and traffic police
         alerts come from Reclaim City open feeds via <strong>Live buses</strong>,
         <strong>Live traffic</strong>, and <strong>Live Ops</strong>.
@@ -637,7 +699,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
             <tr>
               <th data-sort-col="ward_no">Ward #</th>
               <th data-sort-col="zone_name">Zone</th>
-              <th>Localities</th>
+              <th>Localities / Key Stops</th>
               <th data-sort-col="area_km2">Area (km²)</th>
               <th data-sort-col="frequent">Frequent (≥4/hr)</th>
               <th data-sort-col="any">Any Transit</th>
@@ -757,6 +819,7 @@ function openWardBrief(ward) {
     )
     .join("");
   const locsStr = (ward.localities || []).join(" · ");
+  const keyStopsStr = (ward.key_stops || []).join(" · ");
   const popSummaryHtml = hasWardPop
     ? ` · Est. 2025 Residents (WorldPop): ~${Math.round(Number(ward.population_modelled)).toLocaleString()}`
     : "";
@@ -793,7 +856,7 @@ function openWardBrief(ward) {
   const liveFeedDisclosures = (state.receiptsData?.live_feeds || [])
     .map((f) => `<li><strong>${escapeText(f.name)}:</strong> ${escapeText(f.disclosure || f.scope || "")}</li>`)
     .join("");
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"/><title>Ward ${ward.ward_no} Transit Brief · ASTER Public</title>
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"/><title>Ward ${ward.ward_no} Transit Brief · Arugil (அருகில்) Chennai</title>
   <style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;max-width:860px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.5;}
   h1{margin:0 0 4px;} h3{margin:16px 0 6px;} .sub{color:#475569;margin-bottom:10px;font-size:13.5px;}
   .tier-box{background:#f8fafc;border:1px solid #cbd5e1;padding:10px 12px;border-radius:6px;margin:10px 0;font-size:13.5px;}
@@ -803,10 +866,11 @@ function openWardBrief(ward) {
   @media print{.print-btn{display:none;}}</style></head><body>
   <button class="print-btn" onclick="window.print()">Print / Save PDF</button>
   <h1>GCC Ward #${ward.ward_no} — Transit Coverage Brief</h1>
-  <div class="sub">Zone ${escapeText(ward.zone_no)} · ${escapeText(ward.zone_name)} · Land Area: ${ward.area_km2} km²${popSummaryHtml} · Calendar Scope: ${escapeText(state.calMode)}</div>
+  <div class="sub">Arugil (அருகில்) · Zone ${escapeText(ward.zone_no)} · ${escapeText(ward.zone_name)} · Land Area: ${ward.area_km2} km²${popSummaryHtml} · Calendar Scope: ${escapeText(state.calMode)}</div>
   ${locsStr ? `<div class="sub"><strong>Localities:</strong> ${escapeText(locsStr)}</div>` : ""}
+  ${keyStopsStr ? `<div class="sub"><strong>Key Transit Stops:</strong> ${escapeText(keyStopsStr)}</div>` : ""}
   <div class="tier-box"><strong>${escapeText(grade.tier)}</strong> (${escapeText(walkRadiusLabel(state.radiusM))}, AM→Late-Eve Drop: -${dropoffPp.toFixed(1)} pp) — ${escapeText(grade.summary)}</div>
-  <div class="note"><strong>Methodological Disclosures:</strong> Scheduled coverage is computed from static GTFS timetables in EPSG:32644 (not live arrivals).${hasWardPop ? " Population figures are modelled 2025 WorldPop R2025A 100 m estimates (CC-BY-4.0), not official Census counts." : ""} Live road speeds and MTC bus observations come from Reclaim City open feeds.</div>
+  <div class="note"><strong>Methodological Disclosures:</strong> Scheduled coverage is computed from static GTFS timetables in EPSG:32644 (not live arrivals). Powered by ASTER open transit engine.${hasWardPop ? " Population figures are modelled 2025 WorldPop R2025A 100 m estimates (CC-BY-4.0), not official Census counts." : ""} Live road speeds and MTC bus observations come from Reclaim City open feeds.</div>
   <table><thead><tr><th>Service Window</th><th>Walking Distance</th><th>Any Transit</th><th>Frequent (≥4/hr)</th><th>Wait-Time Gap</th>${popColHead}</tr></thead><tbody>${rowsHtml}</tbody></table>
   ${dossierHtml}
   <h3>Verified Public Source Receipts &amp; Attributions</h3>
@@ -1111,9 +1175,11 @@ function renderWardsList() {
     const tierHtml = grade.tier
       ? `<span class="ward-tier-badge ${grade.tone}">${grade.tier}</span>`
       : "";
-    const locTags = (w.localities || [])
-      .map((loc) => `<span class="loc-tag">${loc}</span>`)
-      .join(" ");
+    const curTags = (w.localities || [])
+      .map((loc) => `<span class="loc-tag">${escapeText(loc)}</span>`);
+    const fallbackTags = (!curTags.length ? (w.key_stops || []).slice(0, 2) : [])
+      .map((st) => `<span class="loc-tag loc-tag-stop">${escapeText(st)}</span>`);
+    const locTags = curTags.concat(fallbackTags).join(" ");
     const locRow = locTags ? `<span class="item-locs">${locTags}</span>` : "";
     const btn = document.createElement("button");
     btn.type = "button";
@@ -1540,6 +1606,11 @@ def build_public_dist(
         localities_raw=localities_raw,
         wards_fc=wards_fc,
     )
+    key_stops_by_uid = _extract_key_stops_by_ward(
+        wards_fc=wards_fc,
+        stops=stops,
+        stop_window_metrics=stop_window_all,
+    )
 
     wards_out: list[dict[str, Any]] = []
     for feat in wards_fc.get("features", []):
@@ -1550,9 +1621,13 @@ def build_public_dist(
             f"{loc['name']} ({loc['name_local']})" if loc.get("name_local") else loc["name"]
             for loc in matched_locs
         ]
+        key_stops = key_stops_by_uid.get(uid, [])
         localities_search = " ".join(
-            f"{loc['name']} {loc.get('name_local', '')} {loc['locality_id']}"
-            for loc in matched_locs
+            [
+                f"{loc['name']} {loc.get('name_local', '')} {loc['locality_id']}"
+                for loc in matched_locs
+            ]
+            + key_stops
         ).strip()
         wards_out.append(
             {
@@ -1563,6 +1638,7 @@ def build_public_dist(
                 "area_km2": area_by_uid.get(uid, 0.0),
                 "centroid_wgs84": _polygon_centroid_wgs84(feat["geometry"]),
                 "localities": locality_labels,
+                "key_stops": key_stops,
                 "localities_search": localities_search,
                 "metrics": ward_metrics.get(uid, {}),
                 "geometry": feat["geometry"],
@@ -1618,7 +1694,7 @@ def build_public_dist(
   <circle cx="64" cy="54" r="24" fill="none" stroke="#38bdf8" stroke-width="6"/>
   <path d="M64 26v56M36 54h56" stroke="#34d399" stroke-width="5" stroke-linecap="round"/>
   <circle cx="64" cy="54" r="8" fill="#fbbf24"/>
-  <text x="64" y="106" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="20" font-weight="800" fill="#f8fafc">ASTER</text>
+  <text x="64" y="106" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="18" font-weight="800" fill="#f8fafc">ARUGIL</text>
 </svg>
 """
     (dist_dir / "assets" / "icon.svg").write_text(icon_svg, encoding="utf-8")
@@ -1637,9 +1713,9 @@ def build_public_dist(
     asset_hashes["og-preview.png"] = hashlib.sha256(og_bytes).hexdigest()[:8]
 
     pwa_manifest = {
-        "name": f"ASTER Public · {cfg.display_name} ({display_name_local})",
-        "short_name": f"ASTER {cfg.display_name}",
-        "description": "Walk-access scores, live road-calibrated MTC buses, and ward transit explorer for Chennai.",
+        "name": f"Arugil (அருகில்) · {cfg.display_name} ({display_name_local})",
+        "short_name": "Arugil",
+        "description": "Arugil (அருகில்) — Walk-access scores, live road-calibrated MTC buses, and ward transit explorer for Chennai. Powered by ASTER.",
         "start_url": "/",
         "scope": "/",
         "display": "standalone",

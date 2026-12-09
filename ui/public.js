@@ -236,7 +236,7 @@ function renderWardInspector(ward) {
   const gap=waitTimeGapPct(m.any_service_area_pct,m.frequent_service_area_pct);
   const grade=wardAssessment(m.frequent_service_area_pct,gap);
   if (!window._asterDefaultDocTitle) window._asterDefaultDocTitle = document.title;
-  document.title = `Ward ${ward.ward_no} (${ward.zone_name}) · ${Number(m.frequent_service_area_pct||0).toFixed(1)}% Frequent — ASTER Chennai`;
+  document.title = `Ward ${ward.ward_no} (${ward.zone_name}) · ${Number(m.frequent_service_area_pct||0).toFixed(1)}% Frequent — Arugil Chennai`;
   const el=document.getElementById('wardInspector');
   el.hidden=false;
   const ta = typeof civicLang !== 'undefined' && civicLang === 'ta';
@@ -287,7 +287,7 @@ function renderWardInspector(ward) {
     }
     const memo=`Subject: Transit Frequency & Walk-Access Audit — GCC Ward ${ward.ward_no} (${ward.zone_name})\n\n`+
       `Dear MTC / CUMTA / GCC Transit Team,\n\n`+
-      `Based on Chennai scheduled GTFS timetable analysis (ASTER Chennai Civic Explorer, ${winLabel}, ${state.radiusM} m walk radius):\n`+
+      `Based on Chennai scheduled GTFS timetable analysis (Arugil அருகில் / ASTER Chennai Explorer, ${winLabel}, ${state.radiusM} m walk radius):\n`+
       `- Ward ${ward.ward_no} (${ward.zone_name}${locs?` — ${locs}`:''}, ${Number(ward.area_km2||0).toFixed(2)} km²)\n`+
       `- Frequent Transit (≥4 trips/hr, ≤15 min wait): ${Number(m.frequent_service_area_pct||0).toFixed(1)}% of ward area\n`+
       `- Any Scheduled Transit within ${state.radiusM} m: ${Number(m.any_service_area_pct||0).toFixed(1)}% of ward area\n`+
@@ -687,8 +687,13 @@ function getFilteredTableRows() {
     if (tier === 'dropoff' && !(dropoff >= 20)) continue;
     if (tier === 'strong' && !(freq >= 90)) continue;
     const locs = (w.localities || []).join(', ');
+    const keyStopsList = (w.key_stops || []).filter((st) => {
+      const low = st.toLowerCase();
+      return !(w.localities || []).some((loc) => loc.toLowerCase().includes(low));
+    });
+    const keyStops = keyStopsList.join(', ');
     if (q) {
-      const hay = `ward ${w.ward_no} ${w.zone_no} ${w.zone_name} ${locs}`.toLowerCase();
+      const hay = `ward ${w.ward_no} ${w.zone_no} ${w.zone_name} ${locs} ${keyStops} ${w.localities_search || ''}`.toLowerCase();
       if (!hay.includes(q)) continue;
     }
     rows.push({
@@ -697,6 +702,9 @@ function getFilteredTableRows() {
       zone_no: w.zone_no,
       zone_name: w.zone_name,
       localities: locs,
+      key_stops: keyStops,
+      localities_list: w.localities || [],
+      key_stops_list: keyStopsList,
       area_km2: Number(w.area_km2 || 0),
       population_modelled: w.population_modelled != null ? Number(w.population_modelled) : null,
       frequent_pop: m.frequent_service_pop_pct != null ? Number(m.frequent_service_pop_pct) : null,
@@ -732,15 +740,19 @@ function renderWardsTable() {
     th.dataset.baseLabel = base;
     th.textContent = th.dataset.sortCol === tableSortCol ? `${base} ${tableSortAsc ? '▲' : '▼'}` : base;
   });
+  const ta = typeof civicLang !== 'undefined' && civicLang === 'ta';
   tbody.innerHTML = rows
     .map((r) => {
       const inCmp = compareWardNos.includes(r.ward_no);
       const dropStyle = r.dropoff >= 25 ? 'color:#f87171;' : r.dropoff >= 15 ? 'color:#fbbf24;' : '';
       const popBadge = r.frequent_pop != null ? `<div style="font-size:10.5px;color:var(--muted);">Pop: ${r.frequent_pop.toFixed(1)}%</div>` : '';
+      const curHtml = (r.localities_list || []).map((l) => `<span class="loc-tag">${escapeText(l)}</span>`);
+      const stopHtml = (r.key_stops_list || []).slice(0, curHtml.length ? 2 : 3).map((s) => `<span class="loc-tag loc-tag-stop">${escapeText(s)}</span>`);
+      const locCellHtml = curHtml.concat(stopHtml).join(' ') || `<span style="color:var(--muted);font-size:11px;">${ta ? 'வார்டில் நிறுத்தம் இல்லை' : 'No stops in ward'}</span>`;
       return `<tr>
         <td class="num">#${r.ward_no}</td>
         <td>${escapeText(r.zone_no)} · ${escapeText(r.zone_name)}</td>
-        <td>${escapeText(r.localities || '—')}</td>
+        <td><div class="table-locs">${locCellHtml}</div></td>
         <td class="num">${r.area_km2.toFixed(2)}</td>
         <td class="num">${r.frequent.toFixed(1)}%${popBadge}</td>
         <td class="num">${r.any.toFixed(1)}%</td>
@@ -832,7 +844,7 @@ function csvCell(v) {
 
 function exportWardsCsv() {
   const rows = getFilteredTableRows();
-  const header = ['ward_no', 'zone_no', 'zone_name', 'localities', 'area_km2', 'population_modelled_2025', 'frequent_pct', 'frequent_pop_pct_est', 'any_transit_pct', 'wait_time_gap_pct', 'am_to_eve_dropoff_pp', 'access_tier', 'window_id', 'radius_m'];
+  const header = ['ward_no', 'zone_no', 'zone_name', 'localities', 'key_stops', 'area_km2', 'population_modelled_2025', 'frequent_pct', 'frequent_pop_pct_est', 'any_transit_pct', 'wait_time_gap_pct', 'am_to_eve_dropoff_pp', 'access_tier', 'window_id', 'radius_m'];
   const lines = [header.join(',')].concat(
     rows.map((r) =>
       [
@@ -840,6 +852,7 @@ function exportWardsCsv() {
         r.zone_no,
         r.zone_name,
         r.localities,
+        r.key_stops || '',
         r.area_km2.toFixed(3),
         r.population_modelled != null ? Math.round(r.population_modelled) : '',
         r.frequent.toFixed(2),
@@ -870,6 +883,7 @@ function exportWardsGeoJson() {
         zone_no: r.zone_no,
         zone_name: r.zone_name,
         localities: r.localities,
+        key_stops: r.key_stops || '',
         area_km2: r.area_km2,
         population_modelled_2025: r.population_modelled != null ? Math.round(r.population_modelled) : null,
         frequent_service_area_pct: r.frequent,
@@ -1574,7 +1588,7 @@ let civicLang = 'en';
 const CIVIC_I18N = {
   en: {
     langBtn: 'தமிழ்',
-    badge: 'Civic Transit & Traffic Workspace',
+    badge: 'Chennai Transit Nearby',
     tabs: { audit: 'Ward Audit', table: '200-Ward Table', live: 'Live Ops', transit: 'Lines & Stations' },
     views: { '2d': '🗺 2D Map', '3d-city': '🏙 3D Buildings', '3d-hub': '🏛 3D Hubs' },
     sidebarWards: 'Wards',
@@ -1618,7 +1632,7 @@ const CIVIC_I18N = {
     receiptsSum: 'Data sources & receipts',
     tableScopeNote: 'Click any column header to sort, select a ward to inspect on map, or export filtered rows for reports.',
     tableSearchPh: 'Filter ward, zone, locality…',
-    tableCols: ['Ward #', 'Zone', 'Localities', 'Area (km²)', 'Frequent (≥4/hr)', 'Any Transit', 'Wait-Time Gap', 'AM→Eve Drop', 'Status', 'Actions'],
+    tableCols: ['Ward #', 'Zone', 'Localities / Key Stops', 'Area (km²)', 'Frequent (≥4/hr)', 'Any Transit', 'Wait-Time Gap', 'AM→Eve Drop', 'Status', 'Actions'],
     liveOpsSummary: 'Real-time MTC bus GPS, live stop-to-stop road speeds, and Greater Chennai Traffic Police alerts (via Reclaim City open APIs).',
     liveBusSearchPh: 'Filter bus route (e.g. 21G, V51, M70)…',
     liveSlowCols: ['Corridor (From → To)', 'Speed Now', 'Typical', 'Slowdown', 'Buses/hr', 'Map'],
@@ -1634,7 +1648,7 @@ const CIVIC_I18N = {
   },
   ta: {
     langBtn: 'English',
-    badge: 'சென்னை பொதுப் போக்குவரத்து & நெரிசல் தளம்',
+    badge: 'சென்னை பொதுப் போக்குவரத்து அருகில்',
     tabs: { audit: 'வார்டு தணிக்கை', table: '200 வார்டு அட்டவணை', live: 'நேரடி நிலை', transit: 'வழித்தடங்கள் & நிறுத்தங்கள்' },
     views: { '2d': '🗺 2D வரைபடம்', '3d-city': '🏙 3D கட்டிடங்கள்', '3d-hub': '🏛 3D மையங்கள்' },
     sidebarWards: 'வார்டுகள்',
@@ -1678,7 +1692,7 @@ const CIVIC_I18N = {
     receiptsSum: 'தரவு மூலங்கள் & சான்றுகள்',
     tableScopeNote: 'வரிசையாக்க நெடுவரிசையைத் தட்டவும், வரைபடத்தில் பார்க்க வார்டைத் தேர்வு செய்யவும் அல்லது CSV பதிவிறக்கவும்.',
     tableSearchPh: 'வார்டு, மண்டலம், பகுதியை வடிகட்டு…',
-    tableCols: ['வார்டு #', 'மண்டலம்', 'பகுதிகள்', 'பரப்பு (கி.மீ²)', 'அடிக்கடி (≥4/மணி)', 'ஏதேனும் சேவை', 'காத்திருப்பு இடைவெளி', 'காலை→இரவு சரிவு', 'நிலை', 'செயல்கள்'],
+    tableCols: ['வார்டு #', 'மண்டலம்', 'பகுதிகள் / முக்கிய நிறுத்தங்கள்', 'பரப்பு (கி.மீ²)', 'அடிக்கடி (≥4/மணி)', 'ஏதேனும் சேவை', 'காத்திருப்பு இடைவெளி', 'காலை→இரவு சரிவு', 'நிலை', 'செயல்கள்'],
     liveOpsSummary: 'நேரடி MTC பேருந்து GPS, சாலை வேகம் மற்றும் சென்னை போக்குவரத்து காவல்துறை எச்சரிக்கைகள் (Reclaim City திறந்த API).',
     liveBusSearchPh: 'பேருந்து எண் தேடு (எ.கா. 21G, V51, M70)…',
     liveSlowCols: ['சாலை (தொடக்கம் → முடிவு)', 'தற்போதைய வேகம்', 'வழக்கம்', 'வேகக் குறைவு', 'பேருந்து/மணி', 'வரைபடம்'],
