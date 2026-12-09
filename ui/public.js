@@ -52,9 +52,6 @@ window.getPublicTransitRouteByShortName = async function(query) {
 function escapeText(value) {return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function setupPublicUI() {
   configureBasemapOptions(document.getElementById('basemap-select'));
-  const scope=document.createElement('details');scope.innerHTML='<summary>Service window & calendar</summary>';
-  scope.append(document.getElementById('window-select').parentElement,document.getElementById('cal-select').parentElement);
-  document.querySelector('.controls>.segmented').after(scope);
   document.getElementById('guideBtn').onclick=()=>{const guide=document.getElementById('metric-guide');guide.hidden=!guide.hidden;document.getElementById('guideBtn').setAttribute('aria-expanded',String(!guide.hidden));};
   const zones=new Map(state.wardsData.wards.map(w=>[w.zone_no,w.zone_name]));
   const tableZoneSel=document.getElementById('tableZoneFilter');
@@ -1572,7 +1569,11 @@ const CIVIC_I18N = {
     expandSidebar: '☰ Explore Wards',
     searchLbl: 'Search Ward or Locality (English / தமிழ்)',
     searchPh: 'e.g. Ward 136, வேளச்சேரி, Adyar...',
-    presetsSum: 'Quick Area Presets (English + தமிழ்)',
+    windowLbl: 'Time of Day',
+    radiusLbl: 'Walking Distance',
+    presetsSum: 'Featured Corridors (5)',
+    presetsHint: 'Jump the map to 5 key Chennai transit corridors:',
+    auditSum: 'Advanced: Timetable Scope (Audit)',
     filterAll: 'All',
     filterUnder: 'Underserved <60%',
     filterGap: 'Gap ≥15%',
@@ -1614,7 +1615,11 @@ const CIVIC_I18N = {
     expandSidebar: '☰ வார்டுகள்',
     searchLbl: 'வார்டு அல்லது பகுதியைத் தேடுங்கள் (English / தமிழ்)',
     searchPh: 'எ.கா. Ward 136, வேளச்சேரி, அடையாறு...',
-    presetsSum: 'முக்கிய பகுதிகள் (English + தமிழ்)',
+    windowLbl: 'பயண நேரம்',
+    radiusLbl: 'நடை தூரம்',
+    presetsSum: 'முக்கிய வழித்தடங்கள் (5)',
+    presetsHint: 'சென்னையின் 5 முக்கிய வழித்தடங்களுக்கு வரைபடத்தை நகர்த்தவும்:',
+    auditSum: 'மேம்பட்டது: கால அட்டவணை வரம்பு',
     filterAll: 'அனைத்தும்',
     filterUnder: 'குறைந்த சேவை <60%',
     filterGap: 'இடைவெளி ≥15%',
@@ -1668,7 +1673,12 @@ function applyCivicLang(lang) {
   const ex = document.getElementById('expandSidebarBtn'); if (ex) ex.textContent = t.expandSidebar;
   const sl = document.querySelector('label[for="search-input"]'); if (sl) sl.textContent = t.searchLbl;
   const si = document.getElementById('search-input'); if (si) si.placeholder = t.searchPh;
+  const wl = document.querySelector('label[for="window-select"]'); if (wl) wl.textContent = t.windowLbl;
+  const rl2 = document.querySelector('label[for="radius-select"]'); if (rl2) rl2.textContent = t.radiusLbl;
   const ps = document.querySelector('.presets-drawer > summary'); if (ps) ps.textContent = t.presetsSum;
+  const ph = document.querySelector('.presets-hint'); if (ph) ph.textContent = t.presetsHint;
+  const as = document.querySelector('.audit-drawer > summary'); if (as) as.textContent = t.auditSum;
+  if (typeof renderSearchStatus === 'function' && Array.isArray(state.lastMatchedWards)) renderSearchStatus(state.lastMatchedWards);
   const fa = document.querySelector('[data-ward-filter="all"]'); if (fa) fa.textContent = t.filterAll;
   const fu = document.querySelector('[data-ward-filter="underserved"]'); if (fu) fu.textContent = t.filterUnder;
   const fg = document.querySelector('[data-ward-filter="gap"]'); if (fg) fg.textContent = t.filterGap;
