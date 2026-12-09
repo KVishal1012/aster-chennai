@@ -79,6 +79,7 @@ header.app-header {
 }
 .civic-nav button:hover { color: var(--text); }
 .civic-nav button[aria-pressed="true"] { background: var(--accent); color: #ffffff; }
+.feedback-link { text-decoration: none; display: inline-flex; align-items: center; }
 
 .guide-popover {
   background: var(--glass-strong);
@@ -574,6 +575,9 @@ header.app-header {
 /* Mobile Stacked Canvas + Bottom Sheet Inspector (< 860px) */
 @media (max-width: 859px) {
   body { height: auto; overflow: auto; }
+  .header-actions { flex-wrap: wrap; gap: 5px; }
+  .civic-nav { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .civic-nav::-webkit-scrollbar { display: none; }
   .layout {
     display: flex;
     flex-direction: column;
@@ -623,9 +627,9 @@ header.app-header {
   }
   #map-wrap.is-3d { min-height: 440px; height: auto; }
   #map-wrap.is-3d #map3dContainer { padding: 0 !important; }
-  .map-tools { position: static; width: 100%; }
+  .map-tools { position: static; width: 100%; flex-wrap: wrap; gap: 6px; }
   .layers-content { top: calc(100% + 6px); bottom: auto; }
-  #liveTrafficStatus { position: static; max-width: none; }
+  #liveTrafficStatus { position: static; max-width: 100%; word-break: break-word; }
   .legend-bar { position: static; flex-wrap: wrap; gap: 6px 10px; }
   .leaflet-bottom.leaflet-right { bottom: 8px; right: 6px; }
   .inspector {
@@ -637,6 +641,9 @@ header.app-header {
     width: 100%;
     max-width: 100%;
     max-height: 74dvh;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     border-radius: 18px 18px 0 0;
     z-index: 1500;
     box-shadow: 0 -14px 36px rgba(2, 6, 23, 0.55);
@@ -649,6 +656,9 @@ header.app-header {
     background: var(--glass-border);
     margin: 0 auto 10px;
   }
+}
+@media (max-width: 420px) {
+  .scope-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .workspace-actions { width: 100%; }

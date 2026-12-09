@@ -29,7 +29,7 @@ from shapely.geometry import Point, shape
 from shapely.ops import transform as shapely_transform
 
 from public.collect_reliability_archive import empty_archive
-from public.pwa_assets import render_aster_icon_png, render_service_worker_js
+from public.pwa_assets import render_aster_icon_png, render_og_preview_png, render_service_worker_js
 from public.transit_catalog import build_transit_catalog, compact_transit_catalog
 from core.boundary_check import check_public_build
 from core.contracts import CityConfig, load_city_config, sha256_file
@@ -167,7 +167,12 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
   <meta property="og:title" content="ASTER Public · {display_name} ({display_name_local}) Transit Explorer" />
   <meta property="og:description" content="200-ward transit walk-access audit, live road-calibrated MTC buses, and civic advocacy explorer for Chennai." />
   <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary" />
+  <meta property="og:image" content="__OG_IMAGE_URL__" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="ASTER Public Chennai — 200-Ward Transit Walk-Access Map &amp; Live MTC Bus Explorer" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="__OG_IMAGE_URL__" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -176,8 +181,17 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
   <meta name="aster-hub3d-src" content="./assets/hub3d.js" />
   <title>ASTER Public · {display_name} ({display_name_local})</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';s.integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';s.crossOrigin='';document.head.appendChild(s);"></script>
+  <script>
+    window.va = window.va || function () {{ (window.vaq = window.vaq || []).push(arguments); }};
+    if (!['localhost', '127.0.0.1'].includes(location.hostname) && !location.hostname.endsWith('.github.io')) {{
+      var vaScript = document.createElement('script');
+      vaScript.defer = true;
+      vaScript.src = '/_vercel/insights/script.js';
+      document.head.appendChild(vaScript);
+    }}
+  </script>
   <style>
     :root {{
       --bg: #0f172a;
@@ -464,7 +478,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       <button type="button" data-civic-tab="live" aria-pressed="false">Live Ops</button>
       <button type="button" data-civic-tab="transit" aria-pressed="false">Lines &amp; Stations</button>
     </nav>
-    <div class="header-actions"><button id="langToggle" class="brief-btn" type="button" aria-label="Switch language between English and Tamil">தமிழ்</button><button id="themeToggle" class="brief-btn" aria-label="Toggle light or dark theme">☀ Light</button><button id="guideBtn" class="brief-btn" aria-controls="metric-guide" aria-expanded="false">? Methodology</button></div>
+    <div class="header-actions"><button id="langToggle" class="brief-btn" type="button" aria-label="Switch language between English and Tamil">தமிழ்</button><button id="themeToggle" class="brief-btn" aria-label="Toggle light or dark theme">☀ Light</button><button id="guideBtn" class="brief-btn" aria-controls="metric-guide" aria-expanded="false">? Methodology</button><a id="feedbackLink" class="brief-btn feedback-link" href="https://github.com/KVishal1012/aster-chennai/issues/new?labels=public-feedback&amp;title=ASTER+Chennai+Feedback%3A+" target="_blank" rel="noopener noreferrer" title="Report a data issue, locality spelling, or UI bug">💬 Feedback</a></div>
   </header>
 
   <div class="guide-box guide-popover" id="metric-guide" hidden>
@@ -475,6 +489,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       <div class="guide-item"><strong>Long waits:</strong> Places that <em>have</em> a stop nearby, but riders still wait <strong>more than 15 minutes</strong> between buses or trains.</div>
       <div class="guide-item"><strong>Live buses &amp; traffic:</strong> Turn on <strong>Live buses</strong> or <strong>Live traffic</strong> (or open <strong>Live Ops</strong>) to track MTC buses on the road right now, check arrival times at stops, or print a 1-page summary for your area.</div>
     </div>
+    <p style="margin:8px 0 0;font-size:11.5px;color:var(--muted);">Spotted a missing stop, locality spelling, or bug? <a id="guideFeedbackLink" href="https://github.com/KVishal1012/aster-chennai/issues/new?labels=public-feedback&amp;title=ASTER+Chennai+Feedback%3A+" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">Report an issue on GitHub</a>.</p>
     <details style="margin-top:10px;font-size:11.5px;color:var(--muted);">
       <summary style="cursor:pointer;">Data &amp; technical notes</summary>
       <div class="disclosure" id="disclosure-banner" style="margin:6px 0 0;">
@@ -1617,6 +1632,10 @@ def build_public_dist(
         (dist_dir / "assets" / png_name).write_bytes(png_bytes)
         asset_hashes[png_name] = hashlib.sha256(png_bytes).hexdigest()[:8]
 
+    og_bytes = render_og_preview_png(wards_out)
+    (dist_dir / "assets" / "og-preview.png").write_bytes(og_bytes)
+    asset_hashes["og-preview.png"] = hashlib.sha256(og_bytes).hexdigest()[:8]
+
     pwa_manifest = {
         "name": f"ASTER Public · {cfg.display_name} ({display_name_local})",
         "short_name": f"ASTER {cfg.display_name}",
@@ -1662,6 +1681,18 @@ def build_public_dist(
     )
     for asset_name, short_sha in asset_hashes.items():
         index_html = index_html.replace(f"./assets/{asset_name}", f"./assets/{asset_name}?v={short_sha}")
+    raw_site_url = (
+        os.environ.get("ASTER_PUBLIC_SITE_URL")
+        or os.environ.get("VERCEL_PROJECT_PRODUCTION_URL")
+        or os.environ.get("VERCEL_URL")
+        or ""
+    ).strip().rstrip("/")
+    if raw_site_url:
+        base_url = raw_site_url if raw_site_url.startswith(("http://", "https://")) else f"https://{raw_site_url}"
+        og_image_url = f"{base_url}/assets/og-preview.png?v={asset_hashes['og-preview.png']}"
+    else:
+        og_image_url = f"./assets/og-preview.png?v={asset_hashes['og-preview.png']}"
+    index_html = index_html.replace("__OG_IMAGE_URL__", og_image_url)
     (dist_dir / "index.html").write_text(index_html, encoding="utf-8")
 
     transit_catalog = build_transit_catalog(qualified_dir)

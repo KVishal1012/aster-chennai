@@ -239,15 +239,28 @@ function renderWardInspector(ward) {
   document.title = `Ward ${ward.ward_no} (${ward.zone_name}) · ${Number(m.frequent_service_area_pct||0).toFixed(1)}% Frequent — ASTER Chennai`;
   const el=document.getElementById('wardInspector');
   el.hidden=false;
+  const ta = typeof civicLang !== 'undefined' && civicLang === 'ta';
   const hasPop = m.frequent_service_pop_pct != null && Number.isFinite(Number(m.frequent_service_pop_pct));
-  const popMetricHtml = hasPop ? metricBar('Residents Frequent (2025 est.)', m.frequent_service_pop_pct) : '';
+  const popMetricHtml = hasPop ? metricBar(ta ? 'மக்கள் அணுகல் (2025 மதிப்பீடு)' : 'Residents Frequent (2025 est.)', m.frequent_service_pop_pct) : '';
   const popSubHtml = ward.population_modelled != null
-    ? ` · ~${Math.round(Number(ward.population_modelled)).toLocaleString()} residents (2025 WorldPop)`
+    ? (ta
+      ? ` · ~${Math.round(Number(ward.population_modelled)).toLocaleString()} மக்கள் (2025 WorldPop)`
+      : ` · ~${Math.round(Number(ward.population_modelled)).toLocaleString()} residents (2025 WorldPop)`)
     : '';
   const footExtra = hasPop
-    ? ' Resident coverage uses modelled 2025 WorldPop 100 m estimates (CC-BY-4.0); not an official census count.'
+    ? (ta
+      ? ' மக்கள் தொகை அணுகல் 2025 WorldPop 100 மீ மதிப்பீட்டைப் பயன்படுத்துகிறது (CC-BY-4.0); அதிகாரப்பூர்வ கணக்கெடுப்பு அல்ல.'
+      : ' Resident coverage uses modelled 2025 WorldPop 100 m estimates (CC-BY-4.0); not an official census count.')
     : '';
-  el.innerHTML=`<div class="sheet-handle" aria-hidden="true"></div><div class="inspector-head"><div class="inspector-title-row"><h3>Ward ${ward.ward_no} · ${escapeText(ward.zone_name)}</h3><span class="ward-tier-badge ${grade.tone}">${grade.tier}</span></div><div class="inspector-head-actions"><button class="brief-btn btn-primary" id="inspectorPrint">🖨 Print Brief</button><button class="brief-btn" id="closeInspector" aria-label="Close ward inspector">×</button></div></div><p class="inspector-takeaway">${grade.summary}</p><div class="inspector-metrics">${metricBar('Frequent (≥4/hr) · ≤15 min wait',m.frequent_service_area_pct)}${metricBar('Any Transit · within walk',m.any_service_area_pct)}${metricBar('Wait-Time Gap · waits >15 min',gap)}${popMetricHtml}<div class="metric inspector-area-card"><div class="metric-label"><span>Area &amp; Modes</span><strong class="tabular-num">${Number(ward.area_km2||0).toFixed(2)} km²${popSubHtml}</strong></div><small id="wardModes">Loading scheduled modes…</small></div></div><div id="wardLiveTraffic" style="margin-top:6px;"></div><div class="inspector-action-row"><button class="brief-btn" id="inspectorCopyMemo" type="button">📋 Copy MTC/CUMTA Memo</button><button class="brief-btn" id="inspectorCopyLink" type="button">🔗 Copy Share Link</button><button class="brief-btn" id="inspectorCompare" type="button">⚖ Compare Ward</button><span id="inspectorToast" class="copy-toast" role="status"></span></div><p class="item-sub inspector-footnote">Land-area coverage from official static GTFS timetables (straight-line walk zone; not live arrivals).${footExtra}</p>`;
+  const lblFreqBar = ta ? 'அடிக்கடி (≥4/மணி) · ≤15 நிமி காத்திருப்பு' : 'Frequent (≥4/hr) · ≤15 min wait';
+  const lblAnyBar = ta ? 'ஏதேனும் சேவை · நடை தூரத்தில்' : 'Any Transit · within walk';
+  const lblGapBar = ta ? 'காத்திருப்பு இடைவெளி · >15 நிமி காத்திருப்பு' : 'Wait-Time Gap · waits >15 min';
+  const lblAreaModes = ta ? 'பரப்பு &amp; சேவைகள்' : 'Area &amp; Modes';
+  const lblLoadingModes = ta ? 'திட்டமிட்ட சேவைகள் ஏற்றப்படுகிறது…' : 'Loading scheduled modes…';
+  const lblFootNote = ta
+    ? 'அதிகாரப்பூர்வ GTFS கால அட்டவணையிலிருந்து நிலப்பரப்பு அணுகல் (நேரடி வருகை அல்ல).'
+    : 'Land-area coverage from official static GTFS timetables (straight-line walk zone; not live arrivals).';
+  el.innerHTML=`<div class="sheet-handle" aria-hidden="true"></div><div class="inspector-head"><div class="inspector-title-row"><h3>${ta ? 'வார்டு' : 'Ward'} ${ward.ward_no} · ${escapeText(ward.zone_name)}</h3><span class="ward-tier-badge ${grade.tone}">${grade.tier}</span></div><div class="inspector-head-actions"><button class="brief-btn btn-primary" id="inspectorPrint">${ta ? '🖨 வார்டு அறிக்கை' : '🖨 Print Brief'}</button><button class="brief-btn" id="closeInspector" aria-label="Close ward inspector">×</button></div></div><p class="inspector-takeaway">${grade.summary}</p><div class="inspector-metrics">${metricBar(lblFreqBar,m.frequent_service_area_pct)}${metricBar(lblAnyBar,m.any_service_area_pct)}${metricBar(lblGapBar,gap)}${popMetricHtml}<div class="metric inspector-area-card"><div class="metric-label"><span>${lblAreaModes}</span><strong class="tabular-num">${Number(ward.area_km2||0).toFixed(2)} ${ta ? 'கி.மீ²' : 'km²'}${popSubHtml}</strong></div><small id="wardModes">${lblLoadingModes}</small></div></div><div id="wardLiveTraffic" style="margin-top:6px;"></div><div class="inspector-action-row"><button class="brief-btn" id="inspectorCopyMemo" type="button">📋 Copy MTC/CUMTA Memo</button><button class="brief-btn" id="inspectorCopyLink" type="button">🔗 Copy Share Link</button><button class="brief-btn" id="inspectorCompare" type="button">⚖ Compare Ward</button><span id="inspectorToast" class="copy-toast" role="status"></span></div><p class="item-sub inspector-footnote">${lblFootNote}${footExtra}</p>`;
   if(typeof window.loadWardLiveTraffic==='function')window.loadWardLiveTraffic(ward.geometry,document.getElementById('wardLiveTraffic'));
   loadReliabilityArchive().catch(()=>null);
   if(typeof civicLang!=='undefined'&&civicLang==='ta')applyCivicLang('ta');
@@ -300,8 +313,10 @@ function renderWardInspector(ward) {
   loadTransitCatalog().then(()=>{
     if(state.selectedWardNo!==ward.ward_no||state.windowId!==windowId||state.calMode!==calMode)return;
     const modes=transitCatalog.stops.filter(s=>(s.windows?.[calMode]?.[windowId]?.length||0)>0&&pointInWard(s.lon,s.lat,ward.geometry)).flatMap(s=>s.windows[calMode][windowId]);
-    document.getElementById('wardModes').textContent=`Modes in ward: ${modeNames(modes)||'None in this window'}`;
-  }).catch(()=>{if(document.getElementById('wardModes'))document.getElementById('wardModes').textContent='Mode detail unavailable.';});
+    const modePrefix = (typeof civicLang !== 'undefined' && civicLang === 'ta') ? 'வார்டில் உள்ள சேவைகள்:' : 'Modes in ward:';
+    const modeNone = (typeof civicLang !== 'undefined' && civicLang === 'ta') ? 'இந்த நேரத்தில் சேவை இல்லை' : 'None in this window';
+    document.getElementById('wardModes').textContent=`${modePrefix} ${modeNames(modes)||modeNone}`;
+  }).catch(()=>{if(document.getElementById('wardModes'))document.getElementById('wardModes').textContent=(typeof civicLang !== 'undefined' && civicLang === 'ta') ? 'சேவை விவரம் கிடைக்கவில்லை.' : 'Mode detail unavailable.';});
   if(activePublicViewMode==='2d'&&leafMap){leafMap.invalidateSize();const layer=wardsGeoLayer?.getLayers().find(l=>l.feature.properties.ward_no===ward.ward_no);if(layer)leafMap.fitBounds(layer.getBounds(),{padding:[30,30],maxZoom:15});}
   if(activePublicViewMode==='3d-city'&&window.AsterMap3D&&typeof window.AsterMap3D.flyToLocation==='function'&&ward.geometry){
     let minLon=Infinity,maxLon=-Infinity,minLat=Infinity,maxLat=-Infinity;
@@ -1598,6 +1613,20 @@ const CIVIC_I18N = {
     refreshLive: '↻ Refresh Live Data',
     exportBneck: '⬇ Export Bottlenecks CSV',
     guideBtn: '? Methodology',
+    feedbackLink: '💬 Feedback',
+    purposeSum: 'How to use for civic work',
+    receiptsSum: 'Data sources & receipts',
+    tableScopeNote: 'Click any column header to sort, select a ward to inspect on map, or export filtered rows for reports.',
+    tableSearchPh: 'Filter ward, zone, locality…',
+    tableCols: ['Ward #', 'Zone', 'Localities', 'Area (km²)', 'Frequent (≥4/hr)', 'Any Transit', 'Wait-Time Gap', 'AM→Eve Drop', 'Status', 'Actions'],
+    liveOpsSummary: 'Real-time MTC bus GPS, live stop-to-stop road speeds, and Greater Chennai Traffic Police alerts (via Reclaim City open APIs).',
+    liveBusSearchPh: 'Filter bus route (e.g. 21G, V51, M70)…',
+    liveSlowCols: ['Corridor (From → To)', 'Speed Now', 'Typical', 'Slowdown', 'Buses/hr', 'Map'],
+    liveBusCols: ['Route', 'Bus ID', 'Status / Delay', 'Next Stop ETA', 'Map'],
+    transitQueryLbl: 'Find line, station or stop code',
+    transitQueryPh: 'South Line, TBM, Blue, 29A…',
+    transitModeLbl: 'Mode',
+    transitCorridorLbl: 'Corridor filter',
     printBrief: '🖨 Print Brief',
     copyMemo: '📋 Copy MTC/CUMTA Memo',
     copyLink: '🔗 Copy Share Link',
@@ -1644,6 +1673,20 @@ const CIVIC_I18N = {
     refreshLive: '↻ புதுப்பிக்கவும்',
     exportBneck: '⬇ நெரிசல் CSV',
     guideBtn: '? வழிமுறை',
+    feedbackLink: '💬 கருத்து',
+    purposeSum: 'குடிமைப் பணிக்கு பயன்படுத்தும் முறை',
+    receiptsSum: 'தரவு மூலங்கள் & சான்றுகள்',
+    tableScopeNote: 'வரிசையாக்க நெடுவரிசையைத் தட்டவும், வரைபடத்தில் பார்க்க வார்டைத் தேர்வு செய்யவும் அல்லது CSV பதிவிறக்கவும்.',
+    tableSearchPh: 'வார்டு, மண்டலம், பகுதியை வடிகட்டு…',
+    tableCols: ['வார்டு #', 'மண்டலம்', 'பகுதிகள்', 'பரப்பு (கி.மீ²)', 'அடிக்கடி (≥4/மணி)', 'ஏதேனும் சேவை', 'காத்திருப்பு இடைவெளி', 'காலை→இரவு சரிவு', 'நிலை', 'செயல்கள்'],
+    liveOpsSummary: 'நேரடி MTC பேருந்து GPS, சாலை வேகம் மற்றும் சென்னை போக்குவரத்து காவல்துறை எச்சரிக்கைகள் (Reclaim City திறந்த API).',
+    liveBusSearchPh: 'பேருந்து எண் தேடு (எ.கா. 21G, V51, M70)…',
+    liveSlowCols: ['சாலை (தொடக்கம் → முடிவு)', 'தற்போதைய வேகம்', 'வழக்கம்', 'வேகக் குறைவு', 'பேருந்து/மணி', 'வரைபடம்'],
+    liveBusCols: ['வழித்தடம்', 'பேருந்து எண்', 'நிலை / தாமதம்', 'அடுத்த நிறுத்த நேரம்', 'வரைபடம்'],
+    transitQueryLbl: 'வழித்தடம், நிலையம் அல்லது நிறுத்தக் குறியீடு',
+    transitQueryPh: 'எ.கா. South Line, TBM, Blue, 29A…',
+    transitModeLbl: 'போக்குவரத்து வகை',
+    transitCorridorLbl: 'வழித்தட வடிகட்டி',
     printBrief: '🖨 வார்டு அறிக்கை',
     copyMemo: '📋 MTC/CUMTA மனு நகல்',
     copyLink: '🔗 இணைப்பு நகல்',
@@ -1662,6 +1705,35 @@ function applyCivicLang(lang) {
   if (badge) badge.textContent = t.badge;
   const gb = document.getElementById('guideBtn');
   if (gb) gb.textContent = t.guideBtn;
+  const fl = document.getElementById('feedbackLink');
+  if (fl) fl.textContent = t.feedbackLink;
+  const pur = document.querySelector('.purpose-card > summary');
+  if (pur) pur.textContent = t.purposeSum;
+  const rcp = document.getElementById('receipts-panel')?.parentElement?.querySelector('summary');
+  if (rcp) rcp.textContent = t.receiptsSum;
+  const tsn = document.getElementById('tableScopeNote');
+  if (tsn) tsn.textContent = t.tableScopeNote;
+  const tsInp = document.getElementById('tableSearch');
+  if (tsInp) tsInp.placeholder = t.tableSearchPh;
+  document.querySelectorAll('#wardsDataTable thead th').forEach((th, idx) => {
+    if (t.tableCols[idx]) {
+      th.dataset.baseLabel = t.tableCols[idx];
+      th.textContent = (typeof tableSortCol !== 'undefined' && th.dataset.sortCol === tableSortCol)
+        ? `${t.tableCols[idx]} ${tableSortAsc ? '▲' : '▼'}`
+        : t.tableCols[idx];
+    }
+  });
+  const los = document.getElementById('liveOpsSummary');
+  if (los && !los.textContent.startsWith('Live snapshot')) los.textContent = t.liveOpsSummary;
+  const lbs = document.getElementById('liveBusSearch');
+  if (lbs) lbs.placeholder = t.liveBusSearchPh;
+  const livePanelsEl = document.querySelectorAll('#liveStage .live-panel');
+  if (livePanelsEl[0]) livePanelsEl[0].querySelectorAll('thead th').forEach((th, idx) => { if (t.liveSlowCols[idx]) th.textContent = t.liveSlowCols[idx]; });
+  if (livePanelsEl[1]) livePanelsEl[1].querySelectorAll('thead th').forEach((th, idx) => { if (t.liveBusCols[idx]) th.textContent = t.liveBusCols[idx]; });
+  const tql = document.querySelector('label[for="transitQuery"]'); if (tql) tql.textContent = t.transitQueryLbl;
+  const tqi = document.getElementById('transitQuery'); if (tqi) tqi.placeholder = t.transitQueryPh;
+  const tml = document.querySelector('label[for="transitMode"]'); if (tml) tml.textContent = t.transitModeLbl;
+  const tcl = document.querySelector('label[for="transitCorridor"]'); if (tcl) tcl.textContent = t.transitCorridorLbl;
   document.querySelectorAll('[data-civic-tab]').forEach((b) => {
     const k = b.dataset.civicTab;
     if (t.tabs[k]) b.textContent = t.tabs[k];

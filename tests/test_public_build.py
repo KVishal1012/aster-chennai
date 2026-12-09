@@ -552,6 +552,20 @@ class PublicBuildTests(unittest.TestCase):
             self.assertIn("திட்டமிடப்பட்ட மெட்ரோ கட்டம் 2", app_js)
             self.assertIn("toggleOuterCma", app_js)
             self.assertIn("togglePlannedMetro", app_js)
+            self.assertIn("வார்டு, மண்டலம், பகுதியை வடிகட்டு", app_js)
+
+            index_html = (dist_dir / "index.html").read_text(encoding="utf-8")
+            self.assertIn('property="og:image"', index_html)
+            self.assertIn('name="twitter:card" content="summary_large_image"', index_html)
+            self.assertIn('integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="', index_html)
+            self.assertIn('id="feedbackLink"', index_html)
+            self.assertIn('/_vercel/insights/script.js', index_html)
+
+            og_png = (dist_dir / "assets" / "og-preview.png").read_bytes()
+            self.assertTrue(og_png.startswith(b"\x89PNG\r\n\x1a\n"))
+            import struct
+            ihdr_w, ihdr_h = struct.unpack(">II", og_png[16:24])
+            self.assertEqual((ihdr_w, ihdr_h), (1200, 630))
 
 
 if __name__ == "__main__":
