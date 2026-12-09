@@ -88,6 +88,20 @@ function setupPublicUI() {
     if(route)showPublicRoute(route.dataset.transitRoute);
     if(stop)plotPublicStops([stop.dataset.transitStop]);
   };
+  document.getElementById('collapseSidebarBtn')?.addEventListener('click',()=>{
+    const main=document.getElementById('civicMain');
+    const exp=document.getElementById('expandSidebarBtn');
+    if(main)main.classList.add('sidebar-collapsed');
+    if(exp)exp.hidden=false;
+    setTimeout(()=>{leafMap?.invalidateSize();resizePublic3dView();},230);
+  });
+  document.getElementById('expandSidebarBtn')?.addEventListener('click',()=>{
+    const main=document.getElementById('civicMain');
+    const exp=document.getElementById('expandSidebarBtn');
+    if(main)main.classList.remove('sidebar-collapsed');
+    if(exp)exp.hidden=true;
+    setTimeout(()=>{leafMap?.invalidateSize();resizePublic3dView();},230);
+  });
   if(typeof initCivicPortal==='function')initCivicPortal();
 }
 function hydrateTransitCatalog(raw) {
@@ -236,7 +250,7 @@ function renderWardInspector(ward) {
   const footExtra = hasPop
     ? ' Resident coverage uses modelled 2025 WorldPop 100 m estimates (CC-BY-4.0); not an official census count.'
     : '';
-  el.innerHTML=`<div class="inspector-head"><div class="inspector-title-row"><h3>Ward ${ward.ward_no} · ${escapeText(ward.zone_name)}</h3><span class="ward-tier-badge ${grade.tone}">${grade.tier}</span></div><div class="inspector-head-actions"><button class="brief-btn" id="inspectorPrint">🖨 Print Brief</button><button class="brief-btn" id="closeInspector" aria-label="Close ward inspector">×</button></div></div><p class="inspector-takeaway">${grade.summary}</p><div class="inspector-metrics">${metricBar('Frequent (≥4/hr) · ≤15 min wait',m.frequent_service_area_pct)}${metricBar('Any Transit · within walk',m.any_service_area_pct)}${metricBar('Wait-Time Gap · waits >15 min',gap)}${popMetricHtml}<div class="metric inspector-area-card"><div class="metric-label"><span>Area &amp; Modes</span><strong>${Number(ward.area_km2||0).toFixed(2)} km²${popSubHtml}</strong></div><small id="wardModes">Loading scheduled modes…</small></div></div><div id="wardLiveTraffic" style="margin-top:6px;"></div><div class="inspector-action-row"><button class="brief-btn" id="inspectorCopyMemo" type="button">📋 Copy MTC/CUMTA Memo</button><button class="brief-btn" id="inspectorCopyLink" type="button">🔗 Copy Share Link</button><button class="brief-btn" id="inspectorCompare" type="button">⚖ Compare Ward</button><span id="inspectorToast" class="copy-toast" role="status"></span></div><p class="item-sub inspector-footnote">Land-area coverage from official static GTFS timetables (straight-line walk zone; not live arrivals).${footExtra}</p>`;
+  el.innerHTML=`<div class="sheet-handle" aria-hidden="true"></div><div class="inspector-head"><div class="inspector-title-row"><h3>Ward ${ward.ward_no} · ${escapeText(ward.zone_name)}</h3><span class="ward-tier-badge ${grade.tone}">${grade.tier}</span></div><div class="inspector-head-actions"><button class="brief-btn btn-primary" id="inspectorPrint">🖨 Print Brief</button><button class="brief-btn" id="closeInspector" aria-label="Close ward inspector">×</button></div></div><p class="inspector-takeaway">${grade.summary}</p><div class="inspector-metrics">${metricBar('Frequent (≥4/hr) · ≤15 min wait',m.frequent_service_area_pct)}${metricBar('Any Transit · within walk',m.any_service_area_pct)}${metricBar('Wait-Time Gap · waits >15 min',gap)}${popMetricHtml}<div class="metric inspector-area-card"><div class="metric-label"><span>Area &amp; Modes</span><strong class="tabular-num">${Number(ward.area_km2||0).toFixed(2)} km²${popSubHtml}</strong></div><small id="wardModes">Loading scheduled modes…</small></div></div><div id="wardLiveTraffic" style="margin-top:6px;"></div><div class="inspector-action-row"><button class="brief-btn" id="inspectorCopyMemo" type="button">📋 Copy MTC/CUMTA Memo</button><button class="brief-btn" id="inspectorCopyLink" type="button">🔗 Copy Share Link</button><button class="brief-btn" id="inspectorCompare" type="button">⚖ Compare Ward</button><span id="inspectorToast" class="copy-toast" role="status"></span></div><p class="item-sub inspector-footnote">Land-area coverage from official static GTFS timetables (straight-line walk zone; not live arrivals).${footExtra}</p>`;
   if(typeof window.loadWardLiveTraffic==='function')window.loadWardLiveTraffic(ward.geometry,document.getElementById('wardLiveTraffic'));
   loadReliabilityArchive().catch(()=>null);
   if(typeof civicLang!=='undefined'&&civicLang==='ta')applyCivicLang('ta');
@@ -394,6 +408,7 @@ function setPublicViewMode(mode) {
   const saved3d = prevMode === '3d-city' && publicMap3dMounted && window.AsterMap3D?.getCameraCenter ? window.AsterMap3D.getCameraCenter() : null;
   activePublicViewMode = mode;
   document.getElementById('map-wrap')?.classList.toggle('is-3d', mode === '3d-city');
+  document.getElementById('auditStage')?.classList.toggle('is-3d', mode === '3d-city');
   const leafEl = document.getElementById('leaflet-map');
   const svgEl = document.getElementById('ward-map');
   const map3dEl = document.getElementById('map3dContainer');
@@ -1552,6 +1567,9 @@ const CIVIC_I18N = {
     views: { '2d': '🗺 2D Map', '3d-city': '🏙 3D Buildings', '3d-hub': '🏛 3D Hubs' },
     sidebarWards: 'Wards',
     sidebarTransit: 'Lines & Stations',
+    explorerTitle: 'Explore Wards',
+    collapseSidebar: '⟨ Hide',
+    expandSidebar: '☰ Explore Wards',
     searchLbl: 'Search Ward or Locality (English / தமிழ்)',
     searchPh: 'e.g. Ward 136, வேளச்சேரி, Adyar...',
     presetsSum: 'Quick Area Presets (English + தமிழ்)',
@@ -1591,6 +1609,9 @@ const CIVIC_I18N = {
     views: { '2d': '🗺 2D வரைபடம்', '3d-city': '🏙 3D கட்டிடங்கள்', '3d-hub': '🏛 3D மையங்கள்' },
     sidebarWards: 'வார்டுகள்',
     sidebarTransit: 'வழித்தடங்கள்',
+    explorerTitle: 'வார்டுகள் (200)',
+    collapseSidebar: '⟨ மறை',
+    expandSidebar: '☰ வார்டுகள்',
     searchLbl: 'வார்டு அல்லது பகுதியைத் தேடுங்கள் (English / தமிழ்)',
     searchPh: 'எ.கா. Ward 136, வேளச்சேரி, அடையாறு...',
     presetsSum: 'முக்கிய பகுதிகள் (English + தமிழ்)',
@@ -1642,6 +1663,9 @@ function applyCivicLang(lang) {
   });
   const sw = document.querySelector('[data-public-view="wards"]'); if (sw) sw.textContent = t.sidebarWards;
   const st = document.querySelector('[data-public-view="transit"]'); if (st) st.textContent = t.sidebarTransit;
+  const et = document.getElementById('explorerHeadTitle'); if (et) et.textContent = t.explorerTitle;
+  const cb = document.getElementById('collapseSidebarBtn'); if (cb) cb.textContent = t.collapseSidebar;
+  const ex = document.getElementById('expandSidebarBtn'); if (ex) ex.textContent = t.expandSidebar;
   const sl = document.querySelector('label[for="search-input"]'); if (sl) sl.textContent = t.searchLbl;
   const si = document.getElementById('search-input'); if (si) si.placeholder = t.searchPh;
   const ps = document.querySelector('.presets-drawer > summary'); if (ps) ps.textContent = t.presetsSum;

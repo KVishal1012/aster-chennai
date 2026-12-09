@@ -26,6 +26,9 @@ header.app-header { min-height:56px; height:auto; padding:8px 16px; display:flex
 .inspector-metrics { display:grid; grid-template-columns:1fr 1fr; gap:9px 18px; }
 .metric-label { display:flex; justify-content:space-between; gap:8px; font-size:12px; }
 .metric progress { width:100%; height:6px; display:block; margin-top:5px; accent-color:var(--accent); }
+.metric-track { width:100%; height:6px; border-radius:999px; background:var(--surface); overflow:hidden; margin-top:5px; border:1px solid var(--border); }
+.metric-fill { height:100%; border-radius:999px; transition:width 0.25s ease; }
+.tabular-num { font-variant-numeric:tabular-nums; }
 .metric small,.inspector .note { color:var(--muted); }
 .segmented { display:flex; gap:4px; padding:4px; background:var(--surface); border:1px solid var(--border); border-radius:10px; margin-bottom:12px; overflow:auto; flex-shrink:0; }
 .segmented button { border:0; border-radius:7px; padding:8px 10px; background:transparent; color:var(--muted); font-size:12px; white-space:nowrap; }

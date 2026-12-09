@@ -490,6 +490,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
 
   <main class="layout" id="civicMain">
     <section class="card controls" id="civicSidebar">
+      <div class="explorer-head"><strong id="explorerHeadTitle">Explore Wards</strong><button id="collapseSidebarBtn" class="brief-btn" type="button" aria-label="Hide explorer panel">⟨ Hide</button></div>
       <div class="segmented sidebar-tabs"><button data-public-view="wards" aria-pressed="true">Wards</button><button data-public-view="transit" aria-pressed="false">Lines &amp; Stations</button></div>
       <div id="publicTransit" hidden><label for="transitQuery">Find line, station or stop code</label><input id="transitQuery" type="search" placeholder="South Line, TBM, Blue, 29A…"/><label for="transitMode">Mode</label><select id="transitMode"><option value="">All modes</option><option value="MTC">MTC</option><option value="CMRL_P1">Metro</option><option value="SRR">Suburban / MRTS</option></select><label for="transitCorridor">Corridor filter</label><select id="transitCorridor"><option value="">All corridors</option><option>South Line</option><option>North Line</option><option>West Line</option><option>South West Line</option><option>MRTS Line</option><option>Blue Line (C1)</option><option>Green Line (C2)</option></select><p id="transitStatus" role="status" class="item-sub">Open this view to load qualified static transit data.</p><div id="transitResults"></div></div>
       <div id="publicWards">
@@ -543,11 +544,14 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
     </section>
 
     <section class="card workspace-stage" id="auditStage">
+      <button id="expandSidebarBtn" class="brief-btn expand-sidebar-btn" type="button" hidden>☰ Explore Wards</button>
       <div class="stage-top-bar">
-        <div id="summary-scope" class="summary-scope">Chennai-Wide Snapshot (200 GCC Wards)</div>
+        <div class="kpi-glass-strip" id="kpiGlassStrip">
+          <div id="summary-scope" class="summary-scope">Chennai-Wide Snapshot (200 GCC Wards)</div>
+          <div class="summary-grid" id="summary-grid"></div>
+        </div>
         <div class="segmented view-mode-switcher" role="group" aria-label="Map View Mode"><button id="view2dBtn" type="button" aria-pressed="true">🗺 2D Map</button><button id="view3dCityBtn" type="button" aria-pressed="false">🏙 3D Buildings</button><button id="view3dHubBtn" type="button" aria-pressed="false" hidden>🏛 3D Hubs</button></div>
       </div>
-      <div class="summary-grid" id="summary-grid"></div>
       <div class="map-tools"><button id="resetView">↺ Reset View</button><details class="layers-drawer"><summary>Map Layers</summary><div class="layers-content">      <div>
         <label for="basemap-select">Map Style</label>
         <select id="basemap-select">
@@ -867,29 +871,29 @@ function renderSummary() {
   const subPop = isTa ? "2025 WorldPop மதிப்பீடு (CC-BY-4.0); கணக்கெடுப்பு அல்ல" : "Modelled 2025 WorldPop (CC-BY-4.0); not census";
   const popKpiHtml = match.pop_frequent_pct != null
     ? `
-    <div class="stat">
+    <div class="stat" title="${subPop}">
       <div class="stat-val" style="color:${colorForPct(match.pop_frequent_pct)}">${match.pop_frequent_pct}%</div>
       <div class="stat-lbl">${lblPop}</div>
       <div class="stat-sub">${subPop}</div>
     </div>`
     : "";
   grid.innerHTML = `
-    <div class="stat">
+    <div class="stat" title="${subFreq}">
       <div class="stat-val" style="color:${freqColor}">${match.admin_area_frequent_pct}%</div>
       <div class="stat-lbl">${lblFreq}</div>
       <div class="stat-sub">${subFreq}</div>
     </div>
-    <div class="stat">
+    <div class="stat" title="${subAny}">
       <div class="stat-val">${match.admin_area_any_pct}%</div>
       <div class="stat-lbl">${lblAny}</div>
       <div class="stat-sub">${subAny}</div>
     </div>
-    <div class="stat">
+    <div class="stat" title="${subGap}">
       <div class="stat-val">${gapPct}%</div>
       <div class="stat-lbl">${lblGap}</div>
       <div class="stat-sub">${subGap}</div>
     </div>
-    <div class="stat">
+    <div class="stat" title="${subStops}">
       <div class="stat-val">${freqStops.toLocaleString()} / ${activeStops.toLocaleString()}</div>
       <div class="stat-lbl">${lblStops}</div>
       <div class="stat-sub">${subStops}</div>
@@ -950,21 +954,22 @@ function renderWardsList() {
       ? wardAssessment(m.frequent_service_area_pct, gap)
       : { tier: "", tone: "" };
     const tierHtml = grade.tier
-      ? `<span class="ward-tier-badge ${grade.tone}" style="margin-left:6px;">${grade.tier}</span>`
+      ? `<span class="ward-tier-badge ${grade.tone}">${grade.tier}</span>`
       : "";
     const locTags = (w.localities || [])
       .map((loc) => `<span class="loc-tag">${loc}</span>`)
       .join(" ");
     const locRow = locTags ? `<span class="item-locs">${locTags}</span>` : "";
     const btn = document.createElement("button");
-    btn.className = "item-btn" + (state.selectedWardNo === w.ward_no ? " active" : "");
-    btn.innerHTML = `<span class="ward-dot" style="background:${dotColor}"></span><strong>Ward ${w.ward_no}</strong> (${w.zone_name})${tierHtml}${locRow}<span class="item-sub">Frequent (≤15m): ${m.frequent_service_area_pct}% · Any Transit: ${m.any_service_area_pct}% · Wait Gap: ${gap}%</span>`;
+    btn.type = "button";
+    btn.className = "ward-card" + (state.selectedWardNo === w.ward_no ? " active" : "");
+    btn.style.setProperty("--ward-color", dotColor);
+    btn.innerHTML = `<div class="ward-card-main"><div class="ward-card-title"><strong>Ward ${w.ward_no}</strong><span class="ward-card-zone">${w.zone_name}</span>${tierHtml}</div>${locRow}<span class="item-sub">Any ${m.any_service_area_pct}% · Gap ${gap}%</span></div><div class="ward-card-pct">${m.frequent_service_area_pct}%<small>Freq</small></div>`;
     btn.onclick = () => {
       selectWard(w);
       renderAll();
     };
-    const entry=document.createElement('div'); entry.className='ward-entry'; entry.appendChild(btn);
-    const print=document.createElement('button'); print.className='brief-btn';print.textContent='Print Ward Brief';print.setAttribute('aria-label',`Print Ward ${w.ward_no} brief`); print.onclick=()=>openWardBrief(w);entry.appendChild(print);wrap.appendChild(entry);
+    wrap.appendChild(btn);
   }
   if(!wards.length)wrap.textContent='No wards match these filters.';
 }
@@ -989,7 +994,8 @@ function selectWard(ward) {
 
 function initLeafletMap() {
   if (leafMap || typeof window.L === "undefined") return;
-  leafMap = window.L.map("leaflet-map", { preferCanvas: true }).setView([13.0827, 80.2707], 11);
+  leafMap = window.L.map("leaflet-map", { preferCanvas: true, zoomControl: false }).setView([13.0827, 80.2707], 11);
+  window.L.control.zoom({ position: "bottomright" }).addTo(leafMap);
   streetTiles = window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19,
     attribution: "&copy; OpenStreetMap contributors (ODbL-1.0)",

@@ -32,9 +32,22 @@ function makeCartoLayer(mode) {
   layer.on('tileerror', () => { document.getElementById('basemapStatus').textContent = 'Basemap tiles unavailable. Choose Street, Satellite, or the offline map.'; });
   return layer;
 }
-function metricBar(label, value) {
-  const known = value != null && Number.isFinite(Number(value));
-  return `<div class="metric"><div class="metric-label"><span>${label}</span><strong>${known ? Number(value).toFixed(1)+'%' : 'Unavailable'}</strong></div>${known ? `<progress aria-label="${label}" max="100" value="${Math.max(0,Math.min(100,Number(value)))}"></progress>` : '<small>Not included in this dataset</small>'}</div>`;
+function metricBar(label, value, toneColor) {
+  const num = Number(value);
+  const known = value != null && Number.isFinite(num);
+  const pct = known ? Math.max(0, Math.min(100, num)) : 0;
+  let barColor = toneColor || '';
+  if (!barColor && known) {
+    const lowLbl = String(label || '').toLowerCase();
+    if (lowLbl.includes('gap') || lowLbl.includes('wait')) {
+      barColor = pct >= 25 ? '#fb7185' : '#f59e0b';
+    } else if (pct >= 90) barColor = '#10b981';
+    else if (pct >= 75) barColor = '#06b6d4';
+    else if (pct >= 55) barColor = '#f59e0b';
+    else if (pct >= 35) barColor = '#f97316';
+    else barColor = '#e11d48';
+  }
+  return `<div class="metric"><div class="metric-label"><span>${label}</span><strong class="tabular-num">${known ? num.toFixed(1)+'%' : 'Unavailable'}</strong></div>${known ? `<div class="metric-track" role="progressbar" aria-label="${label}" aria-valuenow="${pct.toFixed(1)}" aria-valuemin="0" aria-valuemax="100"><div class="metric-fill" style="width:${pct}%;background:${barColor};"></div></div>` : '<small>Not included in this dataset</small>'}</div>`;
 }
 configureTheme();
 function pointInWard(lon,lat,geometry) {
