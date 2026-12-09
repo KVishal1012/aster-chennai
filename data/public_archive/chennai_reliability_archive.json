@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-08T19:40:13Z",
+  "updated_utc": "2026-12-09T17:09:50Z",
   "summary": {
-    "snapshot_count": 6,
+    "snapshot_count": 7,
     "days_covered": 4,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-09 01:10 IST",
-    "avg_city_median_kmph": 24.2,
+    "last_ist": "2026-12-09 22:39 IST",
+    "avg_city_median_kmph": 23.8,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 17.5,
-    "weekday_median_kmph": 25.1,
+    "weekday_median_kmph": 24.2,
     "weekend_median_kmph": 22.5,
-    "recurring_bottlenecks_count": 3,
+    "recurring_bottlenecks_count": 4,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -45,11 +45,11 @@
       {
         "date": "2026-12-09",
         "is_weekend": false,
-        "snapshots": 1,
-        "median_kmph": 29.4,
+        "snapshots": 2,
+        "median_kmph": 25.1,
         "am_kmph": null,
         "pm_kmph": null,
-        "avg_buses": 197
+        "avg_buses": 760
       }
     ],
     "chronic_bottlenecks": [
@@ -85,6 +85,17 @@
         "avg_slowdown_pct": 77,
         "lat": 12.98036,
         "lon": 80.25263
+      },
+      {
+        "id": "chennai:3a4a043e5a|2afbce3d89",
+        "from_stop": "Kaviarasu Kannadasan Nagar B.T.",
+        "to_stop": "Manali Road Junction",
+        "appearances": 2,
+        "avg_speed_kmph": 12.3,
+        "avg_typical_kmph": 25.5,
+        "avg_slowdown_pct": 72,
+        "lat": 13.13655,
+        "lon": 80.25542
       },
       {
         "id": "chennai:40e61f3ec0|815e949573",
@@ -206,17 +217,6 @@
         "avg_slowdown_pct": 85,
         "lat": 13.16766,
         "lon": 80.20089
-      },
-      {
-        "id": "chennai:770c9837d6|8c6e80e1bb",
-        "from_stop": "Redhills Bus Terminus",
-        "to_stop": "Mondiyaman Nagar",
-        "appearances": 1,
-        "avg_speed_kmph": 3.5,
-        "avg_typical_kmph": 21.3,
-        "avg_slowdown_pct": 85,
-        "lat": 13.19741,
-        "lon": 80.18012
       }
     ]
   },
@@ -1401,6 +1401,240 @@
           "buses_hr": 6,
           "lat": 12.91857,
           "lon": 80.22984
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-09T17:00Z",
+      "captured_utc": "2026-12-09T17:09:50Z",
+      "captured_ist": "2026-12-09 22:39 IST",
+      "ist_date": "2026-12-09",
+      "ist_hour": 22,
+      "peak_period": "late_eve",
+      "city_median_kmph": 20.9,
+      "live_buses_total": 1324,
+      "live_buses_on_route": 546,
+      "active_alerts_count": 2,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:mtc8394|5b4980cfa8",
+          "from_stop": "Sri Nagar",
+          "to_stop": "Sunnambu Kolathur",
+          "speed_now": 5.1,
+          "speed_typical": 33.9,
+          "congestion": 0.85,
+          "buses_hr": 10,
+          "lat": 12.94849,
+          "lon": 80.19843
+        },
+        {
+          "id": "chennai:4426a0fbed|42ab325574",
+          "from_stop": "Maduravoyal Market",
+          "to_stop": "Vanagaram",
+          "speed_now": 4.6,
+          "speed_typical": 14.1,
+          "congestion": 0.82,
+          "buses_hr": 9,
+          "lat": 13.06153,
+          "lon": 80.16541
+        },
+        {
+          "id": "chennai:050690fb38|CHNS06795",
+          "from_stop": "Padi Lucas T.V.S.",
+          "to_stop": "Yadhava Street",
+          "speed_now": 4.8,
+          "speed_typical": 18.9,
+          "congestion": 0.79,
+          "buses_hr": 14,
+          "lat": 13.10013,
+          "lon": 80.18808
+        },
+        {
+          "id": "chennai:ff7ca036ae|9854e5e26d",
+          "from_stop": "Kasimedu Police Station",
+          "to_stop": "Kasimedu",
+          "speed_now": 4.9,
+          "speed_typical": 18.9,
+          "congestion": 0.76,
+          "buses_hr": 9,
+          "lat": 13.12505,
+          "lon": 80.29458
+        },
+        {
+          "id": "chennai:3ff1f81f64|7cd4edde90",
+          "from_stop": "Thiruvanmiyur Jayanthi Theatre",
+          "to_stop": "Thiruvanmiyur Marudeeswarar Temple",
+          "speed_now": 4.2,
+          "speed_typical": 11.2,
+          "congestion": 0.76,
+          "buses_hr": 3,
+          "lat": 12.98735,
+          "lon": 80.25954
+        },
+        {
+          "id": "chennai:7fe21d1f7c|c51842f54c",
+          "from_stop": "Perungalathur",
+          "to_stop": "Peerkankaranai Kodikambam",
+          "speed_now": 5.8,
+          "speed_typical": null,
+          "congestion": 0.75,
+          "buses_hr": 6,
+          "lat": 12.90407,
+          "lon": 80.09808
+        },
+        {
+          "id": "chennai:e6c31926ba|5bd136bb32",
+          "from_stop": "St. Mount Ambedkar Satute",
+          "to_stop": "St. Thomas Mount Railway Station",
+          "speed_now": 4.1,
+          "speed_typical": null,
+          "congestion": 0.74,
+          "buses_hr": 3,
+          "lat": 12.99502,
+          "lon": 80.20053
+        },
+        {
+          "id": "chennai:c51842f54c|516f53f3c2",
+          "from_stop": "Peerkankaranai Kodikambam",
+          "to_stop": "Sadanandapuram",
+          "speed_now": 7.2,
+          "speed_typical": 7.2,
+          "congestion": 0.72,
+          "buses_hr": 5,
+          "lat": 12.89673,
+          "lon": 80.10993
+        },
+        {
+          "id": "chennai:mtc11349|39f30477bd",
+          "from_stop": "Kathipara Bridge",
+          "to_stop": "Guindy B.T.",
+          "speed_now": 6.8,
+          "speed_typical": null,
+          "congestion": 0.71,
+          "buses_hr": 3,
+          "lat": 13.00837,
+          "lon": 80.20986
+        },
+        {
+          "id": "chennai:050690fb38|mtc10368",
+          "from_stop": "Padi Lucas T.V.S.",
+          "to_stop": "Padi Britannia Bus Stop",
+          "speed_now": 6.4,
+          "speed_typical": 19.6,
+          "congestion": 0.71,
+          "buses_hr": 8,
+          "lat": 13.09977,
+          "lon": 80.18691
+        },
+        {
+          "id": "chennai:7de6851f0b|e13d540d50",
+          "from_stop": "Tambaram East B.T.",
+          "to_stop": "Tambaram West Bus Stand",
+          "speed_now": 7.3,
+          "speed_typical": 25.3,
+          "congestion": 0.71,
+          "buses_hr": 4,
+          "lat": 12.92405,
+          "lon": 80.11509
+        },
+        {
+          "id": "chennai:9c70122790|stn_f8ea60c33c",
+          "from_stop": "Thambuchetty Street",
+          "to_stop": "Royapuram Market",
+          "speed_now": 5.3,
+          "speed_typical": 18.3,
+          "congestion": 0.71,
+          "buses_hr": 4,
+          "lat": 13.106,
+          "lon": 80.29108
+        },
+        {
+          "id": "chennai:mtc8940|107f2751a9",
+          "from_stop": "Mettupalyam Road",
+          "to_stop": "Padavattamman Kovil",
+          "speed_now": 6.7,
+          "speed_typical": null,
+          "congestion": 0.71,
+          "buses_hr": 3,
+          "lat": 12.99997,
+          "lon": 80.21076
+        },
+        {
+          "id": "chennai:3a4a043e5a|2afbce3d89",
+          "from_stop": "Kaviarasu Kannadasan Nagar B.T.",
+          "to_stop": "Manali Road Junction",
+          "speed_now": 14.5,
+          "speed_typical": 36.6,
+          "congestion": 0.69,
+          "buses_hr": 4,
+          "lat": 13.13655,
+          "lon": 80.25542
+        },
+        {
+          "id": "chennai:705166bac0|6472a58509",
+          "from_stop": "Madipakkam Balaji Nagar",
+          "to_stop": "Echankadu",
+          "speed_now": 6.5,
+          "speed_typical": null,
+          "congestion": 0.69,
+          "buses_hr": 5,
+          "lat": 12.96669,
+          "lon": 80.18897
+        },
+        {
+          "id": "chennai:6e554a6df3|stn_702341a16a",
+          "from_stop": "Madhavaram Aaduthotti",
+          "to_stop": "Binny Mill Canteen",
+          "speed_now": 7.5,
+          "speed_typical": null,
+          "congestion": 0.69,
+          "buses_hr": 3,
+          "lat": 13.10393,
+          "lon": 80.25597
+        },
+        {
+          "id": "chennai:5654a3ccfa|stn_9875573611",
+          "from_stop": "Madhya Kailash",
+          "to_stop": "VHS Hospital",
+          "speed_now": 18.7,
+          "speed_typical": 41.6,
+          "congestion": 0.68,
+          "buses_hr": 3,
+          "lat": 13.00666,
+          "lon": 80.24404
+        },
+        {
+          "id": "chennai:5c129191f7|b0e275cc8a",
+          "from_stop": "Thoraipakkam Tea Shop",
+          "to_stop": "D B Jain College",
+          "speed_now": 9.7,
+          "speed_typical": 23.1,
+          "congestion": 0.65,
+          "buses_hr": 50,
+          "lat": 12.9475,
+          "lon": 80.24017
+        },
+        {
+          "id": "chennai:e15d753eeb|617d043318",
+          "from_stop": "Ramachandra Hospital",
+          "to_stop": "Iyyappanthangal Bus Terminus",
+          "speed_now": 10.5,
+          "speed_typical": 19.3,
+          "congestion": 0.63,
+          "buses_hr": 5,
+          "lat": 13.03763,
+          "lon": 80.13636
+        },
+        {
+          "id": "chennai:5b4980cfa8|25f08cc15b",
+          "from_stop": "Sunnambu Kolathur",
+          "to_stop": "Sunnambu Kolathur Vinayagapuram",
+          "speed_now": 12.2,
+          "speed_typical": 33.1,
+          "congestion": 0.63,
+          "buses_hr": 4,
+          "lat": 12.94852,
+          "lon": 80.19523
         }
       ]
     }
