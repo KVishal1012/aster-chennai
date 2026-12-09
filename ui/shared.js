@@ -75,7 +75,7 @@ document.addEventListener('keydown', event=>{
   const TRAFFIC_POLL_MS=60000;
   const BUSES_POLL_MS=15000;
 
-  let trafficLayer=null,trafficTimer=null,trafficBtn=null,trafficOn=false,trafficMsg='',topBottlenecks=[];
+  let trafficLayer=null,trafficTimer=null,trafficBtn=null,trafficOn=false,trafficMsg='',topBottlenecks=[],trafficMinBuses=3,trafficFreshness='';
   let busesLayer=null,busesTimer=null,busesBtn=null,busFilterEl=null,busesOn=false,busesMsg='',busStats=null;
   let busTracks=new Map(),busRaf=0,busLastFrame=0;
   let routeCorridorLayer=null,routeCorridorKey='',routeCorridorRoute=null,routeCorridorData=null,routeBunchInfo=null,routeResolveToken=0;
@@ -89,13 +89,22 @@ document.addEventListener('keydown', event=>{
   function color(c){ return c==null?'#64748b':c>=0.6?'#dc2626':c>=0.4?'#f97316':c>=0.2?'#eab308':'#22c55e'; }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch])); }
 
+  function formatFreshnessIst(ts){
+    const d=ts?new Date(ts):new Date();
+    const valid=!Number.isNaN(d.getTime())?d:new Date();
+    try{ return valid.toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'})+' IST'; }
+    catch(e){ return valid.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}); }
+  }
+
   function renderStatusBar(){
     if(!statusEl)return;
     const parts=[];
     if(trafficOn&&trafficMsg)parts.push(trafficMsg);
     if(busesOn&&busesMsg)parts.push(busesMsg);
     if(!parts.length){ statusEl.innerHTML=''; statusEl.style.display='none'; return; }
-    let html=`<div>${esc(parts.join(' · '))}</div>`;
+    let html=`<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;"><span>${esc(parts.join(' · '))}</span>`+
+      (trafficOn?`<button type="button" id="trafficMinBusesBtn" class="brief-btn" title="${trafficMinBuses===3?'Filters out single-bus stop-dwell noise; click to include all ≥1 bus/hr roads':'Showing all roads including single-bus segments; click for ≥3 buses/hr reliable filter'}">${trafficMinBuses===3?'Filter: ≥3 buses/hr (Reliable)':'Filter: ≥1 bus/hr (All roads)'}</button>`:'')+
+      `</div>`;
     if(busesOn&&routeCorridorRoute&&routeBunchInfo){
       const kmTxt=routeBunchInfo.corridorKm>0?` · ${routeBunchInfo.corridorKm.toFixed(1)} km`:'';
       const stCount=routeCorridorData&&routeCorridorData.stops?` · ${routeCorridorData.stops.length} stops`:'';
@@ -107,12 +116,22 @@ document.addEventListener('keydown', event=>{
     if(trafficOn&&topBottlenecks.length){
       const items=topBottlenecks.map((b,i)=>{
         const pct=b.congestion==null?'–':`${Math.round(b.congestion*100)}%`;
-        return `<button type="button" data-bneck-idx="${i}" style="display:block;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--border);color:var(--text);padding:4px 2px;font-size:11px;cursor:pointer;"><strong>${esc(b.from_stop)} → ${esc(b.to_stop)}</strong> · ${b.speed_kmph_now??'–'} km/h (${pct} slower)</button>`;
+        const busTxt=b.buses_hr!=null?` · ${b.buses_hr} buses/hr`:'';
+        return `<button type="button" data-bneck-idx="${i}" style="display:block;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid var(--border);color:var(--text);padding:4px 2px;font-size:11px;cursor:pointer;"><strong>${esc(b.from_stop)} → ${esc(b.to_stop)}</strong> · ${b.speed_kmph_now??'–'} km/h (${pct} slower${busTxt})</button>`;
       }).join('');
       html+=`<details style="margin-top:4px;"><summary style="cursor:pointer;font-weight:600;font-size:11px;">🐢 Slowest Corridors Now (${topBottlenecks.length})</summary><div style="max-height:170px;overflow:auto;margin-top:3px;">${items}</div></details>`;
     }
     statusEl.innerHTML=html;
     statusEl.style.display=(!statusEl.hidden&&parts.length)?'block':'none';
+    const minBusBtn=statusEl.querySelector('#trafficMinBusesBtn');
+    if(minBusBtn){
+      minBusBtn.onclick=()=>{
+        trafficMinBuses=trafficMinBuses===3?1:3;
+        trafficMsg=`Refreshing roads (≥${trafficMinBuses} bus${trafficMinBuses===1?'':'es'}/hr)…`;
+        renderStatusBar();
+        refreshTraffic();
+      };
+    }
     const clearRouteBtn=statusEl.querySelector('#clearRouteFilterBtn');
     if(clearRouteBtn){
       clearRouteBtn.onclick=()=>{
@@ -145,9 +164,10 @@ document.addEventListener('keydown', event=>{
   async function refreshTraffic(){
     const m=getMap(); if(!m||!trafficOn)return;
     try{
-      const [sp,al]=await Promise.all([
-        fetch(TRAFFIC_API+'/speeds?sort=congested&min_buses=1&limit=3000').then(r=>r.json()),
-        fetch(TRAFFIC_API+'/alerts?limit=100').then(r=>r.json())
+      const [sp,al,sum]=await Promise.all([
+        fetch(TRAFFIC_API+'/speeds?sort=congested&min_buses='+trafficMinBuses+'&limit=3000').then(r=>r.json()),
+        fetch(TRAFFIC_API+'/alerts?limit=100').then(r=>r.json()),
+        fetch(TRAFFIC_API).then(r=>r.ok?r.json():null).catch(()=>null)
       ]);
       if(!trafficOn)return;
       if(window.AsterBusCalibrator&&sp)window.AsterBusCalibrator.ingestGeoJson(sp);
@@ -161,7 +181,7 @@ document.addEventListener('keydown', event=>{
         if(topBottlenecks.length<8&&f.geometry&&Array.isArray(f.geometry.coordinates)&&f.geometry.coordinates.length){
           const mid=f.geometry.coordinates[Math.floor(f.geometry.coordinates.length/2)];
           if(Array.isArray(mid)&&mid.length>=2){
-            topBottlenecks.push({from_stop:p.from_stop||'Stop',to_stop:p.to_stop||'Stop',speed_kmph_now:p.speed_kmph_now,congestion:p.congestion,lon:mid[0],lat:mid[1],layer:seg});
+            topBottlenecks.push({from_stop:p.from_stop||'Stop',to_stop:p.to_stop||'Stop',speed_kmph_now:p.speed_kmph_now,congestion:p.congestion,buses_hr:p.buses_last_hour??null,lon:mid[0],lat:mid[1],layer:seg});
           }
         }
       });
@@ -175,8 +195,9 @@ document.addEventListener('keydown', event=>{
       });
       if(!m.hasLayer(trafficLayer))trafficLayer.addTo(m);
       const nSeg=(sp.features||[]).length,nAl=(al.features||[]).length;
-      const t=new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
-      trafficMsg=`${nAl} police alert${nAl===1?'':'s'} · ${nSeg} road${nSeg===1?'':'s'} with live bus speeds · ${t}`+(nSeg===0?' (bus speeds fill in when MTC buses are running)':'');
+      const rawTs=sum?.datasets?.speeds?.freshness?.source_updated||sp?.generated_at||sp?.updated_at;
+      trafficFreshness=formatFreshnessIst(rawTs);
+      trafficMsg=`${nAl} police alert${nAl===1?'':'s'} · ${nSeg} road${nSeg===1?'':'s'} (≥${trafficMinBuses} bus${trafficMinBuses===1?'':'es'}/hr) · updated ${trafficFreshness}`+(nSeg===0?(trafficMinBuses>1?' (try Filter: ≥1 bus/hr)':' (bus speeds fill in when MTC buses are running)'):'');
       renderStatusBar();
     }catch(e){ trafficMsg='Live traffic unavailable right now'; renderStatusBar(); }
   }
