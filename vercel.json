@@ -1,8 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "python3 -m venv .vercel-venv && .vercel-venv/bin/pip install --upgrade pip && .vercel-venv/bin/pip install -r requirements-public.txt",
-  "buildCommand": ".vercel-venv/bin/python cities/chennai/adapters/acquire_gtfs.py && .vercel-venv/bin/python cities/chennai/adapters/acquire_cmrl_official.py && .vercel-venv/bin/python cities/chennai/adapters/acquire_wards.py && .vercel-venv/bin/python public/build_public.py && .vercel-venv/bin/python core/boundary_check.py dist-public",
+  "installCommand": "python3 -m venv .vercel-venv && .vercel-venv/bin/pip install -r requirements-public.txt",
+  "buildCommand": ".vercel-venv/bin/python public/vercel_build.py",
   "outputDirectory": "dist-public",
   "headers": [
     {
