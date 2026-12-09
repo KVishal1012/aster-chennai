@@ -89,6 +89,25 @@ header.app-header {
   box-shadow: var(--glass-shadow);
   z-index: 2000;
 }
+.guide-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+#closeGuideBtn {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+}
 
 /* Full-Bleed Map Canvas Shell (Desktop >= 860px) */
 .layout {
@@ -577,6 +596,14 @@ header.app-header {
 /* Mobile Stacked Canvas + Bottom Sheet Inspector (< 860px) */
 @media (max-width: 859px) {
   body { height: auto; overflow: auto; }
+  .guide-popover {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: calc(100dvh - 24px);
+  }
   .header-actions { flex-wrap: wrap; gap: 5px; }
   .civic-nav { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .civic-nav::-webkit-scrollbar { display: none; }

@@ -2112,7 +2112,7 @@
     metricSelect.setAttribute('aria-label', '3D Ward Extrusion Height Metric');
     const metricOptions = [
       ['flat', '3D Buildings + Ward Tint'],
-      ['gap', 'Wait-Time Gap Spikes'],
+      ['gap', 'Frequent Transit Coverage Gap Spikes'],
       ['frequent', 'Frequent Access Height'],
     ];
     if (state.edition === 'lab') {
@@ -2326,7 +2326,7 @@
       const html =
         `<strong>Ward #${escHtml(p.ward_no)}</strong> (${escHtml(p.zone_no)} · ${escHtml(p.zone_name)})` +
         `<br/>Frequent (≥4/hr): <strong>${escHtml(p.freq_pct)}%</strong> · Any: ${escHtml(p.any_pct)}%` +
-        `<br/>Wait-Time Gap: <strong>${escHtml(p.gap_pct)}%</strong> · Area: ${Number(p.area_km2 || 0).toFixed(2)} km²` +
+        `<br/>Frequent Transit Coverage Gap: <strong>${escHtml(p.gap_pct)}%</strong> · Area: ${Number(p.area_km2 || 0).toFixed(2)} km²` +
         popLine;
       popup.setLngLat(e.lngLat).setHTML(html).addTo(map);
     });

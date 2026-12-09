@@ -531,7 +531,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
   <header class="app-header">
     <h1>
       <span>Arugil · அருகில் · {display_name}</span>
-      <span class="badge">Chennai Transit Nearby</span>
+      <span class="badge">Explore transit access across Chennai.</span>
     </h1>
     <nav class="civic-nav" role="tablist" aria-label="Civic Workspace">
       <button type="button" data-civic-tab="audit" aria-pressed="true">Ward Audit</button>
@@ -543,7 +543,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
   </header>
 
   <div class="guide-box guide-popover" id="metric-guide" hidden>
-    <strong>Quick Guide · How to read this map</strong>
+    <div class="guide-head"><strong id="guideTitleText">Quick Guide · How to read this map</strong><button id="closeGuideBtn" class="brief-btn" type="button" aria-label="Close methodology guide">✕</button></div>
     <div class="guide-grid">
       <div class="guide-item"><strong>Frequent buses &amp; trains:</strong> How much of your area is a short walk from a bus or train arriving every <strong>15 minutes or faster</strong>.</div>
       <div class="guide-item"><strong>Any nearby stop:</strong> How much of your area has a bus stop or train station within walking distance — even if buses come rarely.</div>
@@ -598,7 +598,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
         <div id="preset-list" class="preset-list"></div>
       </details>
 
-      <div class="public-filter-row"><select id="zoneFilter" aria-label="Filter wards by zone"><option value="">All 15 Zones</option></select><select id="wardSort" aria-label="Sort wards"><option value="number">Ward number</option><option value="frequent">Least frequent coverage</option><option value="gap">Largest wait-time gap</option></select></div><div class="segmented"><button data-ward-filter="all" aria-pressed="true">All</button><button data-ward-filter="underserved" aria-pressed="false">Underserved &lt;60%</button><button data-ward-filter="gap" aria-pressed="false">Gap ≥15%</button></div>
+      <div class="public-filter-row"><select id="zoneFilter" aria-label="Filter wards by zone"><option value="">All 15 Zones</option></select><select id="wardSort" aria-label="Sort wards"><option value="number">Ward number</option><option value="frequent">Least frequent coverage</option><option value="gap">Largest frequent transit coverage gap</option></select></div><div class="segmented"><button data-ward-filter="all" aria-pressed="true">All</button><button data-ward-filter="underserved" aria-pressed="false">Underserved &lt;60%</button><button data-ward-filter="gap" aria-pressed="false">Gap ≥15%</button></div>
       <div>
         <div class="list-head-row"><label>Matching Wards (<span id="ward-count">0</span>)</label><button id="quickExportCsvBtn" class="brief-btn" type="button">⬇ Export CSV</button></div>
         <div id="ward-list" class="ward-list"></div>
@@ -703,7 +703,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
               <th data-sort-col="area_km2">Area (km²)</th>
               <th data-sort-col="frequent">Frequent (≥4/hr)</th>
               <th data-sort-col="any">Any Transit</th>
-              <th data-sort-col="gap">Wait-Time Gap</th>
+              <th data-sort-col="gap">Frequent Transit Coverage Gap</th>
               <th data-sort-col="dropoff" title="Weekday Morning Peak minus Late Evening (9–11 PM) frequent coverage">AM→Eve Drop</th>
               <th>Status</th>
               <th>Actions</th>
@@ -871,7 +871,7 @@ function openWardBrief(ward) {
   ${keyStopsStr ? `<div class="sub"><strong>Key Transit Stops:</strong> ${escapeText(keyStopsStr)}</div>` : ""}
   <div class="tier-box"><strong>${escapeText(grade.tier)}</strong> (${escapeText(walkRadiusLabel(state.radiusM))}, AM→Late-Eve Drop: -${dropoffPp.toFixed(1)} pp) — ${escapeText(grade.summary)}</div>
   <div class="note"><strong>Methodological Disclosures:</strong> Scheduled coverage is computed from static GTFS timetables in EPSG:32644 (not live arrivals). Powered by ASTER open transit engine.${hasWardPop ? " Population figures are modelled 2025 WorldPop R2025A 100 m estimates (CC-BY-4.0), not official Census counts." : ""} Live road speeds and MTC bus observations come from Reclaim City open feeds.</div>
-  <table><thead><tr><th>Service Window</th><th>Walking Distance</th><th>Any Transit</th><th>Frequent (≥4/hr)</th><th>Wait-Time Gap</th>${popColHead}</tr></thead><tbody>${rowsHtml}</tbody></table>
+  <table><thead><tr><th>Service Window</th><th>Walking Distance</th><th>Any Transit</th><th>Frequent (≥4/hr)</th><th>Frequent Transit Coverage Gap</th>${popColHead}</tr></thead><tbody>${rowsHtml}</tbody></table>
   ${dossierHtml}
   <h3>Verified Public Source Receipts &amp; Attributions</h3>
   <ul>${receiptsHtml}${liveFeedDisclosures}</ul>
@@ -1014,7 +1014,7 @@ function renderSummary() {
   const subFreq = isTa ? "≤15 நிமிடத்தில் பேருந்து/ரயில்" : "Walkable to a bus/train every ≤15 min";
   const lblAny = isTa ? "ஏதேனும் போக்குவரத்து" : "Any Transit";
   const subAny = isTa ? `${walkLbl} தூரத்தில் குறைந்தபட்சம் 1 பயணம்` : `Within ${walkLbl} of ≥1 scheduled trip`;
-  const lblGap = isTa ? "காத்திருப்பு இடைவெளி" : "Wait-Time Gap";
+  const lblGap = isTa ? "அடிக்கடி சேவை இடைவெளி" : "Frequent Transit Coverage Gap";
   const subGap = isTa ? "நிறுத்தம் உள்ளது, ஆனால் >15 நிமிடம் காத்திருப்பு" : "Stops exist nearby, but waits &gt;15 min";
   const lblStops = isTa ? "அடிக்கடி / செயல் நிறுத்தங்கள்" : "Frequent / Active Stops";
   const subStops = isTa ? `செயல் நிறுத்தங்களில் ${stopShare}% ≤15 நிமிட சேவை` : `${stopShare}% of active stops run ≤15 min`;
@@ -1202,7 +1202,7 @@ function selectWard(ward) {
   const m = getWardMetric(ward);
   const gap = waitTimeGapPct(m.any_service_area_pct, m.frequent_service_area_pct);
   document.getElementById("selected-detail").textContent =
-    `Ward ${ward.ward_no} (${ward.zone_name}) · Area ${ward.area_km2} km² · Frequent (≥4/hr) ${m.frequent_service_area_pct}% · Any Transit ${m.any_service_area_pct}% · Wait-Time Gap ${gap}%`;
+    `Ward ${ward.ward_no} (${ward.zone_name}) · Area ${ward.area_km2} km² · Frequent (≥4/hr) ${m.frequent_service_area_pct}% · Any Transit ${m.any_service_area_pct}% · Frequent Transit Coverage Gap ${gap}%`;
   const briefBtn = document.getElementById("print-brief-btn");
   const inspector = document.getElementById("wardInspector");
   if (briefBtn) {
@@ -1362,7 +1362,7 @@ function renderMap() {
       )
       .join(" ");
     const gap = waitTimeGapPct(m.any_service_area_pct, m.frequent_service_area_pct);
-    return `<path d="${d}" fill="${fill}" fill-opacity="${isSel ? 0.95 : 0.78}" stroke="${isSel ? "#ffffff" : "#0f172a"}" stroke-width="${isSel ? 2 : 0.7}" data-ward="${w.ward_no}"><title>Ward ${w.ward_no} (${w.zone_name}): Frequent (≥4/hr) ${m.frequent_service_area_pct}% · Any Transit ${m.any_service_area_pct}% · Wait-Time Gap ${gap}%</title></path>`;
+    return `<path d="${d}" fill="${fill}" fill-opacity="${isSel ? 0.95 : 0.78}" stroke="${isSel ? "#ffffff" : "#0f172a"}" stroke-width="${isSel ? 2 : 0.7}" data-ward="${w.ward_no}"><title>Ward ${w.ward_no} (${w.zone_name}): Frequent (≥4/hr) ${m.frequent_service_area_pct}% · Any Transit ${m.any_service_area_pct}% · Frequent Transit Coverage Gap ${gap}%</title></path>`;
   });
 
   const presetDots = (state.presetsData?.presets || []).map((p) => {
@@ -1380,7 +1380,7 @@ function renderMap() {
         const m = getWardMetric(ward);
         const gap = waitTimeGapPct(m.any_service_area_pct, m.frequent_service_area_pct);
         document.getElementById("selected-detail").textContent =
-          `Ward ${ward.ward_no} (${ward.zone_name}) · Frequent (≥4/hr) ${m.frequent_service_area_pct}% · Any Transit ${m.any_service_area_pct}% · Wait-Time Gap ${gap}%`;
+          `Ward ${ward.ward_no} (${ward.zone_name}) · Frequent (≥4/hr) ${m.frequent_service_area_pct}% · Any Transit ${m.any_service_area_pct}% · Frequent Transit Coverage Gap ${gap}%`;
         renderAll();
       }
     });

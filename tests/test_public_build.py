@@ -171,7 +171,7 @@ class PublicBuildTests(unittest.TestCase):
                 "20-min walk (1,600 m)",
                 "Any Transit",
                 "Frequent (≥4/hr)",
-                "Wait-Time Gap",
+                "Frequent Transit Coverage Gap",
             )
             for label in plain_labels:
                 self.assertIn(label, index_html, f"Missing label '{label}' in index.html")

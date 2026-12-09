@@ -52,7 +52,16 @@ window.getPublicTransitRouteByShortName = async function(query) {
 function escapeText(value) {return String(value??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function setupPublicUI() {
   configureBasemapOptions(document.getElementById('basemap-select'));
-  document.getElementById('guideBtn').onclick=()=>{const guide=document.getElementById('metric-guide');guide.hidden=!guide.hidden;document.getElementById('guideBtn').setAttribute('aria-expanded',String(!guide.hidden));};
+  const guideEl=document.getElementById('metric-guide');
+  const guideBtnEl=document.getElementById('guideBtn');
+  const setGuideOpen=(open)=>{if(!guideEl)return;guideEl.hidden=!open;if(guideBtnEl)guideBtnEl.setAttribute('aria-expanded',String(open));};
+  if(guideBtnEl)guideBtnEl.onclick=()=>setGuideOpen(Boolean(guideEl&&guideEl.hidden));
+  document.getElementById('closeGuideBtn')?.addEventListener('click',()=>setGuideOpen(false));
+  document.addEventListener('click',(e)=>{
+    if(!guideEl||guideEl.hidden)return;
+    if(guideEl.contains(e.target)||(guideBtnEl&&guideBtnEl.contains(e.target)))return;
+    setGuideOpen(false);
+  });
   const zones=new Map(state.wardsData.wards.map(w=>[w.zone_no,w.zone_name]));
   const tableZoneSel=document.getElementById('tableZoneFilter');
   for(const [zone,name] of zones){
@@ -254,7 +263,7 @@ function renderWardInspector(ward) {
     : '';
   const lblFreqBar = ta ? 'அடிக்கடி (≥4/மணி) · ≤15 நிமி காத்திருப்பு' : 'Frequent (≥4/hr) · ≤15 min wait';
   const lblAnyBar = ta ? 'ஏதேனும் சேவை · நடை தூரத்தில்' : 'Any Transit · within walk';
-  const lblGapBar = ta ? 'காத்திருப்பு இடைவெளி · >15 நிமி காத்திருப்பு' : 'Wait-Time Gap · waits >15 min';
+  const lblGapBar = ta ? 'அடிக்கடி சேவை இடைவெளி · >15 நிமி காத்திருப்பு' : 'Frequent Transit Coverage Gap · waits >15 min';
   const lblAreaModes = ta ? 'பரப்பு &amp; சேவைகள்' : 'Area &amp; Modes';
   const lblLoadingModes = ta ? 'திட்டமிட்ட சேவைகள் ஏற்றப்படுகிறது…' : 'Loading scheduled modes…';
   const lblFootNote = ta
@@ -291,7 +300,7 @@ function renderWardInspector(ward) {
       `- Ward ${ward.ward_no} (${ward.zone_name}${locs?` — ${locs}`:''}, ${Number(ward.area_km2||0).toFixed(2)} km²)\n`+
       `- Frequent Transit (≥4 trips/hr, ≤15 min wait): ${Number(m.frequent_service_area_pct||0).toFixed(1)}% of ward area\n`+
       `- Any Scheduled Transit within ${state.radiusM} m: ${Number(m.any_service_area_pct||0).toFixed(1)}% of ward area\n`+
-      `- Wait-Time Gap (stops present, waits >15 min): ${Number(gap).toFixed(1)}%\n`+
+      `- Frequent Transit Coverage Gap (stops present, waits >15 min): ${Number(gap).toFixed(1)}%\n`+
       `- Assessment: ${grade.tier} — ${grade.summary}\n`+
       `${ctx.trafficPolice?`- Traffic Police Jurisdiction: ${ctx.trafficPolice}\n`:''}`+
       `${ctx.lawOrderPolice?`- Law & Order Police Station: ${ctx.lawOrderPolice}\n`:''}`+
@@ -814,7 +823,7 @@ function renderCompareBar() {
     const dg = items[1].gap - items[0].gap;
     html += `<div class="compare-card">
       <h4><span>Difference (Ward #${items[1].w.ward_no} vs #${items[0].w.ward_no})</span><button type="button" class="brief-btn" id="clearCompareBtn">Clear</button></h4>
-      <div>Frequent Δ: <strong>${df >= 0 ? '+' : ''}${df.toFixed(1)} pp</strong> · Wait-Time Gap Δ: <strong>${dg >= 0 ? '+' : ''}${dg.toFixed(1)} pp</strong></div>
+      <div>Frequent Δ: <strong>${df >= 0 ? '+' : ''}${df.toFixed(1)} pp</strong> · Frequent Transit Coverage Gap Δ: <strong>${dg >= 0 ? '+' : ''}${dg.toFixed(1)} pp</strong></div>
     </div>`;
   }
   bar.innerHTML = html;
@@ -1588,7 +1597,7 @@ let civicLang = 'en';
 const CIVIC_I18N = {
   en: {
     langBtn: 'தமிழ்',
-    badge: 'Chennai Transit Nearby',
+    badge: 'Explore transit access across Chennai.',
     tabs: { audit: 'Ward Audit', table: '200-Ward Table', live: 'Live Ops', transit: 'Lines & Stations' },
     views: { '2d': '🗺 2D Map', '3d-city': '🏙 3D Buildings', '3d-hub': '🏛 3D Hubs' },
     sidebarWards: 'Wards',
@@ -1632,7 +1641,7 @@ const CIVIC_I18N = {
     receiptsSum: 'Data sources & receipts',
     tableScopeNote: 'Click any column header to sort, select a ward to inspect on map, or export filtered rows for reports.',
     tableSearchPh: 'Filter ward, zone, locality…',
-    tableCols: ['Ward #', 'Zone', 'Localities / Key Stops', 'Area (km²)', 'Frequent (≥4/hr)', 'Any Transit', 'Wait-Time Gap', 'AM→Eve Drop', 'Status', 'Actions'],
+    tableCols: ['Ward #', 'Zone', 'Localities / Key Stops', 'Area (km²)', 'Frequent (≥4/hr)', 'Any Transit', 'Frequent Transit Coverage Gap', 'AM→Eve Drop', 'Status', 'Actions'],
     liveOpsSummary: 'Real-time MTC bus GPS, live stop-to-stop road speeds, and Greater Chennai Traffic Police alerts (via Reclaim City open APIs).',
     liveBusSearchPh: 'Filter bus route (e.g. 21G, V51, M70)…',
     liveSlowCols: ['Corridor (From → To)', 'Speed Now', 'Typical', 'Slowdown', 'Buses/hr', 'Map'],
@@ -1692,7 +1701,7 @@ const CIVIC_I18N = {
     receiptsSum: 'தரவு மூலங்கள் & சான்றுகள்',
     tableScopeNote: 'வரிசையாக்க நெடுவரிசையைத் தட்டவும், வரைபடத்தில் பார்க்க வார்டைத் தேர்வு செய்யவும் அல்லது CSV பதிவிறக்கவும்.',
     tableSearchPh: 'வார்டு, மண்டலம், பகுதியை வடிகட்டு…',
-    tableCols: ['வார்டு #', 'மண்டலம்', 'பகுதிகள் / முக்கிய நிறுத்தங்கள்', 'பரப்பு (கி.மீ²)', 'அடிக்கடி (≥4/மணி)', 'ஏதேனும் சேவை', 'காத்திருப்பு இடைவெளி', 'காலை→இரவு சரிவு', 'நிலை', 'செயல்கள்'],
+    tableCols: ['வார்டு #', 'மண்டலம்', 'பகுதிகள் / முக்கிய நிறுத்தங்கள்', 'பரப்பு (கி.மீ²)', 'அடிக்கடி (≥4/மணி)', 'ஏதேனும் சேவை', 'அடிக்கடி சேவை இடைவெளி', 'காலை→இரவு சரிவு', 'நிலை', 'செயல்கள்'],
     liveOpsSummary: 'நேரடி MTC பேருந்து GPS, சாலை வேகம் மற்றும் சென்னை போக்குவரத்து காவல்துறை எச்சரிக்கைகள் (Reclaim City திறந்த API).',
     liveBusSearchPh: 'பேருந்து எண் தேடு (எ.கா. 21G, V51, M70)…',
     liveSlowCols: ['சாலை (தொடக்கம் → முடிவு)', 'தற்போதைய வேகம்', 'வழக்கம்', 'வேகக் குறைவு', 'பேருந்து/மணி', 'வரைபடம்'],
@@ -1772,7 +1781,7 @@ function applyCivicLang(lang) {
   const rv = document.getElementById('resetView'); if (rv) rv.textContent = t.resetView;
   const oc = document.getElementById('lblToggleOuterCma'); if (oc) oc.textContent = t.outerCmaLbl;
   const pm = document.getElementById('lblTogglePlannedMetro'); if (pm) pm.textContent = t.plannedMetroLbl;
-  const gt = document.querySelector('#metric-guide > strong'); if (gt) gt.textContent = t.guideTitle;
+  const gt = document.getElementById('guideTitleText') || document.querySelector('#metric-guide strong'); if (gt) gt.textContent = t.guideTitle;
   const gis = document.querySelectorAll('#metric-guide .guide-item');
   gis.forEach((el, idx) => { if (t.guideItems[idx]) el.innerHTML = t.guideItems[idx]; });
   const v2 = document.getElementById('view2dBtn'); if (v2) v2.textContent = t.views['2d'];
