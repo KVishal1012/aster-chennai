@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-09T17:09:50Z",
+  "updated_utc": "2026-12-10T18:43:27Z",
   "summary": {
-    "snapshot_count": 7,
-    "days_covered": 4,
+    "snapshot_count": 8,
+    "days_covered": 5,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-09 22:39 IST",
-    "avg_city_median_kmph": 23.8,
+    "last_ist": "2026-12-11 00:13 IST",
+    "avg_city_median_kmph": 24.2,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 17.5,
-    "weekday_median_kmph": 24.2,
+    "weekday_median_kmph": 24.7,
     "weekend_median_kmph": 22.5,
-    "recurring_bottlenecks_count": 4,
+    "recurring_bottlenecks_count": 5,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -50,6 +50,15 @@
         "am_kmph": null,
         "pm_kmph": null,
         "avg_buses": 760
+      },
+      {
+        "date": "2026-12-11",
+        "is_weekend": false,
+        "snapshots": 1,
+        "median_kmph": 27.0,
+        "am_kmph": null,
+        "pm_kmph": null,
+        "avg_buses": 393
       }
     ],
     "chronic_bottlenecks": [
@@ -63,6 +72,17 @@
         "avg_slowdown_pct": 87,
         "lat": 12.9944,
         "lon": 80.24986
+      },
+      {
+        "id": "chennai:4426a0fbed|42ab325574",
+        "from_stop": "Maduravoyal Market",
+        "to_stop": "Vanagaram",
+        "appearances": 2,
+        "avg_speed_kmph": 4.5,
+        "avg_typical_kmph": 14.1,
+        "avg_slowdown_pct": 82,
+        "lat": 13.06153,
+        "lon": 80.16541
       },
       {
         "id": "chennai:stn_57f90e67ef|16e4f2cafb",
@@ -153,6 +173,17 @@
         "lon": 80.08231
       },
       {
+        "id": "chennai:stn_6083c8f1d1|f70baa891c",
+        "from_stop": "Anna Nagar C.P.W.D. Quarters",
+        "to_stop": "Thirumangalam",
+        "appearances": 1,
+        "avg_speed_kmph": 3.1,
+        "avg_typical_kmph": 33.9,
+        "avg_slowdown_pct": 88,
+        "lat": 13.08724,
+        "lon": 80.19856
+      },
+      {
         "id": "chennai:c5684fc00d|4589b17a36",
         "from_stop": "Dwarka Nagar Elementary School",
         "to_stop": "Andarkuppam",
@@ -195,28 +226,6 @@
         "avg_slowdown_pct": 86,
         "lat": 13.06643,
         "lon": 80.24559
-      },
-      {
-        "id": "chennai:be90343490|c79c12029e",
-        "from_stop": "12th Main Road",
-        "to_stop": "Thirumangalam Metro",
-        "appearances": 1,
-        "avg_speed_kmph": 2.8,
-        "avg_typical_kmph": 3.2,
-        "avg_slowdown_pct": 85,
-        "lat": 13.08523,
-        "lon": 80.20119
-      },
-      {
-        "id": "chennai:f15506f3d2|25568705fd",
-        "from_stop": "Puzhal Jail",
-        "to_stop": "Kavangarai",
-        "appearances": 1,
-        "avg_speed_kmph": 5.3,
-        "avg_typical_kmph": 19.2,
-        "avg_slowdown_pct": 85,
-        "lat": 13.16766,
-        "lon": 80.20089
       }
     ]
   },
@@ -1635,6 +1644,240 @@
           "buses_hr": 4,
           "lat": 12.94852,
           "lon": 80.19523
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-10T18:30Z",
+      "captured_utc": "2026-12-10T18:43:27Z",
+      "captured_ist": "2026-12-11 00:13 IST",
+      "ist_date": "2026-12-11",
+      "ist_hour": 0,
+      "peak_period": "off_peak",
+      "city_median_kmph": 27.0,
+      "live_buses_total": 393,
+      "live_buses_on_route": 90,
+      "active_alerts_count": 2,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:stn_6083c8f1d1|f70baa891c",
+          "from_stop": "Anna Nagar C.P.W.D. Quarters",
+          "to_stop": "Thirumangalam",
+          "speed_now": 3.1,
+          "speed_typical": 33.9,
+          "congestion": 0.88,
+          "buses_hr": 21,
+          "lat": 13.08724,
+          "lon": 80.19856
+        },
+        {
+          "id": "chennai:f70baa891c|2489b11ddc",
+          "from_stop": "Thirumangalam",
+          "to_stop": "Anna Nagar West",
+          "speed_now": 3.3,
+          "speed_typical": 23.4,
+          "congestion": 0.86,
+          "buses_hr": 27,
+          "lat": 13.09302,
+          "lon": 80.1985
+        },
+        {
+          "id": "chennai:039e8621c2|f70baa891c",
+          "from_stop": "Thirumangalam EB Office",
+          "to_stop": "Thirumangalam",
+          "speed_now": 4.1,
+          "speed_typical": null,
+          "congestion": 0.84,
+          "buses_hr": 5,
+          "lat": 13.08996,
+          "lon": 80.19848
+        },
+        {
+          "id": "chennai:88598d2c22|7a6930a1fd",
+          "from_stop": "Anna Nagar Tower Metro",
+          "to_stop": "Thirumangalam",
+          "speed_now": 3.9,
+          "speed_typical": null,
+          "congestion": 0.83,
+          "buses_hr": 5,
+          "lat": 13.09076,
+          "lon": 80.19866
+        },
+        {
+          "id": "chennai:4426a0fbed|42ab325574",
+          "from_stop": "Maduravoyal Market",
+          "to_stop": "Vanagaram",
+          "speed_now": 4.5,
+          "speed_typical": null,
+          "congestion": 0.81,
+          "buses_hr": 11,
+          "lat": 13.06153,
+          "lon": 80.16541
+        },
+        {
+          "id": "chennai:f70baa891c|71eb8041ea",
+          "from_stop": "Thirumangalam",
+          "to_stop": "Anna Nagar West",
+          "speed_now": 5.0,
+          "speed_typical": null,
+          "congestion": 0.78,
+          "buses_hr": 6,
+          "lat": 13.09302,
+          "lon": 80.1985
+        },
+        {
+          "id": "chennai:4426a0fbed|stn_42ab325574",
+          "from_stop": "Maduravoyal Market",
+          "to_stop": "Vanagaram",
+          "speed_now": 4.3,
+          "speed_typical": null,
+          "congestion": 0.75,
+          "buses_hr": 3,
+          "lat": 13.06133,
+          "lon": 80.16495
+        },
+        {
+          "id": "chennai:4b733023b8|f70baa891c",
+          "from_stop": "Anna Nagar C.P.W.D. Quarters",
+          "to_stop": "Thirumangalam",
+          "speed_now": 6.5,
+          "speed_typical": null,
+          "congestion": 0.74,
+          "buses_hr": 5,
+          "lat": 13.0871,
+          "lon": 80.19856
+        },
+        {
+          "id": "chennai:4bd3d161c5|442e08ec4b",
+          "from_stop": "Papparampakkam",
+          "to_stop": "Sholinganallur Accenture",
+          "speed_now": 8.3,
+          "speed_typical": 13.9,
+          "congestion": 0.7,
+          "buses_hr": 4,
+          "lat": 12.91081,
+          "lon": 80.2291
+        },
+        {
+          "id": "chennai:mtc9468|CHNS05740",
+          "from_stop": "Varadharajapuram",
+          "to_stop": "Chithukadu",
+          "speed_now": 11.8,
+          "speed_typical": null,
+          "congestion": 0.7,
+          "buses_hr": 3,
+          "lat": 13.07135,
+          "lon": 80.07049
+        },
+        {
+          "id": "chennai:66ce8d2fb5|f70baa891c",
+          "from_stop": "M.G.R. Koyambedu",
+          "to_stop": "Thirumangalam",
+          "speed_now": 7.2,
+          "speed_typical": null,
+          "congestion": 0.69,
+          "buses_hr": 8,
+          "lat": 13.08063,
+          "lon": 80.19851
+        },
+        {
+          "id": "chennai:stn_950ee06bdc|19a0c67aaa",
+          "from_stop": "Sholinganallur",
+          "to_stop": "P U Office Sholinganallur",
+          "speed_now": 7.9,
+          "speed_typical": null,
+          "congestion": 0.69,
+          "buses_hr": 3,
+          "lat": 12.90099,
+          "lon": 80.22779
+        },
+        {
+          "id": "chennai:stn_45edf00fa9|CHNS03322",
+          "from_stop": "Theagaraya College",
+          "to_stop": "Korukkupet Mani Koondu",
+          "speed_now": 6.3,
+          "speed_typical": 22.2,
+          "congestion": 0.69,
+          "buses_hr": 4,
+          "lat": 13.12068,
+          "lon": 80.28623
+        },
+        {
+          "id": "chennai:56c0b39a89|stn_4994cf29d5",
+          "from_stop": "U.S.I.S.",
+          "to_stop": "MGR Salai Nungambakkam",
+          "speed_now": 8.6,
+          "speed_typical": null,
+          "congestion": 0.66,
+          "buses_hr": 3,
+          "lat": 13.05219,
+          "lon": 80.25079
+        },
+        {
+          "id": "chennai:442e08ec4b|631428b3f4",
+          "from_stop": "Sholinganallur Accenture",
+          "to_stop": "P U Office Sholinganallur",
+          "speed_now": 8.8,
+          "speed_typical": null,
+          "congestion": 0.61,
+          "buses_hr": 5,
+          "lat": 12.90116,
+          "lon": 80.22812
+        },
+        {
+          "id": "chennai:5335f97fac|a5e2f4134b",
+          "from_stop": "Kannigapuram Ramalinga Temple",
+          "to_stop": "Vallalar Nagar Bus Terminus",
+          "speed_now": 11.1,
+          "speed_typical": null,
+          "congestion": 0.58,
+          "buses_hr": 3,
+          "lat": 13.10449,
+          "lon": 80.27146
+        },
+        {
+          "id": "chennai:prm_4c3ff5ca38|prm_66869f726b",
+          "from_stop": "Sholinganallur Accenture",
+          "to_stop": "P U Office Sholinganallur",
+          "speed_now": 9.9,
+          "speed_typical": null,
+          "congestion": 0.58,
+          "buses_hr": 5,
+          "lat": 12.90093,
+          "lon": 80.22813
+        },
+        {
+          "id": "chennai:ca3868db20|88598d2c22",
+          "from_stop": "Kovarthanagiri",
+          "to_stop": "Anna Nagar Tower Metro",
+          "speed_now": 11.6,
+          "speed_typical": 36.3,
+          "congestion": 0.58,
+          "buses_hr": 6,
+          "lat": 13.09808,
+          "lon": 80.19831
+        },
+        {
+          "id": "chennai:442e08ec4b|abdf0ebe40",
+          "from_stop": "Sholinganallur Accenture",
+          "to_stop": "P U Office Sholinganallur",
+          "speed_now": 10.2,
+          "speed_typical": 18.3,
+          "congestion": 0.56,
+          "buses_hr": 12,
+          "lat": 12.90412,
+          "lon": 80.22816
+        },
+        {
+          "id": "chennai:0a8301409a|a5c098dd6d",
+          "from_stop": "Clive Battery",
+          "to_stop": "Chennai Collector Office",
+          "speed_now": 12.2,
+          "speed_typical": null,
+          "congestion": 0.55,
+          "buses_hr": 3,
+          "lat": 13.0943,
+          "lon": 80.29232
         }
       ]
     }
