@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-10T18:43:27Z",
+  "updated_utc": "2026-12-11T19:57:08Z",
   "summary": {
-    "snapshot_count": 8,
-    "days_covered": 5,
+    "snapshot_count": 9,
+    "days_covered": 6,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-11 00:13 IST",
-    "avg_city_median_kmph": 24.2,
+    "last_ist": "2026-12-12 01:27 IST",
+    "avg_city_median_kmph": 24.8,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 17.5,
     "weekday_median_kmph": 24.7,
-    "weekend_median_kmph": 22.5,
-    "recurring_bottlenecks_count": 5,
+    "weekend_median_kmph": 25.1,
+    "recurring_bottlenecks_count": 7,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -59,6 +59,15 @@
         "am_kmph": null,
         "pm_kmph": null,
         "avg_buses": 393
+      },
+      {
+        "date": "2026-12-12",
+        "is_weekend": true,
+        "snapshots": 1,
+        "median_kmph": 30.1,
+        "am_kmph": null,
+        "pm_kmph": null,
+        "avg_buses": 205
       }
     ],
     "chronic_bottlenecks": [
@@ -116,6 +125,28 @@
         "avg_slowdown_pct": 72,
         "lat": 13.13655,
         "lon": 80.25542
+      },
+      {
+        "id": "chennai:f4a7a3dce6|6ac1931ad3",
+        "from_stop": "Jaffarkhanpet",
+        "to_stop": "Udhyam Theatre",
+        "appearances": 2,
+        "avg_speed_kmph": 28.2,
+        "avg_typical_kmph": 33.4,
+        "avg_slowdown_pct": 11,
+        "lat": 13.03536,
+        "lon": 80.20915
+      },
+      {
+        "id": "chennai:782ab908d2|mtc8729",
+        "from_stop": "Pallavaram",
+        "to_stop": "Meenambakkam Airport",
+        "appearances": 2,
+        "avg_speed_kmph": 34.5,
+        "avg_typical_kmph": 36.3,
+        "avg_slowdown_pct": 2,
+        "lat": 12.97723,
+        "lon": 80.15864
       },
       {
         "id": "chennai:40e61f3ec0|815e949573",
@@ -204,28 +235,6 @@
         "avg_slowdown_pct": 88,
         "lat": 13.06607,
         "lon": 80.24345
-      },
-      {
-        "id": "chennai:5335f97fac|mtc11135",
-        "from_stop": "Kannigapuram Ramalinga Temple",
-        "to_stop": "Earikarai",
-        "appearances": 1,
-        "avg_speed_kmph": 4.2,
-        "avg_typical_kmph": 5.0,
-        "avg_slowdown_pct": 87,
-        "lat": 13.11342,
-        "lon": 80.26368
-      },
-      {
-        "id": "chennai:17be42b352|stn_36f69531d2",
-        "from_stop": "Sterling Road / Metrolog Dept",
-        "to_stop": "Metrological Department Sterling Road",
-        "appearances": 1,
-        "avg_speed_kmph": 3.4,
-        "avg_typical_kmph": 15.1,
-        "avg_slowdown_pct": 86,
-        "lat": 13.06643,
-        "lon": 80.24559
       }
     ]
   },
@@ -1878,6 +1887,240 @@
           "buses_hr": 3,
           "lat": 13.0943,
           "lon": 80.29232
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-11T19:45Z",
+      "captured_utc": "2026-12-11T19:57:08Z",
+      "captured_ist": "2026-12-12 01:27 IST",
+      "ist_date": "2026-12-12",
+      "ist_hour": 1,
+      "peak_period": "off_peak",
+      "city_median_kmph": 30.1,
+      "live_buses_total": 205,
+      "live_buses_on_route": 36,
+      "active_alerts_count": 2,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:d7b1b1b6b7|efc1fb1518",
+          "from_stop": "Perungalathur",
+          "to_stop": "New Perungalathur Sriram Gate",
+          "speed_now": 16.7,
+          "speed_typical": null,
+          "congestion": 0.53,
+          "buses_hr": 3,
+          "lat": 12.90609,
+          "lon": 80.09624
+        },
+        {
+          "id": "chennai:24adbcc81f|af9b881951",
+          "from_stop": "Meeanambakkam Metro",
+          "to_stop": "Meenambakkam Old Airport",
+          "speed_now": 23.0,
+          "speed_typical": null,
+          "congestion": 0.4,
+          "buses_hr": 4,
+          "lat": 12.99031,
+          "lon": 80.17983
+        },
+        {
+          "id": "chennai:6ac1931ad3|84c6832c28",
+          "from_stop": "Udhyam Theatre",
+          "to_stop": "Vadapalani Kovil",
+          "speed_now": 17.9,
+          "speed_typical": null,
+          "congestion": 0.38,
+          "buses_hr": 4,
+          "lat": 13.0377,
+          "lon": 80.21226
+        },
+        {
+          "id": "chennai:f9de11041c|24adbcc81f",
+          "from_stop": "Tirusulam Airport",
+          "to_stop": "Meeanambakkam Metro",
+          "speed_now": 22.8,
+          "speed_typical": null,
+          "congestion": 0.36,
+          "buses_hr": 3,
+          "lat": 12.9844,
+          "lon": 80.17142
+        },
+        {
+          "id": "chennai:ea5e4636f7|e13d540d50",
+          "from_stop": "Irumbuliyur",
+          "to_stop": "Tambaram West Bus Stand",
+          "speed_now": 26.7,
+          "speed_typical": 37.2,
+          "congestion": 0.29,
+          "buses_hr": 5,
+          "lat": 12.92082,
+          "lon": 80.11176
+        },
+        {
+          "id": "chennai:prm_4eb1c47fb8|prm_5137f8f7ce",
+          "from_stop": "Perungudi",
+          "to_stop": "Papparampakkam",
+          "speed_now": 20.6,
+          "speed_typical": null,
+          "congestion": 0.23,
+          "buses_hr": 3,
+          "lat": 12.93274,
+          "lon": 80.23256
+        },
+        {
+          "id": "chennai:f4a7a3dce6|6ac1931ad3",
+          "from_stop": "Jaffarkhanpet",
+          "to_stop": "Udhyam Theatre",
+          "speed_now": 26.2,
+          "speed_typical": 33.4,
+          "congestion": 0.2,
+          "buses_hr": 3,
+          "lat": 13.03536,
+          "lon": 80.20915
+        },
+        {
+          "id": "chennai:e6219fafee|mtc9437",
+          "from_stop": "Poonamallee Government Hospital",
+          "to_stop": "Poonamallee",
+          "speed_now": 19.6,
+          "speed_typical": null,
+          "congestion": 0.18,
+          "buses_hr": 5,
+          "lat": 13.05081,
+          "lon": 80.09506
+        },
+        {
+          "id": "chennai:efc1fb1518|ca503b52af",
+          "from_stop": "New Perungalathur Sriram Gate",
+          "to_stop": "Perungalathur Iraniyamman Temple",
+          "speed_now": 38.1,
+          "speed_typical": 43.6,
+          "congestion": 0.1,
+          "buses_hr": 3,
+          "lat": 12.89992,
+          "lon": 80.09145
+        },
+        {
+          "id": "chennai:9056d8a9d2|a47088d0da",
+          "from_stop": "Karayanchavadi",
+          "to_stop": "Kallarai",
+          "speed_now": 27.5,
+          "speed_typical": null,
+          "congestion": 0.08,
+          "buses_hr": 4,
+          "lat": 13.04844,
+          "lon": 80.10746
+        },
+        {
+          "id": "chennai:308bb8e2d3|000beb6dc4",
+          "from_stop": "D.G. Vaishnav College",
+          "to_stop": "Arumbakkam",
+          "speed_now": 31.5,
+          "speed_typical": null,
+          "congestion": 0.06,
+          "buses_hr": 3,
+          "lat": 13.07689,
+          "lon": 80.21195
+        },
+        {
+          "id": "chennai:a47088d0da|e6219fafee",
+          "from_stop": "Kallarai",
+          "to_stop": "Poonamallee Government Hospital",
+          "speed_now": 25.8,
+          "speed_typical": null,
+          "congestion": 0.04,
+          "buses_hr": 4,
+          "lat": 13.04967,
+          "lon": 80.10208
+        },
+        {
+          "id": "chennai:4a8e4e9a04|8a388e47b1",
+          "from_stop": "Arumbakkam P.H. Road",
+          "to_stop": "M.G.R. Koyambedu",
+          "speed_now": 28.4,
+          "speed_typical": null,
+          "congestion": 0.03,
+          "buses_hr": 4,
+          "lat": 13.07618,
+          "lon": 80.20025
+        },
+        {
+          "id": "chennai:000beb6dc4|4a8e4e9a04",
+          "from_stop": "Arumbakkam",
+          "to_stop": "Arumbakkam P.H. Road",
+          "speed_now": 35.6,
+          "speed_typical": null,
+          "congestion": 0.02,
+          "buses_hr": 3,
+          "lat": 13.07705,
+          "lon": 80.20835
+        },
+        {
+          "id": "chennai:3a226e9ee2|b9ce92393d",
+          "from_stop": "Taylors Road",
+          "to_stop": "Pachaiyappas College",
+          "speed_now": 31.6,
+          "speed_typical": 32.0,
+          "congestion": 0.01,
+          "buses_hr": 3,
+          "lat": 13.07597,
+          "lon": 80.23493
+        },
+        {
+          "id": "chennai:b9ce92393d|ddab43f226",
+          "from_stop": "Pachaiyappas College",
+          "to_stop": "Aminjikarai",
+          "speed_now": 32.5,
+          "speed_typical": 31.8,
+          "congestion": 0.0,
+          "buses_hr": 4,
+          "lat": 13.07501,
+          "lon": 80.23139
+        },
+        {
+          "id": "chennai:af9b881951|a14e5fc2d1",
+          "from_stop": "Meenambakkam Old Airport",
+          "to_stop": "Alandur Depot",
+          "speed_now": 39.1,
+          "speed_typical": null,
+          "congestion": 0.0,
+          "buses_hr": 4,
+          "lat": 12.99572,
+          "lon": 80.1887
+        },
+        {
+          "id": "chennai:ddab43f226|f457a56992",
+          "from_stop": "Aminjikarai",
+          "to_stop": "Junction of R. Garden & Pevr H.rd.,",
+          "speed_now": 33.5,
+          "speed_typical": null,
+          "congestion": 0.0,
+          "buses_hr": 3,
+          "lat": 13.0742,
+          "lon": 80.22183
+        },
+        {
+          "id": "chennai:prm_35dc83aa1b|prm_f7f7d4bd8e",
+          "from_stop": "Ashok Nagar Metro R.S.",
+          "to_stop": "Guindy Cipet",
+          "speed_now": 24.2,
+          "speed_typical": null,
+          "congestion": 0.0,
+          "buses_hr": 3,
+          "lat": 13.02579,
+          "lon": 80.20724
+        },
+        {
+          "id": "chennai:782ab908d2|mtc8729",
+          "from_stop": "Pallavaram",
+          "to_stop": "Meenambakkam Airport",
+          "speed_now": 39.0,
+          "speed_typical": 36.9,
+          "congestion": 0.0,
+          "buses_hr": 3,
+          "lat": 12.97723,
+          "lon": 80.15864
         }
       ]
     }
