@@ -1,0 +1,1276 @@
+/**
+ * Arugil V2.0 Commute Mode controller:
+ * - Top-level mode switcher ("Commute" default | "Civic Equity")
+ * - GPS-anchored / tap-to-pin "Near Me" multi-modal departure board
+ * - Live Route Strip & Bus Tracker drawer
+ * - Shared Leaflet map overlay (anchor pin, walk radius ring, nearby stops)
+ */
+
+import {
+  createStore,
+  escapeHtml,
+  formatDistanceM,
+} from "../core/store.js";
+import { tCommute } from "../core/i18n.js";
+import { searchUnified } from "../core/search_index.js";
+import {
+  buildCatalogIndex,
+  computeNearbyDepartures,
+} from "./departures.js";
+import {
+  buildRouteStripModel,
+  renderRouteStripHtml,
+} from "./route_strip.js";
+import {
+  findCorridorAlertsNear,
+  isRouteSaved,
+  isStopSaved,
+  loadSavedCommutes,
+  setSavedStopTag,
+  toggleSavedRoute,
+  toggleSavedStop,
+} from "./saved_commutes.js";
+import {
+  createWatchAlert,
+  evaluateWatchAlert,
+  triggerHapticAlert,
+} from "./watch_alerts.js";
+import {
+  ROUTE_SIGNALS,
+  STOP_SIGNALS,
+  fetchLiveSignals,
+  renderConsensusBadgesHtml,
+  submitRiderSignal,
+} from "../signals/signals_client.js";
+import {
+  buildWardRiderSummary,
+  fetchCivicRollup,
+  formatRiderMemoAddendum,
+  renderWardRiderBadgeHtml,
+} from "../signals/civic_rollup.js";
+
+export const CHENNAI_QUICK_HUBS = [
+  { id: "central", label: "Central", labelTa: "சென்ட்ரல்", lat: 13.0827, lon: 80.2707 },
+  { id: "tnagar", label: "T. Nagar", labelTa: "தி. நகர்", lat: 13.0418, lon: 80.2341 },
+  { id: "adyar", label: "Adyar", labelTa: "அடையாறு", lat: 13.0012, lon: 80.2565 },
+  { id: "guindy", label: "Guindy", labelTa: "கிண்டி", lat: 13.0067, lon: 80.2206 },
+  { id: "velachery", label: "Velachery", labelTa: "வேளச்சேரி", lat: 12.9791, lon: 80.2209 },
+  { id: "cmbt", label: "Koyambedu", labelTa: "கோயம்பேடு", lat: 13.0694, lon: 80.2059 },
+  { id: "annanagar", label: "Anna Nagar", labelTa: "அண்ணா நகர்", lat: 13.0850, lon: 80.2101 },
+  { id: "omr", label: "OMR Sholinganallur", labelTa: "சோழிங்கநல்லூர்", lat: 12.9010, lon: 80.2279 },
+];
+
+export function initCommuteMode(bridge) {
+  const {
+    getMap,
+    loadCatalog,
+    loadLiveOps,
+    getLiveOpsCache,
+    getLang,
+    setCivicTab,
+    focusLivePoint,
+    plotRouteStops,
+    setWardLayerVisible,
+    getLocalities,
+    getWards,
+    selectWardByNo,
+  } = bridge;
+
+  // Respect existing V1.0 deep links (?ward= or ?tab=table|live|transit|audit)
+  const params = new URLSearchParams(window.location.search);
+  const hasEquityDeepLink =
+    params.has("ward") ||
+    ["table", "live", "transit", "audit"].includes(params.get("tab") || "");
+  const initialMode =
+    params.get("mode") === "equity" || hasEquityDeepLink ? "equity" : "commute";
+
+  const store = createStore({
+    appMode: initialMode, // "commute" | "equity"
+    subView: "near_me", // "near_me" | "saved" | "route_strip"
+    anchorLat: CHENNAI_QUICK_HUBS[0].lat,
+    anchorLon: CHENNAI_QUICK_HUBS[0].lon,
+    anchorLabel: CHENNAI_QUICK_HUBS[0].label,
+    radiusM: 800,
+    modeFilter: "", // "" | "MTC" | "CMRL_P1" | "SRR"
+    selectedRouteId: null,
+    smartQuery: "",
+    routeQuery: "",
+    saved: loadSavedCommutes(),
+    activeWatch: null,
+    liveSignals: [],
+    signalsOffline: false,
+    signalToast: "",
+    civicRollup: null,
+    loading: false,
+    locating: false,
+    statusNote: "",
+    catalog: null,
+    catalogIndex: null,
+    liveFetchedAt: "",
+    liveAvailable: true,
+    collapsed: false,
+    sheetDetent: "half", // mobile 3-detent bottom sheet: "peek" | "half" | "full"
+  });
+
+  let watchIntervalId = null;
+
+  function syncWatchPoller(watch) {
+    if (watchIntervalId) {
+      clearInterval(watchIntervalId);
+      watchIntervalId = null;
+    }
+    if (watch) {
+      watchIntervalId = setInterval(() => {
+        if (store.getState().appMode === "commute" && store.getState().activeWatch) {
+          ensureCommuteDataLoaded(true);
+        }
+      }, 20000);
+    }
+  }
+
+  let commuteOverlay = null;
+  let mapClickBound = false;
+
+  const drawerEl = document.getElementById("commuteDrawer");
+  const civicMain = document.getElementById("civicMain");
+  const modeSwitchBtns = document.querySelectorAll("[data-app-mode]");
+  const civicNav = document.querySelector(".civic-nav");
+  const civicSidebar = document.getElementById("civicSidebar");
+  const expandSidebarBtn = document.getElementById("expandSidebarBtn");
+  const wardInspectorCard = document.getElementById("wardInspector");
+  const mapCard = document.getElementById("auditStage");
+  const tableStage = document.getElementById("tableStage");
+  const liveStage = document.getElementById("liveStage");
+
+  function lang() {
+    return typeof getLang === "function" ? getLang() : "en";
+  }
+
+  function syncBodyMode(appMode) {
+    const isCommute = appMode === "commute";
+    document.body.classList.toggle("mode-commute", isCommute);
+    document.body.classList.toggle("mode-equity", !isCommute);
+
+    modeSwitchBtns.forEach((btn) => {
+      const active = btn.dataset.appMode === appMode;
+      btn.setAttribute("aria-pressed", String(active));
+      const key = btn.dataset.appMode === "commute" ? "modeCommute" : "modeEquity";
+      btn.textContent = tCommute(lang(), key);
+    });
+
+    if (drawerEl) drawerEl.hidden = !isCommute;
+    if (civicNav) civicNav.hidden = isCommute;
+    if (civicSidebar) civicSidebar.hidden = isCommute;
+    if (expandSidebarBtn) expandSidebarBtn.hidden = isCommute || !document.getElementById("civicMain")?.classList.contains("sidebar-collapsed");
+    if (wardInspectorCard && isCommute) wardInspectorCard.hidden = true;
+
+    if (isCommute) {
+      if (mapCard) mapCard.hidden = false;
+      if (tableStage) tableStage.hidden = true;
+      if (liveStage) liveStage.hidden = true;
+      if (typeof setWardLayerVisible === "function") setWardLayerVisible(false);
+      ensureCommuteDataLoaded();
+      renderMapOverlay();
+      const m = getMap();
+      if (m) setTimeout(() => m.invalidateSize(), 80);
+    } else {
+      clearMapOverlay();
+      if (civicMain) civicMain.classList.remove("commute-collapsed");
+      if (typeof plotRouteStops === "function") plotRouteStops([]);
+      if (typeof setWardLayerVisible === "function") setWardLayerVisible(true);
+      if (typeof setCivicTab === "function") setCivicTab("audit");
+      const m = getMap();
+      if (m) setTimeout(() => m.invalidateSize(), 80);
+    }
+  }
+
+  function clearMapOverlay() {
+    const map = getMap();
+    if (commuteOverlay && map) {
+      map.removeLayer(commuteOverlay);
+    }
+    commuteOverlay = null;
+  }
+
+  function bindMapClickOnce() {
+    const map = getMap();
+    if (!map || mapClickBound) return;
+    mapClickBound = true;
+    map.on("click", (e) => {
+      if (store.getState().appMode !== "commute") return;
+      if (!e || !e.latlng) return;
+      const lat = Number(e.latlng.lat.toFixed(5));
+      const lon = Number(e.latlng.lng.toFixed(5));
+      store.setState({
+        anchorLat: lat,
+        anchorLon: lon,
+        anchorLabel: `${lat.toFixed(4)}, ${lon.toFixed(4)}`,
+        subView: "near_me",
+        statusNote: "",
+      });
+    });
+  }
+
+  function renderMapOverlay(nearbyStops = null) {
+    const map = getMap();
+    if (!map || typeof window.L === "undefined") return;
+    bindMapClickOnce();
+    clearMapOverlay();
+
+    const s = store.getState();
+    if (s.appMode !== "commute") return;
+
+    const L = window.L;
+    commuteOverlay = L.layerGroup();
+
+    // Walk radius ring
+    L.circle([s.anchorLat, s.anchorLon], {
+      radius: s.radiusM,
+      color: "#38bdf8",
+      weight: 1.5,
+      dashArray: "5 5",
+      fillColor: "#38bdf8",
+      fillOpacity: 0.08,
+      interactive: false,
+    }).addTo(commuteOverlay);
+
+    // Anchor pin
+    L.circleMarker([s.anchorLat, s.anchorLon], {
+      radius: 8,
+      color: "#ffffff",
+      weight: 2.5,
+      fillColor: "#0284c7",
+      fillOpacity: 1,
+    })
+      .bindTooltip(`${tCommute(lang(), "anchorLabel")} ${s.anchorLabel}`, {
+        direction: "top",
+      })
+      .addTo(commuteOverlay);
+
+    // Nearby stop markers
+    if (Array.isArray(nearbyStops)) {
+      for (const item of nearbyStops) {
+        const op = item.stop.operator;
+        const color =
+          op === "CMRL_P1" ? "#3b82f6" : op === "SRR" ? "#a855f7" : "#10b981";
+        L.circleMarker([item.stop.lat, item.stop.lon], {
+          radius: item.liveCount > 0 ? 7 : 5.5,
+          color: "#0f172a",
+          weight: 1.5,
+          fillColor: color,
+          fillOpacity: 0.95,
+        })
+          .bindPopup(
+            `<strong>${escapeHtml(item.stop.name)}</strong><br/>` +
+              `${escapeHtml(formatDistanceM(item.distanceM))} · ` +
+              `${escapeHtml(tCommute(lang(), "walkEst", { min: item.walkMin }))}`
+          )
+          .addTo(commuteOverlay);
+      }
+    }
+
+    commuteOverlay.addTo(map);
+  }
+
+  async function ensureCommuteDataLoaded(forceRefresh = false) {
+    const s = store.getState();
+    if (s.loading && !forceRefresh) return;
+    store.setState({ loading: true });
+
+    try {
+      const catalog = s.catalog || (await loadCatalog());
+      const catalogIndex = s.catalogIndex || buildCatalogIndex(catalog);
+      let liveCache = getLiveOpsCache ? getLiveOpsCache() : null;
+      if (forceRefresh || !liveCache || !liveCache.fetchedAt) {
+        try {
+          await loadLiveOps();
+          liveCache = getLiveOpsCache ? getLiveOpsCache() : null;
+        } catch (_) {
+          // Graceful degradation: scheduled timetables still work
+        }
+      }
+      store.setState({
+        catalog,
+        catalogIndex,
+        liveFetchedAt: liveCache?.fetchedAt || "",
+        liveAvailable: Boolean(liveCache && Array.isArray(liveCache.buses) && liveCache.buses.length > 0),
+        loading: false,
+      });
+      // Fetch 30-day civic rollup lazily in background for Equity mode & memos
+      if (!store.getState().civicRollup) {
+        fetchCivicRollup(30).then((rollup) => {
+          if (rollup) store.setState({ civicRollup: rollup });
+        });
+      }
+    } catch (_) {
+      store.setState({ loading: false });
+    }
+  }
+
+  async function refreshSignalsForTargets(targetIds) {
+    if (!Array.isArray(targetIds) || !targetIds.length) return;
+    const res = await fetchLiveSignals(targetIds);
+    store.setState({
+      signalsOffline: Boolean(res.offline),
+      liveSignals: res.available ? res.signals : store.getState().liveSignals,
+    });
+  }
+
+  async function handleSubmitSignal({ targetType, targetId, routeId, stopId, signalType, targetLat, targetLon }) {
+    const s = store.getState();
+    const res = await submitRiderSignal({
+      targetType,
+      targetId,
+      routeId,
+      stopId,
+      signalType,
+      targetLat,
+      targetLon,
+      userLat: s.anchorLat,
+      userLon: s.anchorLon,
+    });
+    if (res.ok) {
+      const merged = [
+        ...s.liveSignals.filter((x) => x.targetId !== targetId),
+        ...(res.signals || []),
+      ];
+      store.setState({
+        liveSignals: merged,
+        signalsOffline: false,
+        signalToast: tCommute(lang(), "signalSubmitted"),
+      });
+      setTimeout(() => store.setState({ signalToast: "" }), 3200);
+    } else if (res.offline) {
+      store.setState({
+        signalsOffline: true,
+        signalToast: tCommute(lang(), "signalsOfflineNote"),
+      });
+    } else {
+      store.setState({ signalToast: res.error || tCommute(lang(), "signalRateLimited") });
+      setTimeout(() => store.setState({ signalToast: "" }), 3200);
+    }
+  }
+
+  function handleGeolocate() {
+    if (!navigator.geolocation) {
+      store.setState({ statusNote: tCommute(lang(), "locationDenied") });
+      return;
+    }
+    store.setState({ locating: true, statusNote: "" });
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = Number(pos.coords.latitude.toFixed(5));
+        const lon = Number(pos.coords.longitude.toFixed(5));
+        store.setState({
+          anchorLat: lat,
+          anchorLon: lon,
+          anchorLabel: lang() === "ta" ? "என் இடம் (GPS)" : "My Location (GPS)",
+          locating: false,
+          subView: "near_me",
+        });
+        const map = getMap();
+        if (map) map.setView([lat, lon], Math.max(map.getZoom(), 14));
+      },
+      () => {
+        store.setState({
+          locating: false,
+          statusNote: tCommute(lang(), "locationDenied"),
+        });
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
+    );
+  }
+
+  function openRouteStrip(routeId) {
+    const s = store.getState();
+    if (!s.catalog) return;
+    const route = s.catalog.routes.find((r) => r.id === routeId);
+    if (!route) return;
+    store.setState({
+      subView: "route_strip",
+      selectedRouteId: route.id,
+      sheetDetent: s.sheetDetent === "peek" ? "half" : s.sheetDetent,
+    });
+    if (typeof plotRouteStops === "function" && Array.isArray(route.ordered_stops) && route.ordered_stops.length) {
+      plotRouteStops(route.ordered_stops);
+    }
+    refreshSignalsForTargets([route.id]);
+  }
+
+  function renderDrawer() {
+    if (!drawerEl) return;
+    const s = store.getState();
+    if (s.appMode !== "commute") return;
+
+    const l = lang();
+    const liveCache = getLiveOpsCache ? getLiveOpsCache() : null;
+    const liveBuses = Array.isArray(liveCache?.buses) ? liveCache.buses : [];
+
+    // Header & quick controls
+    const hubsHtml = CHENNAI_QUICK_HUBS.map(
+      (h) =>
+        `<button type="button" class="hub-chip${
+          Math.abs(s.anchorLat - h.lat) < 0.002 && Math.abs(s.anchorLon - h.lon) < 0.002
+            ? " active"
+            : ""
+        }" data-hub-id="${h.id}">${escapeHtml(l === "ta" ? h.labelTa : h.label)}</button>`
+    ).join("");
+
+    let bodyHtml = "";
+    let nearbyForMap = null;
+    const saved = s.saved || { stops: [], routes: [] };
+    const savedTotal = saved.stops.length + saved.routes.length;
+
+    // Unified Smart Search bar + dropdown (routes, stops, Chennai nicknames/Tamil, wards)
+    const smartHits =
+      s.smartQuery.trim().length > 0
+        ? searchUnified({
+            query: s.smartQuery,
+            catalog: s.catalog,
+            localities: typeof getLocalities === "function" ? getLocalities() : [],
+            wards: typeof getWards === "function" ? getWards() : [],
+            limit: 8,
+          })
+        : [];
+    const smartResultsHtml =
+      s.smartQuery.trim().length > 0
+        ? `<div class="smart-results" role="listbox">${
+            smartHits.length
+              ? smartHits
+                  .map((hit) => {
+                    const kindLabel =
+                      hit.type === "route"
+                        ? hit.operator === "CMRL_P1"
+                          ? "METRO"
+                          : hit.operator === "SRR"
+                            ? "RAIL"
+                            : "BUS"
+                        : hit.type === "ward"
+                          ? "WARD"
+                          : hit.type === "stop"
+                            ? "STOP"
+                            : "PLACE";
+                    return `<button type="button" class="smart-hit-btn" data-smart-type="${escapeHtml(hit.type)}" data-smart-id="${escapeHtml(hit.id)}" data-smart-lat="${hit.lat ?? ""}" data-smart-lon="${hit.lon ?? ""}" data-smart-title="${escapeHtml(hit.title)}" data-smart-ward="${hit.wardNo ?? ""}">
+                      <span class="smart-kind ${escapeHtml(hit.type)}">${escapeHtml(kindLabel)}</span>
+                      <span class="smart-hit-text"><strong>${escapeHtml(hit.title)}</strong><span>${escapeHtml(hit.subtitle || "")}</span></span>
+                    </button>`;
+                  })
+                  .join("")
+              : `<div class="smart-empty">${escapeHtml(tCommute(l, "noSearchMatches"))}</div>`
+          }</div>`
+        : "";
+
+    const smartSearchBarHtml = `
+      <div class="smart-search-wrap">
+        <input id="commuteSmartSearch" class="commute-search" type="search" value="${escapeHtml(s.smartQuery)}" placeholder="${escapeHtml(tCommute(l, "smartSearchPh"))}" autocomplete="off" />
+        ${smartResultsHtml}
+      </div>
+      <div class="commute-subtabs" role="tablist">
+        <button type="button" data-commute-subtab="near_me" aria-pressed="${s.subView === "near_me"}">${escapeHtml(tCommute(l, "tabNearMe"))}</button>
+        <button type="button" data-commute-subtab="saved" aria-pressed="${s.subView === "saved"}">${escapeHtml(tCommute(l, "tabSaved"))}${savedTotal ? ` (${savedTotal})` : ""}</button>
+      </div>
+    `;
+
+    // Evaluate active In-App Watch Alert
+    let watchBannerHtml = "";
+    if (s.activeWatch && s.catalog) {
+      const watchRoute = s.catalog.routes.find((r) => r.id === s.activeWatch.routeId);
+      const watchStrip = watchRoute
+        ? buildRouteStripModel({ route: watchRoute, stopsById: s.catalogIndex?.stopsById, liveBuses })
+        : null;
+      const evalRes = evaluateWatchAlert({ watch: s.activeWatch, routeStripModel: watchStrip });
+      if (evalRes.triggered && !s.activeWatch.notified) {
+        s.activeWatch.notified = true;
+        triggerHapticAlert();
+      }
+      const watchText = evalRes.triggered
+        ? tCommute(l, "watchBannerTriggered", {
+            route: s.activeWatch.routeShortName,
+            eta: evalRes.etaMin,
+          })
+        : tCommute(l, "watchBannerWaiting", {
+            route: s.activeWatch.routeShortName,
+            min: s.activeWatch.thresholdMin,
+            eta: evalRes.etaMin != null ? `${evalRes.etaMin} min` : "—",
+          });
+      watchBannerHtml = `<div class="watch-banner${evalRes.triggered ? " triggered" : ""}" role="status">
+        <span>${escapeHtml(watchText)}</span>
+        <button type="button" class="brief-btn" id="dismissWatchBtn">${escapeHtml(tCommute(l, "watchStopBtn"))}</button>
+      </div>`;
+    }
+
+    if (s.subView === "route_strip") {
+      const route = s.catalog?.routes?.find((r) => r.id === s.selectedRouteId) || null;
+      const stripModel = route
+        ? buildRouteStripModel({
+            route,
+            stopsById: s.catalogIndex?.stopsById,
+            liveBuses,
+          })
+        : null;
+
+      // Quick route search suggestions
+      const q = s.routeQuery.trim().toLowerCase();
+      const matchingRoutes =
+        q && s.catalog
+          ? s.catalog.routes
+              .filter((r) =>
+                `${r.short_name} ${r.name} ${r.corridor || ""}`.toLowerCase().includes(q)
+              )
+              .slice(0, 8)
+          : [];
+      const suggestionsHtml = matchingRoutes.length
+        ? `<div class="strip-suggestions">${matchingRoutes
+            .map(
+              (r) =>
+                `<button type="button" class="strip-suggest-btn" data-open-route="${escapeHtml(r.id)}"><strong>${escapeHtml(
+                  r.short_name || r.id
+                )}</strong> <span>${escapeHtml(r.name || r.corridor || "")}</span></button>`
+            )
+            .join("")}</div>`
+        : "";
+
+      const routeSaved = route ? isRouteSaved(saved, route.id) : false;
+      const isWatchingThis = Boolean(route && s.activeWatch && s.activeWatch.routeId === route.id);
+      const stripActionsHtml = route
+        ? `<div class="strip-actions-row">
+            <button type="button" class="brief-btn${routeSaved ? " primary" : ""}" id="toggleSaveRouteBtn" data-route-id="${escapeHtml(route.id)}">${escapeHtml(
+              tCommute(l, routeSaved ? "unpinRoute" : "pinRoute")
+            )}</button>
+            <button type="button" class="brief-btn${isWatchingThis ? " primary" : ""}" id="toggleWatchRouteBtn" data-route-id="${escapeHtml(route.id)}">${escapeHtml(
+              tCommute(l, isWatchingThis ? "watchingRoute" : "watchRoute")
+            )}</button>
+          </div>`
+        : "";
+
+      const stripSignalRowHtml = route
+        ? s.signalsOffline
+          ? `<p class="signal-offline-note">${escapeHtml(tCommute(l, "signalsOfflineNote"))}</p>`
+          : `<div class="signal-bar">
+              <span class="signal-bar-label">${escapeHtml(tCommute(l, "reportRouteLabel"))}</span>
+              <div class="signal-pills">${ROUTE_SIGNALS.map(
+                (sig) =>
+                  `<button type="button" class="signal-pill-btn" data-sig-type="route" data-sig-target="${escapeHtml(route.id)}" data-sig-route="${escapeHtml(route.short_name || route.id)}" data-sig-id="${sig.id}">${sig.icon} ${escapeHtml(l === "ta" ? sig.ta : sig.en)}</button>`
+              ).join("")}</div>
+              ${renderConsensusBadgesHtml(s.liveSignals, route.id, l)}
+            </div>`
+        : "";
+
+      bodyHtml = `
+        ${watchBannerHtml}
+        ${s.signalToast ? `<div class="signal-toast" role="status">${escapeHtml(s.signalToast)}</div>` : ""}
+        <div class="strip-nav-row">
+          <button type="button" class="brief-btn" id="stripBackBtn">${escapeHtml(tCommute(l, "stripBack"))}</button>
+          <input id="stripRouteSearch" class="commute-search" type="search" value="${escapeHtml(s.routeQuery)}" placeholder="${escapeHtml(tCommute(l, "stripSearchPh"))}" />
+        </div>
+        ${stripActionsHtml}
+        ${stripSignalRowHtml}
+        ${suggestionsHtml}
+        <div class="strip-content">${renderRouteStripHtml(stripModel, l)}</div>
+      `;
+    } else if (s.subView === "saved") {
+      const alerts = Array.isArray(liveCache?.alerts) ? liveCache.alerts : [];
+      const bottlenecks = Array.isArray(liveCache?.bottlenecks) ? liveCache.bottlenecks : [];
+
+      const savedStopsHtml = saved.stops.length
+        ? `<h3 class="saved-section-title">${escapeHtml(tCommute(l, "savedStopsHeading"))}</h3>` +
+          saved.stops
+            .map((st) => {
+              const nearStop = s.catalog
+                ? computeNearbyDepartures({
+                    lat: st.lat,
+                    lon: st.lon,
+                    radiusM: 120,
+                    catalog: s.catalog,
+                    catalogIndex: s.catalogIndex,
+                    liveBuses,
+                    maxStops: 1,
+                    maxDeparturesPerStop: 3,
+                  }).stops[0]
+                : null;
+              const corr = findCorridorAlertsNear({
+                lat: st.lat,
+                lon: st.lon,
+                alerts,
+                bottlenecks,
+              });
+              const alertBadges = [
+                corr.alerts.length
+                  ? `<span class="corridor-badge warn">${escapeHtml(tCommute(l, "corridorAlertBadge", { count: corr.alerts.length }))}</span>`
+                  : "",
+                corr.bottlenecks.length
+                  ? `<span class="corridor-badge slow">${escapeHtml(tCommute(l, "corridorSlowBadge", { speed: corr.bottlenecks[0].speedNow }))}</span>`
+                  : "",
+              ]
+                .filter(Boolean)
+                .join("");
+
+              const depsMini = nearStop && nearStop.departures.length
+                ? nearStop.departures
+                    .map((dep) => {
+                      const isLive = dep.provenance === "LIVE_GPS";
+                      return `<button type="button" class="dep-row dep-row-btn" data-open-route="${escapeHtml(dep.routeId)}">
+                        <div class="dep-left">
+                          <span class="dep-route-code">${escapeHtml(dep.routeShortName)}</span>
+                          <span class="prov-badge ${isLive ? "live" : "sched"}">${escapeHtml(
+                            tCommute(l, isLive ? "liveBadge" : "scheduledBadge")
+                          )}</span>
+                        </div>
+                        <div class="dep-right">
+                          <span class="dep-eta ${isLive ? "live" : "sched"}">${escapeHtml(
+                            isLive
+                              ? dep.etaMin === 0
+                                ? tCommute(l, "stripDueNow")
+                                : tCommute(l, "stripEtaMin", { min: dep.etaMin })
+                              : dep.headwayMin
+                                ? tCommute(l, "stripEveryMin", { min: dep.headwayMin })
+                                : "—"
+                          )}</span>
+                          <span class="dep-chevron">›</span>
+                        </div>
+                      </button>`;
+                    })
+                    .join("")
+                : "";
+
+              return `<article class="stop-card saved-card">
+                <div class="stop-card-head">
+                  <strong>${escapeHtml(st.name)}</strong>
+                  <div class="saved-card-actions">
+                    <button type="button" class="brief-btn" data-jump-saved-lat="${st.lat}" data-jump-saved-lon="${st.lon}" data-jump-saved-name="${escapeHtml(st.name)}">${escapeHtml(tCommute(l, "openOnMap"))}</button>
+                    <button type="button" class="pin-btn pinned" data-unpin-stop="${escapeHtml(st.stopId)}" aria-label="Remove saved stop">★</button>
+                  </div>
+                </div>
+                <div class="saved-tags-row">
+                  ${["home", "work", "pinned"]
+                    .map(
+                      (tg) =>
+                        `<button type="button" class="tag-chip${st.tag === tg ? " active" : ""}" data-set-stop-tag="${escapeHtml(st.stopId)}" data-tag-val="${tg}">${escapeHtml(
+                          tCommute(l, tg === "home" ? "tagHome" : tg === "work" ? "tagWork" : "tagPinned")
+                        )}</button>`
+                    )
+                    .join("")}
+                </div>
+                ${alertBadges ? `<div class="corridor-badges">${alertBadges}</div>` : ""}
+                ${depsMini ? `<div class="dep-list">${depsMini}</div>` : ""}
+              </article>`;
+            })
+            .join("")
+        : "";
+
+      const savedRoutesHtml = saved.routes.length
+        ? `<h3 class="saved-section-title">${escapeHtml(tCommute(l, "savedRoutesHeading"))}</h3>` +
+          saved.routes
+            .map((rt) => {
+              const fullRoute = s.catalog?.routes?.find((r) => r.id === rt.routeId);
+              const strip = fullRoute
+                ? buildRouteStripModel({ route: fullRoute, stopsById: s.catalogIndex?.stopsById, liveBuses })
+                : null;
+              const liveCnt = strip ? strip.matchedBuses.length : 0;
+              const bunchedCnt = strip ? strip.bunchingPairs.length : 0;
+              return `<div class="saved-route-card">
+                <button type="button" class="dep-row dep-row-btn" data-open-route="${escapeHtml(rt.routeId)}">
+                  <div class="dep-left">
+                    <span class="dep-route-code">${escapeHtml(rt.shortName)}</span>
+                    <span class="dep-route-sub">${escapeHtml(rt.name)}</span>
+                  </div>
+                  <div class="dep-right">
+                    <span class="prov-badge ${liveCnt > 0 ? "live" : "sched"}">${liveCnt} live</span>
+                    ${bunchedCnt ? `<span class="strip-bunched-tag">⚠</span>` : ""}
+                    <span class="dep-chevron">›</span>
+                  </div>
+                </button>
+              </div>`;
+            })
+            .join("")
+        : "";
+
+      const emptySavedHtml =
+        !saved.stops.length && !saved.routes.length
+          ? `<div class="saved-empty-card"><strong>${escapeHtml(tCommute(l, "savedEmptyTitle"))}</strong><p>${escapeHtml(
+              tCommute(l, "savedEmptyBody")
+            )}</p></div>`
+          : "";
+
+      bodyHtml = `
+        ${smartSearchBarHtml}
+        ${watchBannerHtml}
+        <div class="commute-stops-list">
+          ${emptySavedHtml}
+          ${savedStopsHtml}
+          ${savedRoutesHtml}
+        </div>
+      `;
+    } else {
+      // Near Me Departure Board
+      const computed = s.catalog
+        ? computeNearbyDepartures({
+            lat: s.anchorLat,
+            lon: s.anchorLon,
+            radiusM: s.radiusM,
+            modeFilter: s.modeFilter,
+            catalog: s.catalog,
+            catalogIndex: s.catalogIndex,
+            liveBuses,
+          })
+        : { stops: [], totalNearbyStops: 0, liveTrackedCount: 0 };
+
+      nearbyForMap = computed.stops;
+
+      const stopsHtml = s.loading && !s.catalog
+        ? `<p class="commute-empty">${escapeHtml(tCommute(l, "loadingStops"))}</p>`
+        : !computed.stops.length
+          ? `<p class="commute-empty">${escapeHtml(
+              tCommute(l, "noStopsFound", { radius: formatDistanceM(s.radiusM) })
+            )}</p>`
+          : computed.stops
+              .map((item) => {
+                const opClass =
+                  item.stop.operator === "CMRL_P1"
+                    ? "metro"
+                    : item.stop.operator === "SRR"
+                      ? "rail"
+                      : "mtc";
+                const opLabel =
+                  item.stop.operator === "CMRL_P1"
+                    ? tCommute(l, "modeMetro")
+                    : item.stop.operator === "SRR"
+                      ? tCommute(l, "modeRail")
+                      : tCommute(l, "modeMtc");
+
+                const depsHtml = item.departures.length
+                  ? item.departures
+                      .map((dep) => {
+                        const isLive = dep.provenance === "LIVE_GPS";
+                        const badgeHtml = isLive
+                          ? `<span class="prov-badge live">${escapeHtml(tCommute(l, "liveBadge"))}</span>`
+                          : `<span class="prov-badge sched">${escapeHtml(tCommute(l, "scheduledBadge"))}</span>`;
+                        const etaHtml = isLive
+                          ? `<strong class="dep-eta live">${escapeHtml(
+                              dep.etaMin === 0
+                                ? tCommute(l, "stripDueNow")
+                                : tCommute(l, "stripEtaMin", { min: dep.etaMin })
+                            )}</strong>`
+                          : `<span class="dep-eta sched">${escapeHtml(
+                              dep.headwayMin
+                                ? tCommute(l, "stripEveryMin", { min: dep.headwayMin })
+                                : tCommute(l, "noDeparturesYet")
+                            )}</span>`;
+                        return `<button type="button" class="dep-row dep-row-btn" data-open-route="${escapeHtml(dep.routeId)}" aria-label="${escapeHtml(dep.routeShortName)} ${escapeHtml(tCommute(l, "trackRoute"))}">
+                          <div class="dep-left">
+                            <span class="dep-route-code">${escapeHtml(dep.routeShortName)}</span>
+                            ${badgeHtml}
+                            <span class="dep-route-sub">${escapeHtml(dep.corridor || dep.routeName)}</span>
+                          </div>
+                          <div class="dep-right">
+                            ${etaHtml}
+                            <span class="dep-chevron" aria-hidden="true">›</span>
+                          </div>
+                        </button>`;
+                      })
+                      .join("")
+                  : `<p class="dep-none">${escapeHtml(tCommute(l, "noDeparturesYet"))}</p>`;
+
+                const pinned = isStopSaved(saved, item.stop.id);
+                const stopConsensusHtml = renderConsensusBadgesHtml(s.liveSignals, item.stop.id, l);
+                const stopSignalsHtml = !s.signalsOffline
+                  ? `<details class="stop-signal-drawer"><summary>${escapeHtml(tCommute(l, "reportStopLabel"))}</summary><div class="signal-pills">${STOP_SIGNALS.map(
+                      (sig) =>
+                        `<button type="button" class="signal-pill-btn" data-sig-type="stop" data-sig-target="${escapeHtml(item.stop.id)}" data-sig-stop="${escapeHtml(item.stop.id)}" data-sig-lat="${item.stop.lat}" data-sig-lon="${item.stop.lon}" data-sig-id="${sig.id}">${sig.icon} ${escapeHtml(l === "ta" ? sig.ta : sig.en)}</button>`
+                    ).join("")}</div></details>`
+                  : "";
+                return `<article class="stop-card">
+                  <div class="stop-card-head">
+                    <button type="button" class="stop-title-btn" data-focus-lat="${item.stop.lat}" data-focus-lon="${item.stop.lon}">
+                      <span class="mode-pill ${opClass}">${escapeHtml(opLabel)}</span>
+                      <strong>${escapeHtml(item.stop.name)}</strong>
+                    </button>
+                    <div class="stop-head-right">
+                      <span class="stop-dist">${escapeHtml(formatDistanceM(item.distanceM))} · ${escapeHtml(
+                  tCommute(l, "walkEst", { min: item.walkMin })
+                )}</span>
+                      <button type="button" class="pin-btn${pinned ? " pinned" : ""}" data-pin-stop="${escapeHtml(item.stop.id)}" aria-label="${escapeHtml(tCommute(l, pinned ? "unpinStop" : "pinStop"))}" title="${escapeHtml(tCommute(l, pinned ? "unpinStop" : "pinStop"))}">${pinned ? "★" : "☆"}</button>
+                    </div>
+                  </div>
+                  ${stopConsensusHtml}
+                  <div class="dep-list">${depsHtml}</div>
+                  ${stopSignalsHtml}
+                </article>`;
+              })
+              .join("");
+
+      const feedMeta = s.liveFetchedAt
+        ? `<span class="commute-freshness">${escapeHtml(
+            tCommute(l, "updatedAt", { time: s.liveFetchedAt })
+          )}</span>`
+        : `<span class="commute-freshness warn">${escapeHtml(
+            tCommute(l, "liveFeedUnavailable")
+          )}</span>`;
+
+      bodyHtml = `
+        ${smartSearchBarHtml}
+        ${watchBannerHtml}
+        ${s.signalToast ? `<div class="signal-toast" role="status">${escapeHtml(s.signalToast)}</div>` : ""}
+        <div class="commute-anchor-bar">
+          <button type="button" class="brief-btn primary" id="commuteLocateBtn">${escapeHtml(
+            s.locating ? tCommute(l, "locating") : tCommute(l, "useMyLocation")
+          )}</button>
+          <select id="commuteRadiusSelect" aria-label="Walk radius">
+            <option value="400"${s.radiusM === 400 ? " selected" : ""}>${escapeHtml(tCommute(l, "radius400"))}</option>
+            <option value="800"${s.radiusM === 800 ? " selected" : ""}>${escapeHtml(tCommute(l, "radius800"))}</option>
+            <option value="1200"${s.radiusM === 1200 ? " selected" : ""}>${escapeHtml(tCommute(l, "radius1200"))}</option>
+          </select>
+          <button type="button" class="brief-btn" id="commuteRefreshBtn">${escapeHtml(tCommute(l, "refreshBtn"))}</button>
+        </div>
+        ${s.statusNote ? `<p class="commute-status-note">${escapeHtml(s.statusNote)}</p>` : ""}
+        <div class="commute-hubs" aria-label="${escapeHtml(tCommute(l, "hubPresetsLabel"))}">${hubsHtml}</div>
+        <div class="commute-mode-filters" role="group">
+          <button type="button" data-commute-mode="" aria-pressed="${s.modeFilter === ""}">${escapeHtml(tCommute(l, "modeAll"))}</button>
+          <button type="button" data-commute-mode="MTC" aria-pressed="${s.modeFilter === "MTC"}">${escapeHtml(tCommute(l, "modeMtc"))}</button>
+          <button type="button" data-commute-mode="CMRL_P1" aria-pressed="${s.modeFilter === "CMRL_P1"}">${escapeHtml(tCommute(l, "modeMetro"))}</button>
+          <button type="button" data-commute-mode="SRR" aria-pressed="${s.modeFilter === "SRR"}">${escapeHtml(tCommute(l, "modeRail"))}</button>
+        </div>
+        <div class="commute-meta-strip">
+          <span>${escapeHtml(tCommute(l, "anchorLabel"))} <strong>${escapeHtml(s.anchorLabel)}</strong></span>
+          ${feedMeta}
+        </div>
+        <div class="commute-stops-list">${stopsHtml}</div>
+        <p class="commute-footnote">${escapeHtml(tCommute(l, "provenanceNote"))} ${escapeHtml(tCommute(l, "straightLineNote"))} ${escapeHtml(tCommute(l, "tapMapHint"))}</p>
+      `;
+    }
+
+    const firstStop = Array.isArray(nearbyForMap) && nearbyForMap.length ? nearbyForMap[0] : null;
+    const firstDep = firstStop && firstStop.departures.length ? firstStop.departures[0] : null;
+    const peekSummary = firstStop
+      ? `${firstStop.stop.name}${
+          firstDep
+            ? ` · ${firstDep.routeShortName} ${
+                firstDep.provenance === "LIVE_GPS"
+                  ? firstDep.etaMin === 0
+                    ? tCommute(l, "stripDueNow")
+                    : tCommute(l, "stripEtaMin", { min: firstDep.etaMin })
+                  : firstDep.headwayMin
+                    ? tCommute(l, "stripEveryMin", { min: firstDep.headwayMin })
+                    : ""
+              }`
+            : ""
+        }`
+      : tCommute(l, "commuteSubtitle");
+
+    drawerEl.classList.toggle("is-collapsed", Boolean(s.collapsed));
+    drawerEl.dataset.detent = s.sheetDetent || "half";
+    if (civicMain) {
+      civicMain.classList.toggle("commute-collapsed", Boolean(s.collapsed));
+      civicMain.dataset.sheetDetent = s.sheetDetent || "half";
+    }
+    const mapForResize = getMap();
+    if (mapForResize) setTimeout(() => mapForResize.invalidateSize(), 80);
+    drawerEl.innerHTML = `
+      <div class="sheet-handle-bar" id="sheetHandle" role="button" tabindex="0" aria-label="Resize bottom sheet">
+        <span class="sheet-handle-pill"></span>
+      </div>
+      <div class="commute-head" id="commuteHead">
+        <div class="commute-head-text">
+          <h2>${escapeHtml(
+            s.subView === "route_strip"
+              ? tCommute(l, "stripTitle")
+              : tCommute(l, "commuteTitle")
+          )}</h2>
+          <p class="commute-sub">${escapeHtml(
+            s.sheetDetent === "peek" && s.subView === "near_me"
+              ? peekSummary
+              : tCommute(l, "commuteSubtitle")
+          )}</p>
+        </div>
+        <div class="commute-head-actions">
+          <button type="button" class="brief-btn mobile-refresh-btn" id="commuteHeadRefreshBtn" aria-label="Refresh live feed">↻</button>
+          <button type="button" class="brief-btn desktop-collapse-btn" id="commuteCollapseBtn" aria-label="Toggle commute panel">${s.collapsed ? "▲" : "▼"}</button>
+        </div>
+      </div>
+      <div class="commute-body"${s.collapsed ? " hidden" : ""}>${bodyHtml}</div>
+    `;
+
+    renderMapOverlay(nearbyForMap);
+    bindDrawerEvents();
+  }
+
+  function bindDrawerEvents() {
+    if (!drawerEl) return;
+    const locateBtn = drawerEl.querySelector("#commuteLocateBtn");
+    if (locateBtn) locateBtn.onclick = handleGeolocate;
+
+    const refreshBtn = drawerEl.querySelector("#commuteRefreshBtn");
+    if (refreshBtn) refreshBtn.onclick = () => ensureCommuteDataLoaded(true);
+
+    const headRefreshBtn = drawerEl.querySelector("#commuteHeadRefreshBtn");
+    if (headRefreshBtn) headRefreshBtn.onclick = () => ensureCommuteDataLoaded(true);
+
+    // Unified Smart Search input & result selection
+    const smartInp = drawerEl.querySelector("#commuteSmartSearch");
+    if (smartInp) {
+      smartInp.oninput = (e) => {
+        const val = e.target.value;
+        store.setState({ smartQuery: val });
+        const el = drawerEl.querySelector("#commuteSmartSearch");
+        if (el) {
+          el.focus();
+          el.setSelectionRange(val.length, val.length);
+        }
+      };
+    }
+
+    drawerEl.querySelectorAll("[data-smart-type]").forEach((btn) => {
+      btn.onclick = () => {
+        const type = btn.dataset.smartType;
+        const id = btn.dataset.smartId;
+        const title = btn.dataset.smartTitle || "";
+        if (type === "route") {
+          store.setState({ smartQuery: "" });
+          openRouteStrip(id);
+        } else if (type === "ward") {
+          const wardNo = Number(btn.dataset.smartWard);
+          store.setState({ smartQuery: "", appMode: "equity" });
+          if (typeof selectWardByNo === "function" && Number.isFinite(wardNo)) {
+            setTimeout(() => selectWardByNo(wardNo), 60);
+          }
+        } else {
+          const lat = Number(btn.dataset.smartLat);
+          const lon = Number(btn.dataset.smartLon);
+          if (Number.isFinite(lat) && Number.isFinite(lon)) {
+            store.setState({
+              smartQuery: "",
+              subView: "near_me",
+              anchorLat: lat,
+              anchorLon: lon,
+              anchorLabel: title,
+              statusNote: "",
+            });
+            const map = getMap();
+            if (map) map.setView([lat, lon], 14);
+          }
+        }
+      };
+    });
+
+    // Commute subtabs (Near Me | My Commute)
+    drawerEl.querySelectorAll("[data-commute-subtab]").forEach((btn) => {
+      btn.onclick = () => {
+        if (typeof plotRouteStops === "function") plotRouteStops([]);
+        store.setState({ subView: btn.dataset.commuteSubtab || "near_me" });
+      };
+    });
+
+    // Pin / Unpin stop from Near Me
+    drawerEl.querySelectorAll("[data-pin-stop]").forEach((btn) => {
+      btn.onclick = () => {
+        const sid = btn.dataset.pinStop;
+        const stop = store.getState().catalogIndex?.stopsById?.get(sid);
+        if (!stop) return;
+        const nextSaved = toggleSavedStop(stop, "pinned");
+        store.setState({ saved: nextSaved });
+      };
+    });
+
+    // Unpin stop from My Commute
+    drawerEl.querySelectorAll("[data-unpin-stop]").forEach((btn) => {
+      btn.onclick = () => {
+        const sid = btn.dataset.unpinStop;
+        const nextSaved = toggleSavedStop({ id: sid });
+        store.setState({ saved: nextSaved });
+      };
+    });
+
+    // Change Home / Work / Pinned tag on saved stop
+    drawerEl.querySelectorAll("[data-set-stop-tag]").forEach((btn) => {
+      btn.onclick = () => {
+        const nextSaved = setSavedStopTag(btn.dataset.setStopTag, btn.dataset.tagVal);
+        store.setState({ saved: nextSaved });
+      };
+    });
+
+    // Jump from My Commute card to Near Me at that stop
+    drawerEl.querySelectorAll("[data-jump-saved-lat]").forEach((btn) => {
+      btn.onclick = () => {
+        const lat = Number(btn.dataset.jumpSavedLat);
+        const lon = Number(btn.dataset.jumpSavedLon);
+        const name = btn.dataset.jumpSavedName || "Saved Stop";
+        if (Number.isFinite(lat) && Number.isFinite(lon)) {
+          store.setState({
+            subView: "near_me",
+            anchorLat: lat,
+            anchorLon: lon,
+            anchorLabel: name,
+          });
+          const map = getMap();
+          if (map) map.setView([lat, lon], 15);
+        }
+      };
+    });
+
+    // Save / Unsave route in Route Strip
+    const saveRouteBtn = drawerEl.querySelector("#toggleSaveRouteBtn");
+    if (saveRouteBtn) {
+      saveRouteBtn.onclick = () => {
+        const rid = saveRouteBtn.dataset.routeId;
+        const route = store.getState().catalog?.routes?.find((r) => r.id === rid);
+        if (!route) return;
+        const nextSaved = toggleSavedRoute(route);
+        store.setState({ saved: nextSaved });
+      };
+    }
+
+    // In-App Watch Alert toggle in Route Strip
+    const watchRouteBtn = drawerEl.querySelector("#toggleWatchRouteBtn");
+    if (watchRouteBtn) {
+      watchRouteBtn.onclick = () => {
+        const sNow = store.getState();
+        const rid = watchRouteBtn.dataset.routeId;
+        if (sNow.activeWatch && sNow.activeWatch.routeId === rid) {
+          syncWatchPoller(null);
+          store.setState({ activeWatch: null });
+          return;
+        }
+        const route = sNow.catalog?.routes?.find((r) => r.id === rid);
+        if (!route) return;
+        const watch = createWatchAlert({
+          routeId: route.id,
+          routeShortName: route.short_name || route.id,
+          thresholdMin: 5,
+        });
+        syncWatchPoller(watch);
+        store.setState({ activeWatch: watch });
+      };
+    }
+
+    // Dismiss active watch banner
+    const dismissWatchBtn = drawerEl.querySelector("#dismissWatchBtn");
+    if (dismissWatchBtn) {
+      dismissWatchBtn.onclick = () => {
+        syncWatchPoller(null);
+        store.setState({ activeWatch: null });
+      };
+    }
+
+    // 1-Tap Crowdsourced Rider Signal submission
+    drawerEl.querySelectorAll("[data-sig-id]").forEach((btn) => {
+      btn.onclick = () => {
+        handleSubmitSignal({
+          targetType: btn.dataset.sigType,
+          targetId: btn.dataset.sigTarget,
+          routeId: btn.dataset.sigRoute || null,
+          stopId: btn.dataset.sigStop || null,
+          signalType: btn.dataset.sigId,
+          targetLat: btn.dataset.sigLat ? Number(btn.dataset.sigLat) : null,
+          targetLon: btn.dataset.sigLon ? Number(btn.dataset.sigLon) : null,
+        });
+      };
+    });
+
+    // Mobile 3-detent bottom sheet tap & swipe gestures
+    const handleEl = drawerEl.querySelector("#sheetHandle");
+    const headEl = drawerEl.querySelector("#commuteHead");
+    const cycleDetent = () => {
+      const cur = store.getState().sheetDetent || "half";
+      const next = cur === "half" ? "full" : cur === "full" ? "peek" : "half";
+      store.setState({ sheetDetent: next });
+    };
+    if (handleEl) {
+      handleEl.onclick = cycleDetent;
+      handleEl.onkeydown = (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          cycleDetent();
+        }
+      };
+    }
+    let touchStartY = null;
+    const onTouchStart = (e) => {
+      if (e.touches && e.touches.length === 1) touchStartY = e.touches[0].clientY;
+    };
+    const onTouchEnd = (e) => {
+      if (touchStartY == null || !e.changedTouches || !e.changedTouches.length) return;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      touchStartY = null;
+      if (Math.abs(dy) < 32) return;
+      const cur = store.getState().sheetDetent || "half";
+      if (dy < 0) {
+        // Swipe up -> expand
+        store.setState({ sheetDetent: cur === "peek" ? "half" : "full" });
+      } else {
+        // Swipe down -> collapse
+        store.setState({ sheetDetent: cur === "full" ? "half" : "peek" });
+      }
+    };
+    for (const dragTarget of [handleEl, headEl]) {
+      if (!dragTarget) continue;
+      dragTarget.addEventListener("touchstart", onTouchStart, { passive: true });
+      dragTarget.addEventListener("touchend", onTouchEnd, { passive: true });
+    }
+
+    const collapseBtn = drawerEl.querySelector("#commuteCollapseBtn");
+    if (collapseBtn) {
+      collapseBtn.onclick = () =>
+        store.setState((prev) => ({ collapsed: !prev.collapsed }));
+    }
+
+    const radiusSel = drawerEl.querySelector("#commuteRadiusSelect");
+    if (radiusSel) {
+      radiusSel.onchange = (e) =>
+        store.setState({ radiusM: Number(e.target.value) || 800 });
+    }
+
+    drawerEl.querySelectorAll("[data-hub-id]").forEach((btn) => {
+      btn.onclick = () => {
+        const hub = CHENNAI_QUICK_HUBS.find((h) => h.id === btn.dataset.hubId);
+        if (!hub) return;
+        store.setState({
+          anchorLat: hub.lat,
+          anchorLon: hub.lon,
+          anchorLabel: lang() === "ta" ? hub.labelTa : hub.label,
+          subView: "near_me",
+          statusNote: "",
+        });
+        const map = getMap();
+        if (map) map.setView([hub.lat, hub.lon], 14);
+      };
+    });
+
+    drawerEl.querySelectorAll("[data-commute-mode]").forEach((btn) => {
+      btn.onclick = () =>
+        store.setState({ modeFilter: btn.dataset.commuteMode || "" });
+    });
+
+    drawerEl.querySelectorAll("[data-open-route]").forEach((btn) => {
+      btn.onclick = () => openRouteStrip(btn.dataset.openRoute);
+    });
+
+    drawerEl.querySelectorAll("[data-focus-lat]").forEach((btn) => {
+      btn.onclick = () => {
+        const lat = Number(btn.dataset.focusLat);
+        const lon = Number(btn.dataset.focusLon);
+        const map = getMap();
+        if (map && Number.isFinite(lat) && Number.isFinite(lon)) {
+          map.setView([lat, lon], Math.max(map.getZoom(), 15));
+        }
+      };
+    });
+
+    const backBtn = drawerEl.querySelector("#stripBackBtn");
+    if (backBtn) {
+      backBtn.onclick = () => {
+        if (typeof plotRouteStops === "function") plotRouteStops([]);
+        store.setState({ subView: "near_me" });
+      };
+    }
+
+    const stripSearch = drawerEl.querySelector("#stripRouteSearch");
+    if (stripSearch) {
+      stripSearch.oninput = (e) => {
+        const val = e.target.value;
+        store.setState({ routeQuery: val });
+        const el = drawerEl.querySelector("#stripRouteSearch");
+        if (el) {
+          el.focus();
+          el.setSelectionRange(val.length, val.length);
+        }
+      };
+    }
+
+    drawerEl.querySelectorAll("[data-strip-stop-id]").forEach((btn) => {
+      btn.onclick = () => {
+        const lat = Number(btn.dataset.stripLat);
+        const lon = Number(btn.dataset.stripLon);
+        const map = getMap();
+        if (map && Number.isFinite(lat) && Number.isFinite(lon)) {
+          map.setView([lat, lon], Math.max(map.getZoom(), 15));
+        }
+      };
+    });
+
+    drawerEl.querySelectorAll("[data-strip-bus-lat]").forEach((btn) => {
+      btn.onclick = () => {
+        const lat = Number(btn.dataset.stripBusLat);
+        const lon = Number(btn.dataset.stripBusLon);
+        if (typeof focusLivePoint === "function" && Number.isFinite(lat) && Number.isFinite(lon)) {
+          focusLivePoint(lat, lon);
+        } else {
+          const map = getMap();
+          if (map && Number.isFinite(lat) && Number.isFinite(lon)) {
+            map.setView([lat, lon], 16);
+          }
+        }
+      };
+    });
+  }
+
+  // Mobile header overflow menu toggle
+  const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+  const headerActionsMenu = document.getElementById("headerActionsMenu");
+  if (mobileMenuBtn && headerActionsMenu) {
+    mobileMenuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = headerActionsMenu.classList.toggle("is-open");
+      mobileMenuBtn.setAttribute("aria-expanded", String(open));
+    });
+    headerActionsMenu.addEventListener("click", () => {
+      headerActionsMenu.classList.remove("is-open");
+      mobileMenuBtn.setAttribute("aria-expanded", "false");
+    });
+    document.addEventListener("click", (e) => {
+      if (!headerActionsMenu.contains(e.target) && e.target !== mobileMenuBtn) {
+        headerActionsMenu.classList.remove("is-open");
+        mobileMenuBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  // Bind top-level mode switcher
+  modeSwitchBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const next = btn.dataset.appMode === "equity" ? "equity" : "commute";
+      store.setState({ appMode: next });
+    });
+  });
+
+  // React to language toggle
+  document.getElementById("langToggle")?.addEventListener("click", () => {
+    setTimeout(() => {
+      syncBodyMode(store.getState().appMode);
+      renderDrawer();
+    }, 0);
+  });
+
+  store.subscribe((next, prev) => {
+    if (next.appMode !== prev.appMode) {
+      syncBodyMode(next.appMode);
+    }
+    if (next.appMode === "commute") {
+      renderDrawer();
+    }
+  });
+
+  // Expose Civic Equity Rider-Reported rollup & memo addendum hooks
+  window._arugilRenderWardRiderRollup = (wardNo) => {
+    const summary = buildWardRiderSummary(store.getState().civicRollup, wardNo);
+    return renderWardRiderBadgeHtml(summary, lang());
+  };
+  window._arugilRiderMemoAddendum = (wardNo) => {
+    const summary = buildWardRiderSummary(store.getState().civicRollup, wardNo);
+    return formatRiderMemoAddendum(summary);
+  };
+
+  // Initial sync
+  syncBodyMode(store.getState().appMode);
+  if (store.getState().appMode === "commute") {
+    renderDrawer();
+  }
+
+  return {
+    store,
+    setMode(mode) {
+      store.setState({ appMode: mode === "equity" ? "equity" : "commute" });
+    },
+    openRouteStrip,
+    refresh: () => ensureCommuteDataLoaded(true),
+  };
+}

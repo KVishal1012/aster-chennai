@@ -58,7 +58,24 @@ def check_public_build(dist_root: Path) -> None:
                     raise ValueError(f"Lab-only marker '{marker}' found in {rel}")
 
 
+def check_api_routes(api_root: Path) -> None:
+    """Validate that public Vercel serverless routes under api/ contain no Lab markers or imports."""
+    if not api_root.is_dir():
+        return
+    for file_path in api_root.rglob("*"):
+        if not file_path.is_file():
+            continue
+        if file_path.suffix not in {".js", ".mjs", ".ts", ".py", ".json"}:
+            continue
+        rel = file_path.relative_to(api_root.parent).as_posix()
+        content = file_path.read_text(encoding="utf-8", errors="ignore")
+        for marker in (*FORBIDDEN_LAB_MARKERS, "lab/"):
+            if marker in content:
+                raise ValueError(f"Lab-only marker '{marker}' found in API route {rel}")
+
+
 if __name__ == "__main__":
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "dist-public"
     check_public_build(target)
+    check_api_routes(ROOT / "api")
     print(f"Public boundary passed for {target}")

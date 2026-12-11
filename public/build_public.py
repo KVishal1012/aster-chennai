@@ -222,7 +222,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="Arugil (அருகில்) — Explore walk-access scores, live MTC bus positions, traffic bottlenecks, and GTFS timetables across all 200 Greater Chennai Corporation wards. Powered by ASTER." />
   <meta name="theme-color" content="#0f172a" />
   <meta property="og:title" content="Arugil (அருகில்) · {display_name} ({display_name_local}) Transit Nearby" />
@@ -530,16 +530,21 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
 <body>
   <header class="app-header">
     <h1>
-      <span>Arugil · அருகில் · {display_name}</span>
+      <span>Arugil · அருகில்<span class="brand-city"> · {display_name}</span></span>
       <span class="badge">Explore transit access across Chennai.</span>
     </h1>
+    <div class="mode-switch" role="group" aria-label="App Mode">
+      <button type="button" data-app-mode="commute" aria-pressed="true">Commute</button>
+      <button type="button" data-app-mode="equity" aria-pressed="false">Civic Equity</button>
+    </div>
     <nav class="civic-nav" role="tablist" aria-label="Civic Workspace">
       <button type="button" data-civic-tab="audit" aria-pressed="true">Ward Audit</button>
       <button type="button" data-civic-tab="table" aria-pressed="false">200-Ward Table</button>
       <button type="button" data-civic-tab="live" aria-pressed="false">Live Ops</button>
       <button type="button" data-civic-tab="transit" aria-pressed="false">Lines &amp; Stations</button>
     </nav>
-    <div class="header-actions"><button id="langToggle" class="brief-btn" type="button" aria-label="Switch language between English and Tamil">தமிழ்</button><button id="themeToggle" class="brief-btn" aria-label="Toggle light or dark theme">☀ Light</button><button id="guideBtn" class="brief-btn" aria-controls="metric-guide" aria-expanded="false">? Methodology</button><a id="feedbackLink" class="brief-btn feedback-link" href="https://github.com/KVishal1012/aster-chennai/issues/new?labels=public-feedback&amp;title=Arugil+Chennai+Feedback%3A+" target="_blank" rel="noopener noreferrer" title="Report a data issue, locality spelling, or UI bug">💬 Feedback</a></div>
+    <button id="mobileMenuBtn" class="brief-btn mobile-menu-btn" type="button" aria-label="More options" aria-expanded="false" aria-controls="headerActionsMenu">⋯</button>
+    <div id="headerActionsMenu" class="header-actions"><button id="langToggle" class="brief-btn" type="button" aria-label="Switch language between English and Tamil">தமிழ்</button><button id="themeToggle" class="brief-btn" aria-label="Toggle light or dark theme">☀ Light</button><button id="guideBtn" class="brief-btn" aria-controls="metric-guide" aria-expanded="false">? Methodology</button><a id="feedbackLink" class="brief-btn feedback-link" href="https://github.com/KVishal1012/aster-chennai/issues/new?labels=public-feedback&amp;title=Arugil+Chennai+Feedback%3A+" target="_blank" rel="noopener noreferrer" title="Report a data issue, locality spelling, or UI bug">💬 Feedback</a></div>
   </header>
 
   <div class="guide-box guide-popover" id="metric-guide" hidden>
@@ -566,6 +571,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
   </div>
 
   <main class="layout" id="civicMain">
+    <aside id="commuteDrawer" class="commute-drawer" aria-label="Near Me Live Transit"></aside>
     <section class="card controls" id="civicSidebar">
       <div class="explorer-head"><strong id="explorerHeadTitle">Explore Wards</strong><button id="collapseSidebarBtn" class="brief-btn" type="button" aria-label="Hide explorer panel">⟨ Hide</button></div>
       <div class="segmented sidebar-tabs"><button data-public-view="wards" aria-pressed="true">Wards</button><button data-public-view="transit" aria-pressed="false">Lines &amp; Stations</button></div>
@@ -767,7 +773,9 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
 
 
 def _render_app_js() -> str:
-    return """const state = {
+    return """import { initCommuteMode } from "./modules/commute/commute_view.js";
+
+const state = {
   wardsData: null,
   presetsData: null,
   receiptsData: null,
@@ -828,6 +836,8 @@ function openWardBrief(ward) {
   const dossierItems = [];
   if (ctx.trafficPolice) dossierItems.push(`<li><strong>Traffic Police Jurisdiction:</strong> ${escapeText(ctx.trafficPolice)}</li>`);
   if (ctx.lawOrderPolice) dossierItems.push(`<li><strong>Law &amp; Order Police Station:</strong> ${escapeText(ctx.lawOrderPolice)}</li>`);
+  const riderAddendum = typeof window._arugilRiderMemoAddendum === "function" ? window._arugilRiderMemoAddendum(ward.ward_no) : "";
+  if (riderAddendum) dossierItems.push(`<li><strong>Rider-Reported Signals (Crowdsourced, separate from GTFS):</strong> ${escapeText(riderAddendum.trim())}</li>`);
   if (ctx.airWeather) dossierItems.push(`<li><strong>Nearby Air &amp; Weather:</strong> ${escapeText(ctx.airWeather)}</li>`);
   const arch = typeof reliabilityArchiveData !== "undefined" ? reliabilityArchiveData?.summary : null;
   if (arch && arch.snapshot_count > 0) {
@@ -1492,6 +1502,44 @@ async function init() {
 
   setupPublicUI();
   renderAll();
+  window._arugilCommute = initCommuteMode({
+    getMap: () => leafMap,
+    loadCatalog: loadTransitCatalog,
+    loadLiveOps,
+    getLiveOpsCache: () => liveOpsCache,
+    getLang: () => civicLang,
+    setCivicTab,
+    focusLivePoint: (lat, lon) => {
+      if (leafMap && Number.isFinite(lat) && Number.isFinite(lon)) {
+        leafMap.setView([lat, lon], 16);
+      }
+      const bb = document.getElementById("liveBusesBtn");
+      if (bb && bb.getAttribute("aria-pressed") !== "true") bb.click();
+    },
+    plotRouteStops: plotPublicStops,
+    getLocalities: () => state.localitiesData?.localities || [],
+    getWards: () => state.wardsData?.wards || [],
+    selectWardByNo: (wardNo) => {
+      const w = (state.wardsData?.wards || []).find((x) => Number(x.ward_no) === Number(wardNo));
+      if (w) {
+        selectWard(w);
+        renderWardsList();
+        renderMap();
+        fitMapToWards([w]);
+      }
+    },
+    setWardLayerVisible: (visible) => {
+      if (!leafMap) return;
+      if (wardsGeoLayer) {
+        if (visible && !leafMap.hasLayer(wardsGeoLayer)) wardsGeoLayer.addTo(leafMap);
+        if (!visible && leafMap.hasLayer(wardsGeoLayer)) leafMap.removeLayer(wardsGeoLayer);
+      }
+      if (presetsLayer) {
+        if (visible && !leafMap.hasLayer(presetsLayer)) presetsLayer.addTo(leafMap);
+        if (!visible && leafMap.hasLayer(presetsLayer)) leafMap.removeLayer(presetsLayer);
+      }
+    },
+  });
 }
 
 /*PUBLIC_UI*/
@@ -1667,11 +1715,54 @@ def build_public_dist(
     display_name_local = cfg.raw.get("display_name_local", "சென்னை")
     studio3d_css_path = ROOT / "ui/studio3d.css"
     studio3d_css = studio3d_css_path.read_text(encoding="utf-8") if studio3d_css_path.is_file() else ""
+    commute_css_path = ROOT / "ui/commute.css"
+    commute_css = commute_css_path.read_text(encoding="utf-8") if commute_css_path.is_file() else ""
+
+    # Copy V2.0 ES modules into dist-public/assets/modules/ and hash-bust all inter-module imports
+    module_precache_urls: list[str] = []
+    module_hashes: dict[str, str] = {}
+    copied_modules: list[tuple[str, Path]] = []
+    for mod_subdir in ("core", "commute", "signals"):
+        src_mod_dir = ROOT / "ui" / mod_subdir
+        if not src_mod_dir.is_dir():
+            continue
+        dst_mod_dir = dist_dir / "assets" / "modules" / mod_subdir
+        dst_mod_dir.mkdir(parents=True, exist_ok=True)
+        for src_mod in sorted(src_mod_dir.glob("*.js")):
+            dst_mod = dst_mod_dir / src_mod.name
+            shutil.copy2(src_mod, dst_mod)
+            rel_mod = f"modules/{mod_subdir}/{src_mod.name}"
+            copied_modules.append((rel_mod, dst_mod))
+
+    # Pass 1: hash leaf modules (core/) first, then rewrite relative imports in all modules
+    for rel_mod, dst_mod in copied_modules:
+        module_hashes[rel_mod] = hashlib.sha256(dst_mod.read_bytes()).hexdigest()[:8]
+
+    for rel_mod, dst_mod in copied_modules:
+        text = dst_mod.read_text(encoding="utf-8")
+        updated = text
+        for target_rel, target_sha in module_hashes.items():
+            target_name = Path(target_rel).name
+            target_dir = Path(target_rel).parent.name
+            for prefix in (f"./{target_name}", f"../{target_dir}/{target_name}"):
+                updated = updated.replace(f'"{prefix}"', f'"{prefix}?v={target_sha}"')
+                updated = updated.replace(f"'{prefix}'", f"'{prefix}?v={target_sha}'")
+        if updated != text:
+            dst_mod.write_text(updated, encoding="utf-8")
+            module_hashes[rel_mod] = hashlib.sha256(dst_mod.read_bytes()).hexdigest()[:8]
+        module_precache_urls.append(f"./assets/{rel_mod}?v={module_hashes[rel_mod]}")
+
     bus_cal_path = ROOT / "ui/bus_calibration.js"
     bus_cal_js = (bus_cal_path.read_text(encoding="utf-8") + "\n") if bus_cal_path.is_file() else ""
     ui_js = bus_cal_js + (ROOT / "ui/shared.js").read_text(encoding="utf-8") + (ROOT / "ui/public.js").read_text(encoding="utf-8")
     ui_js = ui_js.replace("/*BASEMAP_CONFIG*/", "const CARTO_KEY = " + json.dumps(os.environ.get("ASTER_CARTO_BASEMAP_KEY", "")) + ";")
     app_js_text = _render_app_js().replace("/*PUBLIC_UI*/", ui_js)
+    commute_view_sha = module_hashes.get("modules/commute/commute_view.js")
+    if commute_view_sha:
+        app_js_text = app_js_text.replace(
+            './modules/commute/commute_view.js"',
+            f'./modules/commute/commute_view.js?v={commute_view_sha}"',
+        )
     (dist_dir / "assets" / "app.js").write_text(app_js_text, encoding="utf-8")
     asset_hashes: dict[str, str] = {
         "app.js": hashlib.sha256(app_js_text.encode("utf-8")).hexdigest()[:8],
@@ -1751,6 +1842,7 @@ def build_public_dist(
         "</style>",
         (ROOT / "ui/shared.css").read_text(encoding="utf-8")
         + (ROOT / "ui/public.css").read_text(encoding="utf-8")
+        + commute_css
         + studio3d_css
         + "</style>",
         1,
@@ -2056,6 +2148,7 @@ def build_public_dist(
         "./index.html",
         f"./assets/app.js?v={asset_hashes['app.js']}",
         f"./assets/manifest.webmanifest?v={asset_hashes['manifest.webmanifest']}",
+        *module_precache_urls,
         "./data-public/wards_summary.json",
         "./data-public/presets.json",
         "./data-public/localities.json",

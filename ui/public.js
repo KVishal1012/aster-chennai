@@ -269,7 +269,8 @@ function renderWardInspector(ward) {
   const lblFootNote = ta
     ? 'அதிகாரப்பூர்வ GTFS கால அட்டவணையிலிருந்து நிலப்பரப்பு அணுகல் (நேரடி வருகை அல்ல).'
     : 'Land-area coverage from official static GTFS timetables (straight-line walk zone; not live arrivals).';
-  el.innerHTML=`<div class="sheet-handle" aria-hidden="true"></div><div class="inspector-head"><div class="inspector-title-row"><h3>${ta ? 'வார்டு' : 'Ward'} ${ward.ward_no} · ${escapeText(ward.zone_name)}</h3><span class="ward-tier-badge ${grade.tone}">${grade.tier}</span></div><div class="inspector-head-actions"><button class="brief-btn btn-primary" id="inspectorPrint">${ta ? '🖨 வார்டு அறிக்கை' : '🖨 Print Brief'}</button><button class="brief-btn" id="closeInspector" aria-label="Close ward inspector">×</button></div></div><p class="inspector-takeaway">${grade.summary}</p><div class="inspector-metrics">${metricBar(lblFreqBar,m.frequent_service_area_pct)}${metricBar(lblAnyBar,m.any_service_area_pct)}${metricBar(lblGapBar,gap)}${popMetricHtml}<div class="metric inspector-area-card"><div class="metric-label"><span>${lblAreaModes}</span><strong class="tabular-num">${Number(ward.area_km2||0).toFixed(2)} ${ta ? 'கி.மீ²' : 'km²'}${popSubHtml}</strong></div><small id="wardModes">${lblLoadingModes}</small></div></div><div id="wardLiveTraffic" style="margin-top:6px;"></div><div class="inspector-action-row"><button class="brief-btn" id="inspectorCopyMemo" type="button">📋 Copy MTC/CUMTA Memo</button><button class="brief-btn" id="inspectorCopyLink" type="button">🔗 Copy Share Link</button><button class="brief-btn" id="inspectorCompare" type="button">⚖ Compare Ward</button><span id="inspectorToast" class="copy-toast" role="status"></span></div><p class="item-sub inspector-footnote">${lblFootNote}${footExtra}</p>`;
+  const riderRollupHtml = typeof window._arugilRenderWardRiderRollup === 'function' ? window._arugilRenderWardRiderRollup(ward.ward_no) : '';
+  el.innerHTML=`<div class="sheet-handle" aria-hidden="true"></div><div class="inspector-head"><div class="inspector-title-row"><h3>${ta ? 'வார்டு' : 'Ward'} ${ward.ward_no} · ${escapeText(ward.zone_name)}</h3><span class="ward-tier-badge ${grade.tone}">${grade.tier}</span></div><div class="inspector-head-actions"><button class="brief-btn btn-primary" id="inspectorPrint">${ta ? '🖨 வார்டு அறிக்கை' : '🖨 Print Brief'}</button><button class="brief-btn" id="closeInspector" aria-label="Close ward inspector">×</button></div></div><p class="inspector-takeaway">${grade.summary}</p><div class="inspector-metrics">${metricBar(lblFreqBar,m.frequent_service_area_pct)}${metricBar(lblAnyBar,m.any_service_area_pct)}${metricBar(lblGapBar,gap)}${popMetricHtml}<div class="metric inspector-area-card"><div class="metric-label"><span>${lblAreaModes}</span><strong class="tabular-num">${Number(ward.area_km2||0).toFixed(2)} ${ta ? 'கி.மீ²' : 'km²'}${popSubHtml}</strong></div><small id="wardModes">${lblLoadingModes}</small></div></div><div id="wardLiveTraffic" style="margin-top:6px;"></div>${riderRollupHtml}<div class="inspector-action-row"><button class="brief-btn" id="inspectorCopyMemo" type="button">📋 Copy MTC/CUMTA Memo</button><button class="brief-btn" id="inspectorCopyLink" type="button">🔗 Copy Share Link</button><button class="brief-btn" id="inspectorCompare" type="button">⚖ Compare Ward</button><span id="inspectorToast" class="copy-toast" role="status"></span></div><p class="item-sub inspector-footnote">${lblFootNote}${footExtra}</p>`;
   if(typeof window.loadWardLiveTraffic==='function')window.loadWardLiveTraffic(ward.geometry,document.getElementById('wardLiveTraffic'));
   loadReliabilityArchive().catch(()=>null);
   if(typeof civicLang!=='undefined'&&civicLang==='ta')applyCivicLang('ta');
@@ -305,7 +306,8 @@ function renderWardInspector(ward) {
       `${ctx.trafficPolice?`- Traffic Police Jurisdiction: ${ctx.trafficPolice}\n`:''}`+
       `${ctx.lawOrderPolice?`- Law & Order Police Station: ${ctx.lawOrderPolice}\n`:''}`+
       `${ctx.airWeather?`- Nearby Air & Weather: ${ctx.airWeather}\n`:''}`+
-      archiveNote+`\n`+
+      archiveNote+
+      `${typeof window._arugilRiderMemoAddendum==='function'?window._arugilRiderMemoAddendum(ward.ward_no):''}`+`\n`+
       `Interactive ward audit & verification link: ${url}\n`;
     copyCivicText(memo,'Memo copied — ready to paste into email/WhatsApp');
   };
@@ -911,18 +913,37 @@ function exportWardsGeoJson() {
 async function loadLiveOps() {
   const summaryEl = document.getElementById('liveOpsSummary');
   const minBuses = Number(document.getElementById('liveMinBuses')?.value || 3) || 1;
-  if (summaryEl) summaryEl.textContent = 'Loading live Chennai MTC buses, road speeds, and police alerts from Reclaim City…';
+  if (summaryEl) summaryEl.textContent = 'Loading live Chennai MTC buses, road speeds, and police alerts…';
   try {
-    const [sum, sp, al, alHist, vp, tu, arch] = await Promise.all([
+    // M2: Prefer edge-cached /api/live single-request proxy on Vercel; fall back gracefully on static/offline hosts
+    const [proxyRes, arch] = await Promise.all([
+      fetch(`/api/live?min_buses=${minBuses}`, { headers: { Accept: 'application/json' } })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null),
+      loadReliabilityArchive(),
+    ]);
+    if (arch) reliabilityArchiveData = arch;
+    if (proxyRes && proxyRes.schema_version === 'arugil-live-proxy/v1' && Array.isArray(proxyRes.buses)) {
+      liveOpsCache = {
+        summary: proxyRes.summary || null,
+        bottlenecks: proxyRes.bottlenecks || [],
+        buses: proxyRes.buses || [],
+        alerts: proxyRes.alerts || [],
+        recentAlerts: proxyRes.recentAlerts || [],
+        fetchedAt: proxyRes.fetchedAt || '',
+      };
+      renderLiveOps();
+      return;
+    }
+
+    const [sum, sp, al, alHist, vp, tu] = await Promise.all([
       fetch('https://api.reclaim.city/traffic/v1/chennai').then((r) => r.json()).catch(() => null),
       fetch(`https://api.reclaim.city/traffic/v1/chennai/speeds?sort=congested&min_buses=${minBuses}&limit=40`).then((r) => r.json()).catch(() => ({ features: [] })),
       fetch('https://api.reclaim.city/traffic/v1/chennai/alerts?limit=50').then((r) => r.json()).catch(() => ({ features: [] })),
       fetch('https://api.reclaim.city/traffic/v1/chennai/alerts/history?limit=5').then((r) => r.json()).catch(() => ({ features: [] })),
       fetch('https://maps.reclaim.city/mapsv2/rt/vehicle_positions.json').then((r) => r.json()).catch(() => ({ entity: [] })),
       fetch('https://maps.reclaim.city/mapsv2/rt/trip_updates.json').then((r) => (r.ok ? r.json() : null)).catch(() => null),
-      loadReliabilityArchive(),
     ]);
-    if (arch) reliabilityArchiveData = arch;
 
     const etaMap = new Map();
     for (const e of (tu && tu.entity) || []) {
@@ -934,12 +955,27 @@ async function loadLiveOps() {
       const arr = first && (first.arrival || first.departure) ? (first.arrival || first.departure) : {};
       const delaySec = arr.delay != null ? Number(arr.delay) : null;
       const etaTs = arr.time != null ? Number(arr.time) : null;
+      const stopEtas = {};
+      if (Array.isArray(stus)) {
+        for (const stu of stus) {
+          const sid = String(stu?.stopId || stu?.stop_id || '');
+          if (!sid) continue;
+          const a = stu.arrival || stu.departure || {};
+          const ts = a.time != null ? Number(a.time) : null;
+          const ds = a.delay != null ? Number(a.delay) : null;
+          stopEtas[sid] = {
+            etaTs: Number.isFinite(ts) && ts > 0 ? ts : null,
+            delayMin: Number.isFinite(ds) ? Math.round(ds / 60) : null,
+          };
+        }
+      }
       const info = {
         stopId: first ? String(first.stopId || first.stop_id || '') : '',
         delayMin: Number.isFinite(delaySec) ? Math.round(delaySec / 60) : null,
         etaIst: Number.isFinite(etaTs) && etaTs > 0
           ? new Date(etaTs * 1000).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' })
           : '',
+        stopEtas,
       };
       if (trip.tripId || trip.trip_id) etaMap.set('t:' + (trip.tripId || trip.trip_id), info);
       if (veh.id || veh.label) etaMap.set('v:' + (veh.id || veh.label), info);
@@ -955,6 +991,8 @@ async function loadLiveOps() {
       const routeId = String(trip.routeId || trip.route_id || '');
       const tripId = String(trip.tripId || trip.trip_id || '');
       const vehId = String(veh.label || veh.id || e.id || 'MTC');
+      const rawSpeed = pos.speed != null ? Number(pos.speed) : null;
+      const speedKmph = Number.isFinite(rawSpeed) && rawSpeed > 0 ? (rawSpeed <= 30 ? rawSpeed * 3.6 : rawSpeed) : null;
       const eta = (tripId && etaMap.get('t:' + tripId)) || etaMap.get('v:' + vehId) || null;
       buses.push({
         routeId: routeId || 'Unassigned',
@@ -962,9 +1000,11 @@ async function loadLiveOps() {
         vehId,
         lat,
         lon,
+        speedKmph,
         delayMin: eta ? eta.delayMin : null,
         etaIst: eta ? eta.etaIst : '',
         stopId: eta ? eta.stopId : '',
+        stopEtas: eta ? eta.stopEtas : null,
       });
     }
     buses.sort((a, b) => (b.hasRoute - a.hasRoute) || ((b.delayMin ?? -999) - (a.delayMin ?? -999)));
