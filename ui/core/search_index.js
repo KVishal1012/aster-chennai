@@ -4,6 +4,8 @@
  * Chennai nicknames / Tamil / Tanglish aliases (e.g. CMBT, T Nagar, OMR, கோயம்பேடு).
  */
 
+import { formatRouteDisplayName } from "./store.js";
+
 export const CHENNAI_ALIASES = [
   { id: "alias-cmbt", name: "Koyambedu (CMBT)", nameLocal: "கோயம்பேடு", lat: 13.0694, lon: 80.2059, terms: ["cmbt", "koyambedu", "koyembedu", "கோயம்பேடு", "bus terminus", "mofussil"] },
   { id: "alias-central", name: "Chennai Central / Park", nameLocal: "சென்ட்ரல்", lat: 13.0827, lon: 80.2707, terms: ["central", "mgr central", "mas", "park town", "periyamedu", "சென்ட்ரல்", "சென்னை சென்ட்ரல்"] },
@@ -40,133 +42,165 @@ export function searchUnified({
   catalog = null,
   localities = [],
   wards = [],
+  types = null,
   limit = 10,
 }) {
   const raw = String(query ?? "").trim();
   const q = norm(raw);
   if (!q) return [];
 
+  const allow = Array.isArray(types) && types.length ? new Set(types) : null;
   const results = [];
   const seenPlaceKeys = new Set();
 
-  // 1. Routes (exact bus number match gets highest rank)
-  for (const r of (catalog && catalog.routes) || []) {
-    const shortN = norm(r.short_name);
-    const nameN = norm(r.name);
-    const corrN = norm(r.corridor);
-    let score = 0;
-    if (shortN && shortN === q) score = 120;
-    else if (shortN && shortN.startsWith(q)) score = 95;
-    else if (corrN && corrN.includes(q)) score = 75;
-    else if (nameN && nameN.includes(q)) score = 60;
-    else if (shortN && shortN.includes(q)) score = 55;
+  // 1. Routes (exact bus number match gets highest rank; deduplicated case-insensitively)
+  if (!allow || allow.has("route")) {
+    const bestRoutes = new Map();
+    for (const r of (catalog && catalog.routes) || []) {
+      const shortN = norm(r.short_name);
+      const nameN = norm(r.name);
+      const corrN = norm(r.corridor);
+      let score = 0;
+      if (shortN && shortN === q) score = 120;
+      else if (shortN && shortN.startsWith(q)) score = 95;
+      else if (corrN && corrN.includes(q)) score = 75;
+      else if (nameN && nameN.includes(q)) score = 60;
+      else if (shortN && shortN.includes(q)) score = 55;
 
-    if (score > 0) {
-      results.push({
-        type: "route",
-        id: r.id,
-        title: r.short_name || r.id,
-        subtitle: r.name || r.corridor || r.operator,
-        operator: r.operator,
-        score,
-      });
+      if (score > 0) {
+        const dedupKey = `${r.operator || ""}:${shortN || norm(r.id)}:${nameN}`;
+        const trips = Number(r.scheduled_trips || 0);
+        const prev = bestRoutes.get(dedupKey);
+        if (!prev || score > prev.score || (score === prev.score && trips > prev._trips)) {
+          bestRoutes.set(dedupKey, {
+            type: "route",
+            id: r.id,
+            title: String(r.short_name || r.id || "").toUpperCase(),
+            subtitle: formatRouteDisplayName(r.name || r.corridor || r.operator),
+            operator: r.operator,
+            score,
+            _trips: trips,
+          });
+        }
+      }
+    }
+    for (const item of bestRoutes.values()) {
+      delete item._trips;
+      results.push(item);
     }
   }
 
   // 2. Curated Chennai nicknames & Tanglish/Tamil aliases
-  for (const a of CHENNAI_ALIASES) {
-    const nameN = norm(a.name);
-    const localN = norm(a.nameLocal);
-    const exactTerm = a.terms.some((t) => norm(t) === q);
-    const prefixTerm = a.terms.some((t) => norm(t).startsWith(q));
-    const subTerm = a.terms.some((t) => norm(t).includes(q));
-    let score = 0;
-    if (exactTerm || nameN === q || localN === q) score = 110;
-    else if (prefixTerm || nameN.startsWith(q) || localN.startsWith(q)) score = 90;
-    else if (subTerm || nameN.includes(q) || localN.includes(q)) score = 70;
+  if (!allow || allow.has("place")) {
+    for (const a of CHENNAI_ALIASES) {
+      const nameN = norm(a.name);
+      const localN = norm(a.nameLocal);
+      const exactTerm = a.terms.some((t) => norm(t) === q);
+      const prefixTerm = a.terms.some((t) => norm(t).startsWith(q));
+      const subTerm = a.terms.some((t) => norm(t).includes(q));
+      let score = 0;
+      if (exactTerm || nameN === q || localN === q) score = 110;
+      else if (prefixTerm || nameN.startsWith(q) || localN.startsWith(q)) score = 90;
+      else if (subTerm || nameN.includes(q) || localN.includes(q)) score = 70;
 
-    if (score > 0) {
-      seenPlaceKeys.add(norm(a.name.split("/")[0]));
-      results.push({
-        type: "place",
-        id: a.id,
-        title: a.name,
-        subtitle: a.nameLocal,
-        lat: a.lat,
-        lon: a.lon,
-        score,
-      });
+      if (score > 0) {
+        seenPlaceKeys.add(norm(a.name.split("/")[0]));
+        results.push({
+          type: "place",
+          id: a.id,
+          title: a.name,
+          subtitle: a.nameLocal,
+          lat: a.lat,
+          lon: a.lon,
+          score,
+        });
+      }
     }
-  }
 
-  // 3. Qualified localities gazetteer (localities.json)
-  for (const loc of localities || []) {
-    const nameN = norm(loc.name);
-    const localN = norm(loc.name_local);
-    if (seenPlaceKeys.has(nameN)) continue;
-    let score = 0;
-    if (nameN === q || localN === q) score = 105;
-    else if (nameN.startsWith(q) || localN.startsWith(q)) score = 84;
-    else if (nameN.includes(q) || localN.includes(q)) score = 64;
+    // 3. Qualified localities gazetteer (localities.json)
+    for (const loc of localities || []) {
+      const nameN = norm(loc.name);
+      const localN = norm(loc.name_local);
+      if (seenPlaceKeys.has(nameN)) continue;
+      let score = 0;
+      if (nameN === q || localN === q) score = 105;
+      else if (nameN.startsWith(q) || localN.startsWith(q)) score = 84;
+      else if (nameN.includes(q) || localN.includes(q)) score = 64;
 
-    if (score > 0 && Array.isArray(loc.center_wgs84) && loc.center_wgs84.length >= 2) {
-      seenPlaceKeys.add(nameN);
-      results.push({
-        type: "place",
-        id: loc.locality_id || loc.name,
-        title: loc.name,
-        subtitle: loc.name_local || "",
-        lat: Number(loc.center_wgs84[1]),
-        lon: Number(loc.center_wgs84[0]),
-        score,
-      });
+      if (score > 0 && Array.isArray(loc.center_wgs84) && loc.center_wgs84.length >= 2) {
+        seenPlaceKeys.add(nameN);
+        results.push({
+          type: "place",
+          id: loc.locality_id || loc.name,
+          title: loc.name,
+          subtitle: loc.name_local || "",
+          lat: Number(loc.center_wgs84[1]),
+          lon: Number(loc.center_wgs84[0]),
+          score,
+        });
+      }
     }
   }
 
   // 4. GTFS Stops & Stations
-  const seenStopNames = new Set();
-  for (const s of (catalog && catalog.stops) || []) {
-    const sName = norm(s.name);
-    const sId = norm(s.id);
-    let score = 0;
-    if (sName === q || sId === q) score = 92;
-    else if (sName.startsWith(q)) score = 72;
-    else if (sName.includes(q) || sId.includes(q)) score = 50;
+  if (!allow || allow.has("stop")) {
+    const seenStopNames = new Set();
+    for (const s of (catalog && catalog.stops) || []) {
+      const sName = norm(s.name);
+      const sId = norm(s.id);
+      let score = 0;
+      if (sName === q || sId === q) score = 92;
+      else if (sName.startsWith(q)) score = 72;
+      else if (sName.includes(q) || sId.includes(q)) score = 50;
 
-    if (score > 0) {
-      const dedupKey = `${s.operator}:${sName}`;
-      if (seenStopNames.has(dedupKey)) continue;
-      seenStopNames.add(dedupKey);
-      results.push({
-        type: "stop",
-        id: s.id,
-        title: s.name,
-        subtitle: s.operator === "CMRL_P1" ? "Metro Station" : s.operator === "SRR" ? "Suburban / MRTS" : "MTC Bus Stop",
-        operator: s.operator,
-        lat: s.lat,
-        lon: s.lon,
-        score,
-      });
+      if (score > 0) {
+        const dedupKey = `${s.operator}:${sName}`;
+        if (seenStopNames.has(dedupKey)) continue;
+        seenStopNames.add(dedupKey);
+        results.push({
+          type: "stop",
+          id: s.id,
+          title: s.name,
+          subtitle: s.operator === "CMRL_P1" ? "Metro Station" : s.operator === "SRR" ? "Suburban / MRTS" : "MTC Bus Stop",
+          operator: s.operator,
+          lat: s.lat,
+          lon: s.lon,
+          score,
+        });
+      }
     }
   }
 
   // 5. GCC Wards (if query is "ward 119" or a number 1..200)
-  const wardMatch = raw.match(/^(?:ward\s*)?(\d{1,3})$/i);
-  if (wardMatch) {
-    const num = Number(wardMatch[1]);
-    const w = (wards || []).find((x) => Number(x.ward_no) === num);
-    if (w) {
-      results.push({
-        type: "ward",
-        id: `ward-${num}`,
-        wardNo: num,
-        title: `Ward ${num} · ${w.zone_name || ""}`,
-        subtitle: (w.localities || []).slice(0, 3).join(", ") || "GCC Ward (Civic Equity)",
-        score: 88,
-      });
+  if (!allow || allow.has("ward")) {
+    const wardMatch = raw.match(/^(?:ward\s*)?(\d{1,3})$/i);
+    if (wardMatch) {
+      const num = Number(wardMatch[1]);
+      const w = (wards || []).find((x) => Number(x.ward_no) === num);
+      if (w) {
+        results.push({
+          type: "ward",
+          id: `ward-${num}`,
+          wardNo: num,
+          title: `Ward ${num} · ${w.zone_name || ""}`,
+          subtitle: (w.localities || []).slice(0, 3).join(", ") || "GCC Ward (Civic Equity)",
+          score: 88,
+        });
+      }
     }
   }
 
   results.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title));
   return results.slice(0, limit);
+}
+
+export function searchPlacesAndStops({ query, catalog = null, localities = [], limit = 7 }) {
+  return searchUnified({
+    query,
+    catalog,
+    localities,
+    wards: [],
+    types: ["place", "stop"],
+    limit,
+  });
 }

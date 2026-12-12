@@ -66,10 +66,24 @@ export function walkMinutesFromMeters(distanceM) {
   return Math.max(1, Math.round(distanceM / 75));
 }
 
-export function formatDistanceM(distanceM) {
+export function formatDistanceM(distanceM, lang = "en") {
   if (!Number.isFinite(distanceM)) return "—";
-  if (distanceM < 1000) return `${Math.round(distanceM)} m`;
-  return `${(distanceM / 1000).toFixed(1)} km`;
+  const ta = lang === "ta";
+  if (distanceM < 1000) return `${Math.round(distanceM)} ${ta ? "மீ" : "m"}`;
+  return `${(distanceM / 1000).toFixed(1)} ${ta ? "கி.மீ" : "km"}`;
+}
+
+export function formatRouteDisplayName(raw) {
+  let s = String(raw ?? "").trim();
+  if (!s) return "";
+  s = s
+    .replace(/([a-z0-9.)])TO(?=\s|$)/g, "$1 TO")
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\s+(?:TO|To)\s+/g, " → ")
+    .replace(/\s+-\s+/g, " → ")
+    .replace(/^([A-Z]{2,6})-([A-Z]{2,6})$/, "$1 → $2");
+  return s.replace(/\b([a-z])([a-z]{2,})\b/g, (_, a, b) => a.toUpperCase() + b);
 }
 
 export function escapeHtml(value) {

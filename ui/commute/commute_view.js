@@ -10,13 +10,18 @@ import {
   createStore,
   escapeHtml,
   formatDistanceM,
+  formatRouteDisplayName,
 } from "../core/store.js";
 import { tCommute } from "../core/i18n.js";
-import { searchUnified } from "../core/search_index.js";
+import { searchPlacesAndStops, searchUnified } from "../core/search_index.js";
 import {
   buildCatalogIndex,
   computeNearbyDepartures,
 } from "./departures.js";
+import {
+  POPULAR_CHENNAI_TRIPS,
+  planMultiModalTrip,
+} from "./trip_planner.js";
 import {
   buildRouteStripModel,
   renderRouteStripHtml,
@@ -110,9 +115,23 @@ export function initCommuteMode(bridge) {
     liveAvailable: true,
     collapsed: false,
     sheetDetent: "half", // mobile 3-detent bottom sheet: "peek" | "half" | "full"
+    tripFrom: {
+      label: CHENNAI_QUICK_HUBS[0].label,
+      labelTa: CHENNAI_QUICK_HUBS[0].labelTa,
+      lat: CHENNAI_QUICK_HUBS[0].lat,
+      lon: CHENNAI_QUICK_HUBS[0].lon,
+    },
+    tripTo: null,
+    tripFromQuery: "",
+    tripToQuery: "",
+    tripActiveField: null,
+    tripModeFilter: "",
+    tripResult: null,
+    selectedItineraryIdx: 0,
   });
 
   let watchIntervalId = null;
+  let lastPlottedItinKey = "";
 
   function syncWatchPoller(watch) {
     if (watchIntervalId) {
@@ -223,6 +242,71 @@ export function initCommuteMode(bridge) {
     const L = window.L;
     commuteOverlay = L.layerGroup();
 
+    // Trip Planner itinerary map overlay
+    if (s.subView === "trip" && s.tripResult && Array.isArray(s.tripResult.itineraries) && s.tripResult.itineraries.length) {
+      const itin = s.tripResult.itineraries[s.selectedItineraryIdx] || s.tripResult.itineraries[0];
+      const bounds = L.latLngBounds([]);
+      const drawWalk = (w) => {
+        if (!w || ![w.fromLat, w.fromLon, w.toLat, w.toLon].every(Number.isFinite)) return;
+        const pts = [[w.fromLat, w.fromLon], [w.toLat, w.toLon]];
+        L.polyline(pts, { color: "#94a3b8", weight: 3, dashArray: "5 6", opacity: 0.9 }).addTo(commuteOverlay);
+        pts.forEach((p) => bounds.extend(p));
+      };
+      drawWalk(itin.walkToBoard);
+      if (itin.transferWalk) drawWalk(itin.transferWalk);
+      drawWalk(itin.walkFromAlight);
+
+      for (const leg of itin.legs || []) {
+        const col = leg.operator === "CMRL_P1" ? "#3b82f6" : leg.operator === "SRR" ? "#a855f7" : "#10b981";
+        if (Array.isArray(leg.coords) && leg.coords.length >= 2) {
+          L.polyline(leg.coords, { color: col, weight: 5, opacity: 0.92 })
+            .bindTooltip(`${leg.routeShortName} · ${leg.boardStop.name} → ${leg.alightStop.name}`)
+            .addTo(commuteOverlay);
+          leg.coords.forEach((p) => bounds.extend(p));
+        }
+        if (leg.boardStop) {
+          L.circleMarker([leg.boardStop.lat, leg.boardStop.lon], {
+            radius: 6,
+            color: "#ffffff",
+            weight: 2,
+            fillColor: col,
+            fillOpacity: 1,
+          }).bindTooltip(leg.boardStop.name).addTo(commuteOverlay);
+        }
+        if (leg.alightStop) {
+          L.circleMarker([leg.alightStop.lat, leg.alightStop.lon], {
+            radius: 6,
+            color: "#ffffff",
+            weight: 2,
+            fillColor: col,
+            fillOpacity: 1,
+          }).bindTooltip(leg.alightStop.name).addTo(commuteOverlay);
+        }
+      }
+
+      if (s.tripFrom) {
+        const pA = [s.tripFrom.lat, s.tripFrom.lon];
+        L.circleMarker(pA, { radius: 8, color: "#ffffff", weight: 2.5, fillColor: "#10b981", fillOpacity: 1 })
+          .bindTooltip(`A: ${s.tripFrom.label}`).addTo(commuteOverlay);
+        bounds.extend(pA);
+      }
+      if (s.tripTo) {
+        const pB = [s.tripTo.lat, s.tripTo.lon];
+        L.circleMarker(pB, { radius: 8, color: "#ffffff", weight: 2.5, fillColor: "#e11d48", fillOpacity: 1 })
+          .bindTooltip(`B: ${s.tripTo.label}`).addTo(commuteOverlay);
+        bounds.extend(pB);
+      }
+      commuteOverlay.addTo(map);
+      const itinKey = `${itin.id}:${s.tripFrom?.lat},${s.tripFrom?.lon}->${s.tripTo?.lat},${s.tripTo?.lon}`;
+      if (bounds.isValid() && lastPlottedItinKey !== itinKey) {
+        lastPlottedItinKey = itinKey;
+        map.fitBounds(bounds, { padding: [36, 36], maxZoom: 14 });
+      }
+      return;
+    }
+
+    lastPlottedItinKey = "";
+
     // Walk radius ring
     L.circle([s.anchorLat, s.anchorLon], {
       radius: s.radiusM,
@@ -235,6 +319,10 @@ export function initCommuteMode(bridge) {
     }).addTo(commuteOverlay);
 
     // Anchor pin
+    const matchedHub = CHENNAI_QUICK_HUBS.find(
+      (h) => Math.abs(s.anchorLat - h.lat) < 0.002 && Math.abs(s.anchorLon - h.lon) < 0.002
+    );
+    const anchorTip = matchedHub ? (lang() === "ta" ? matchedHub.labelTa : matchedHub.label) : s.anchorLabel;
     L.circleMarker([s.anchorLat, s.anchorLon], {
       radius: 8,
       color: "#ffffff",
@@ -242,7 +330,7 @@ export function initCommuteMode(bridge) {
       fillColor: "#0284c7",
       fillOpacity: 1,
     })
-      .bindTooltip(`${tCommute(lang(), "anchorLabel")} ${s.anchorLabel}`, {
+      .bindTooltip(`${tCommute(lang(), "anchorLabel")} ${anchorTip}`, {
         direction: "top",
       })
       .addTo(commuteOverlay);
@@ -262,7 +350,7 @@ export function initCommuteMode(bridge) {
         })
           .bindPopup(
             `<strong>${escapeHtml(item.stop.name)}</strong><br/>` +
-              `${escapeHtml(formatDistanceM(item.distanceM))} · ` +
+              `${escapeHtml(formatDistanceM(item.distanceM, lang()))} · ` +
               `${escapeHtml(tCommute(lang(), "walkEst", { min: item.walkMin }))}`
           )
           .addTo(commuteOverlay);
@@ -296,6 +384,9 @@ export function initCommuteMode(bridge) {
         liveAvailable: Boolean(liveCache && Array.isArray(liveCache.buses) && liveCache.buses.length > 0),
         loading: false,
       });
+      if (store.getState().tripTo) {
+        recomputeTrip({}, false);
+      }
       // Fetch 30-day civic rollup lazily in background for Equity mode & memos
       if (!store.getState().civicRollup) {
         fetchCivicRollup(30).then((rollup) => {
@@ -379,6 +470,32 @@ export function initCommuteMode(bridge) {
       },
       { enableHighAccuracy: true, timeout: 8000, maximumAge: 30000 }
     );
+  }
+
+  function recomputeTrip(patch = {}, resetSelection = true) {
+    const prev = store.getState();
+    const next = { ...prev, ...patch };
+    if (!next.catalog || !next.tripFrom || !next.tripTo) {
+      store.setState({ ...patch, tripResult: null, selectedItineraryIdx: 0 });
+      return;
+    }
+    const liveCache = getLiveOpsCache ? getLiveOpsCache() : null;
+    const liveBuses = Array.isArray(liveCache?.buses) ? liveCache.buses : [];
+    const res = planMultiModalTrip({
+      fromLat: next.tripFrom.lat,
+      fromLon: next.tripFrom.lon,
+      toLat: next.tripTo.lat,
+      toLon: next.tripTo.lon,
+      catalog: next.catalog,
+      catalogIndex: next.catalogIndex,
+      liveBuses,
+      modeFilter: next.tripModeFilter || "",
+    });
+    store.setState({
+      ...patch,
+      tripResult: res,
+      selectedItineraryIdx: resetSelection ? 0 : Math.min(next.selectedItineraryIdx || 0, Math.max(0, res.itineraries.length - 1)),
+    });
   }
 
   function openRouteStrip(routeId) {
@@ -467,6 +584,7 @@ export function initCommuteMode(bridge) {
       </div>
       <div class="commute-subtabs" role="tablist">
         <button type="button" data-commute-subtab="near_me" aria-pressed="${s.subView === "near_me"}">${escapeHtml(tCommute(l, "tabNearMe"))}</button>
+        <button type="button" data-commute-subtab="trip" aria-pressed="${s.subView === "trip"}">${escapeHtml(tCommute(l, "tabTrip"))}</button>
         <button type="button" data-commute-subtab="saved" aria-pressed="${s.subView === "saved"}">${escapeHtml(tCommute(l, "tabSaved"))}${savedTotal ? ` (${savedTotal})` : ""}</button>
       </div>
     `;
@@ -524,8 +642,8 @@ export function initCommuteMode(bridge) {
             .map(
               (r) =>
                 `<button type="button" class="strip-suggest-btn" data-open-route="${escapeHtml(r.id)}"><strong>${escapeHtml(
-                  r.short_name || r.id
-                )}</strong> <span>${escapeHtml(r.name || r.corridor || "")}</span></button>`
+                  String(r.short_name || r.id).toUpperCase()
+                )}</strong> <span>${escapeHtml(formatRouteDisplayName(r.name || r.corridor || ""))}</span></button>`
             )
             .join("")}</div>`
         : "";
@@ -567,6 +685,157 @@ export function initCommuteMode(bridge) {
         ${stripSignalRowHtml}
         ${suggestionsHtml}
         <div class="strip-content">${renderRouteStripHtml(stripModel, l)}</div>
+      `;
+    } else if (s.subView === "trip") {
+      const fromText = s.tripActiveField === "from"
+        ? s.tripFromQuery
+        : s.tripFrom
+          ? (l === "ta" && s.tripFrom.labelTa ? s.tripFrom.labelTa : s.tripFrom.label)
+          : "";
+      const toText = s.tripActiveField === "to"
+        ? s.tripToQuery
+        : s.tripTo
+          ? (l === "ta" && s.tripTo.labelTa ? s.tripTo.labelTa : s.tripTo.label)
+          : "";
+      const activeQ = s.tripActiveField === "from" ? s.tripFromQuery : s.tripActiveField === "to" ? s.tripToQuery : "";
+      const tripHits =
+        s.tripActiveField && activeQ.trim().length > 0
+          ? searchPlacesAndStops({
+              query: activeQ,
+              catalog: s.catalog,
+              localities: typeof getLocalities === "function" ? getLocalities() : [],
+              limit: 7,
+            })
+          : [];
+      const tripSuggestHtml =
+        s.tripActiveField && activeQ.trim().length > 0
+          ? `<div class="smart-results trip-results" role="listbox">${
+              tripHits.length
+                ? tripHits
+                    .map((hit) => {
+                      const kind = hit.type === "stop" ? (hit.operator === "CMRL_P1" ? "METRO" : hit.operator === "SRR" ? "RAIL" : "STOP") : "PLACE";
+                      return `<button type="button" class="smart-hit-btn" data-trip-pick="${escapeHtml(s.tripActiveField)}" data-trip-lat="${hit.lat}" data-trip-lon="${hit.lon}" data-trip-label="${escapeHtml(hit.title)}" data-trip-ta="${escapeHtml(hit.subtitle || "")}">
+                        <span class="smart-kind ${escapeHtml(hit.type)}">${escapeHtml(kind)}</span>
+                        <span class="smart-hit-text"><strong>${escapeHtml(hit.title)}</strong><span>${escapeHtml(hit.subtitle || "")}</span></span>
+                      </button>`;
+                    })
+                    .join("")
+                : `<div class="smart-empty">${escapeHtml(tCommute(l, "noSearchMatches"))}</div>`
+            }</div>`
+          : "";
+
+      const popularHtml = POPULAR_CHENNAI_TRIPS.map(
+        (pt) => `<button type="button" class="hub-chip trip-preset-chip" data-trip-preset="${escapeHtml(pt.id)}">${escapeHtml(l === "ta" ? pt.labelTa : pt.label)}</button>`
+      ).join("");
+
+      const modeBadgeForOp = (op) =>
+        op === "CMRL_P1"
+          ? `<span class="mode-pill metro">${escapeHtml(tCommute(l, "modeMetro"))}</span>`
+          : op === "SRR"
+            ? `<span class="mode-pill rail">${escapeHtml(tCommute(l, "modeRail"))}</span>`
+            : `<span class="mode-pill mtc">${escapeHtml(tCommute(l, "modeMtc"))}</span>`;
+
+      let resultsHtml = "";
+      if (!s.tripTo) {
+        resultsHtml = `<div class="saved-empty-card"><strong>${escapeHtml(tCommute(l, "tripTitle"))}</strong><p>${escapeHtml(tCommute(l, "tripEmptyPrompt"))}</p></div>`;
+      } else if (s.tripResult?.samePoint) {
+        resultsHtml = `<p class="commute-empty">${escapeHtml(tCommute(l, "tripSamePoint"))}</p>`;
+      } else if (!s.tripResult || !s.tripResult.itineraries?.length) {
+        const rUsed = s.tripResult?.searchRadiusUsedM || 900;
+        resultsHtml = `<p class="commute-empty">${escapeHtml(tCommute(l, "tripNoRoutes", { radius: formatDistanceM(rUsed, l) }))}</p>`;
+      } else {
+        resultsHtml = s.tripResult.itineraries
+          .map((it, idx) => {
+            const active = idx === (s.selectedItineraryIdx || 0);
+            const badges = it.modes.map(modeBadgeForOp).join(" ");
+            const txTag = it.transfers === 0
+              ? `<span class="trip-tx-badge direct">${escapeHtml(tCommute(l, "tripDirectBadge"))}</span>`
+              : `<span class="trip-tx-badge">${escapeHtml(tCommute(l, "tripTransferBadge"))}</span>`;
+
+            const legsHtml = it.legs
+              .map((leg, legIdx) => {
+                const isLive = leg.provenance === "LIVE_GPS";
+                const prov = `<span class="prov-badge ${isLive ? "live" : "sched"}">${escapeHtml(tCommute(l, isLive ? "liveBadge" : "scheduledBadge"))}</span>`;
+                const waitTxt = isLive && leg.etaMin != null
+                  ? (leg.etaMin === 0 ? tCommute(l, "stripDueNow") : tCommute(l, "stripEtaMin", { min: leg.etaMin }))
+                  : leg.headwayMin
+                    ? tCommute(l, "stripEveryMin", { min: leg.headwayMin })
+                    : tCommute(l, "scheduledBadge");
+                const metaTxt = tCommute(l, "tripRideMeta", {
+                  stops: leg.stopCount,
+                  min: leg.rideMin,
+                  wait: waitTxt,
+                });
+                const txNote = legIdx === 0 && it.transferWalk
+                  ? `<div class="trip-tx-hint">⇄ ${escapeHtml(
+                      tCommute(l, "tripTransferHint", {
+                        walk: formatDistanceM(it.transferWalk.distanceM, l),
+                        fromStop: it.transferWalk.fromStopName,
+                        toStop: it.transferWalk.toStopName,
+                      })
+                    )}</div>`
+                  : "";
+                return `<div class="trip-leg">
+                  <div class="trip-leg-head">
+                    ${modeBadgeForOp(leg.operator)}
+                    <strong class="dep-route-code">${escapeHtml(leg.routeShortName)}</strong>
+                    ${prov}
+                    <button type="button" class="brief-btn trip-strip-btn" data-open-route="${escapeHtml(leg.routeId)}">${escapeHtml(tCommute(l, "tripOpenStrip"))}</button>
+                  </div>
+                  <div class="trip-leg-stops">${escapeHtml(leg.boardStop.name)} → ${escapeHtml(leg.alightStop.name)}</div>
+                  <div class="trip-leg-meta">${escapeHtml(metaTxt)}</div>
+                </div>${txNote}`;
+              })
+              .join("");
+
+            const walkFirst = it.walkToBoard
+              ? `<div class="trip-walk-line">🚶 ${escapeHtml(tCommute(l, "tripWalkMin", { min: it.walkToBoard.walkMin, dist: formatDistanceM(it.walkToBoard.distanceM, l) }))}</div>`
+              : "";
+            const walkLast = it.walkFromAlight
+              ? `<div class="trip-walk-line">🚶 ${escapeHtml(tCommute(l, "tripWalkMin", { min: it.walkFromAlight.walkMin, dist: formatDistanceM(it.walkFromAlight.distanceM, l) }))}</div>`
+              : "";
+
+            return `<article class="stop-card trip-card${active ? " active" : ""}" data-select-itin="${idx}">
+              <div class="trip-card-head">
+                <div class="trip-card-modes">${badges} ${txTag}</div>
+                <strong class="trip-total-min">~${it.estTotalMin} ${l === "ta" ? "நிமி" : "min"}</strong>
+              </div>
+              ${walkFirst}
+              ${legsHtml}
+              ${walkLast}
+            </article>`;
+          })
+          .join("");
+      }
+
+      bodyHtml = `
+        <div class="commute-subtabs" role="tablist">
+          <button type="button" data-commute-subtab="near_me" aria-pressed="false">${escapeHtml(tCommute(l, "tabNearMe"))}</button>
+          <button type="button" data-commute-subtab="trip" aria-pressed="true">${escapeHtml(tCommute(l, "tabTrip"))}</button>
+          <button type="button" data-commute-subtab="saved" aria-pressed="false">${escapeHtml(tCommute(l, "tabSaved"))}${savedTotal ? ` (${savedTotal})` : ""}</button>
+        </div>
+        <div class="trip-form">
+          <div class="trip-input-row">
+            <span class="trip-dot from">A</span>
+            <input id="tripFromInput" class="commute-search" type="search" value="${escapeHtml(fromText)}" placeholder="${escapeHtml(tCommute(l, "tripFromPh"))}" autocomplete="off" />
+            <button type="button" class="brief-btn trip-gps-btn" id="tripUseGpsBtn" title="${escapeHtml(tCommute(l, "tripUseGps"))}" aria-label="${escapeHtml(tCommute(l, "tripUseGps"))}">📍</button>
+          </div>
+          <div class="trip-input-row">
+            <span class="trip-dot to">B</span>
+            <input id="tripToInput" class="commute-search" type="search" value="${escapeHtml(toText)}" placeholder="${escapeHtml(tCommute(l, "tripToPh"))}" autocomplete="off" />
+            <button type="button" class="brief-btn trip-swap-btn" id="tripSwapBtn" title="${escapeHtml(tCommute(l, "tripSwap"))}" aria-label="${escapeHtml(tCommute(l, "tripSwap"))}">⇅</button>
+          </div>
+          ${tripSuggestHtml}
+        </div>
+        <div class="commute-hubs" aria-label="${escapeHtml(tCommute(l, "tripPopularLabel"))}">${popularHtml}</div>
+        <div class="commute-mode-filters" role="group">
+          <button type="button" data-trip-mode="" aria-pressed="${s.tripModeFilter === ""}">${escapeHtml(tCommute(l, "modeAll"))}</button>
+          <button type="button" data-trip-mode="MTC" aria-pressed="${s.tripModeFilter === "MTC"}">${escapeHtml(tCommute(l, "modeMtc"))}</button>
+          <button type="button" data-trip-mode="CMRL_P1" aria-pressed="${s.tripModeFilter === "CMRL_P1"}">${escapeHtml(tCommute(l, "modeMetro"))}</button>
+          <button type="button" data-trip-mode="SRR" aria-pressed="${s.tripModeFilter === "SRR"}">${escapeHtml(tCommute(l, "modeRail"))}</button>
+        </div>
+        <div class="commute-stops-list">${resultsHtml}</div>
+        <p class="commute-footnote">${escapeHtml(tCommute(l, "tripNote"))}</p>
       `;
     } else if (s.subView === "saved") {
       const alerts = Array.isArray(liveCache?.alerts) ? liveCache.alerts : [];
@@ -672,7 +941,7 @@ export function initCommuteMode(bridge) {
                 <button type="button" class="dep-row dep-row-btn" data-open-route="${escapeHtml(rt.routeId)}">
                   <div class="dep-left">
                     <span class="dep-route-code">${escapeHtml(rt.shortName)}</span>
-                    <span class="dep-route-sub">${escapeHtml(rt.name)}</span>
+                    <span class="dep-route-sub">${escapeHtml(formatRouteDisplayName(rt.name))}</span>
                   </div>
                   <div class="dep-right">
                     <span class="prov-badge ${liveCnt > 0 ? "live" : "sched"}">${liveCnt} live</span>
@@ -721,7 +990,7 @@ export function initCommuteMode(bridge) {
         ? `<p class="commute-empty">${escapeHtml(tCommute(l, "loadingStops"))}</p>`
         : !computed.stops.length
           ? `<p class="commute-empty">${escapeHtml(
-              tCommute(l, "noStopsFound", { radius: formatDistanceM(s.radiusM) })
+              tCommute(l, "noStopsFound", { radius: formatDistanceM(s.radiusM, l) })
             )}</p>`
           : computed.stops
               .map((item) => {
@@ -760,7 +1029,7 @@ export function initCommuteMode(bridge) {
                           <div class="dep-left">
                             <span class="dep-route-code">${escapeHtml(dep.routeShortName)}</span>
                             ${badgeHtml}
-                            <span class="dep-route-sub">${escapeHtml(dep.corridor || dep.routeName)}</span>
+                            <span class="dep-route-sub">${escapeHtml(dep.corridor || formatRouteDisplayName(dep.routeName))}</span>
                           </div>
                           <div class="dep-right">
                             ${etaHtml}
@@ -786,7 +1055,7 @@ export function initCommuteMode(bridge) {
                       <strong>${escapeHtml(item.stop.name)}</strong>
                     </button>
                     <div class="stop-head-right">
-                      <span class="stop-dist">${escapeHtml(formatDistanceM(item.distanceM))} · ${escapeHtml(
+                      <span class="stop-dist">${escapeHtml(formatDistanceM(item.distanceM, l))} · ${escapeHtml(
                   tCommute(l, "walkEst", { min: item.walkMin })
                 )}</span>
                       <button type="button" class="pin-btn${pinned ? " pinned" : ""}" data-pin-stop="${escapeHtml(item.stop.id)}" aria-label="${escapeHtml(tCommute(l, pinned ? "unpinStop" : "pinStop"))}" title="${escapeHtml(tCommute(l, pinned ? "unpinStop" : "pinStop"))}">${pinned ? "★" : "☆"}</button>
@@ -807,6 +1076,10 @@ export function initCommuteMode(bridge) {
             tCommute(l, "liveFeedUnavailable")
           )}</span>`;
 
+      const activeHubObj = CHENNAI_QUICK_HUBS.find(
+        (h) => Math.abs(s.anchorLat - h.lat) < 0.002 && Math.abs(s.anchorLon - h.lon) < 0.002
+      );
+      const displayAnchor = activeHubObj ? (l === "ta" ? activeHubObj.labelTa : activeHubObj.label) : s.anchorLabel;
       bodyHtml = `
         ${smartSearchBarHtml}
         ${watchBannerHtml}
@@ -831,7 +1104,7 @@ export function initCommuteMode(bridge) {
           <button type="button" data-commute-mode="SRR" aria-pressed="${s.modeFilter === "SRR"}">${escapeHtml(tCommute(l, "modeRail"))}</button>
         </div>
         <div class="commute-meta-strip">
-          <span>${escapeHtml(tCommute(l, "anchorLabel"))} <strong>${escapeHtml(s.anchorLabel)}</strong></span>
+          <span>${escapeHtml(tCommute(l, "anchorLabel"))} <strong>${escapeHtml(displayAnchor)}</strong></span>
           ${feedMeta}
         </div>
         <div class="commute-stops-list">${stopsHtml}</div>
@@ -874,7 +1147,9 @@ export function initCommuteMode(bridge) {
           <h2>${escapeHtml(
             s.subView === "route_strip"
               ? tCommute(l, "stripTitle")
-              : tCommute(l, "commuteTitle")
+              : s.subView === "trip"
+                ? tCommute(l, "tripTitle")
+                : tCommute(l, "commuteTitle")
           )}</h2>
           <p class="commute-sub">${escapeHtml(
             s.sheetDetent === "peek" && s.subView === "near_me"
@@ -1159,9 +1434,96 @@ export function initCommuteMode(bridge) {
     if (backBtn) {
       backBtn.onclick = () => {
         if (typeof plotRouteStops === "function") plotRouteStops([]);
+        const st = store.getState();
         store.setState({ subView: "near_me" });
+        const map = getMap();
+        if (map && Number.isFinite(st.anchorLat) && Number.isFinite(st.anchorLon)) {
+          map.setView([st.anchorLat, st.anchorLon], 14);
+        }
       };
     }
+
+    // Trip Planner events
+    const tripFromInp = drawerEl.querySelector("#tripFromInput");
+    if (tripFromInp) {
+      tripFromInp.onfocus = () => tripFromInp.select();
+      tripFromInp.oninput = (e) => {
+        const val = e.target.value;
+        store.setState({ tripActiveField: "from", tripFromQuery: val });
+        const el = drawerEl.querySelector("#tripFromInput");
+        if (el) { el.focus(); el.setSelectionRange(val.length, val.length); }
+      };
+    }
+    const tripToInp = drawerEl.querySelector("#tripToInput");
+    if (tripToInp) {
+      tripToInp.onfocus = () => tripToInp.select();
+      tripToInp.oninput = (e) => {
+        const val = e.target.value;
+        store.setState({ tripActiveField: "to", tripToQuery: val });
+        const el = drawerEl.querySelector("#tripToInput");
+        if (el) { el.focus(); el.setSelectionRange(val.length, val.length); }
+      };
+    }
+    drawerEl.querySelectorAll("[data-trip-pick]").forEach((btn) => {
+      btn.onclick = () => {
+        const field = btn.dataset.tripPick;
+        const point = {
+          label: btn.dataset.tripLabel || "Selected",
+          labelTa: btn.dataset.tripTa || btn.dataset.tripLabel || "Selected",
+          lat: Number(btn.dataset.tripLat),
+          lon: Number(btn.dataset.tripLon),
+        };
+        if (field === "from") {
+          recomputeTrip({ tripFrom: point, tripFromQuery: "", tripActiveField: null });
+        } else {
+          recomputeTrip({ tripTo: point, tripToQuery: "", tripActiveField: null });
+        }
+      };
+    });
+    drawerEl.querySelectorAll("[data-trip-preset]").forEach((btn) => {
+      btn.onclick = () => {
+        const pt = POPULAR_CHENNAI_TRIPS.find((p) => p.id === btn.dataset.tripPreset);
+        if (!pt) return;
+        recomputeTrip({
+          tripFrom: { ...pt.from },
+          tripTo: { ...pt.to },
+          tripFromQuery: "",
+          tripToQuery: "",
+          tripActiveField: null,
+        });
+      };
+    });
+    const tripSwapBtn = drawerEl.querySelector("#tripSwapBtn");
+    if (tripSwapBtn) {
+      tripSwapBtn.onclick = () => {
+        const st = store.getState();
+        recomputeTrip({
+          tripFrom: st.tripTo ? { ...st.tripTo } : st.tripFrom,
+          tripTo: st.tripFrom ? { ...st.tripFrom } : null,
+          tripActiveField: null,
+        });
+      };
+    }
+    const tripGpsBtn = drawerEl.querySelector("#tripUseGpsBtn");
+    if (tripGpsBtn) {
+      tripGpsBtn.onclick = () => {
+        const st = store.getState();
+        recomputeTrip({
+          tripFrom: { label: st.anchorLabel, lat: st.anchorLat, lon: st.anchorLon },
+          tripFromQuery: "",
+          tripActiveField: null,
+        });
+      };
+    }
+    drawerEl.querySelectorAll("[data-trip-mode]").forEach((btn) => {
+      btn.onclick = () => recomputeTrip({ tripModeFilter: btn.dataset.tripMode || "" });
+    });
+    drawerEl.querySelectorAll("[data-select-itin]").forEach((card) => {
+      card.onclick = (e) => {
+        if (e.target.closest("[data-open-route]")) return;
+        store.setState({ selectedItineraryIdx: Number(card.dataset.selectItin) || 0 });
+      };
+    });
 
     const stripSearch = drawerEl.querySelector("#stripRouteSearch");
     if (stripSearch) {
@@ -1228,6 +1590,14 @@ export function initCommuteMode(bridge) {
   modeSwitchBtns.forEach((btn) => {
     btn.addEventListener("click", () => {
       const next = btn.dataset.appMode === "equity" ? "equity" : "commute";
+      if (next === "commute") {
+        try {
+          const url = new URL(window.location.href);
+          for (const k of ["tab", "window", "radius", "zone", "ward"]) url.searchParams.delete(k);
+          url.searchParams.delete("mode");
+          window.history.replaceState(null, "", url.pathname + url.search);
+        } catch (_) {}
+      }
       store.setState({ appMode: next });
     });
   });

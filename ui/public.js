@@ -1759,6 +1759,7 @@ const CIVIC_I18N = {
 
 function applyCivicLang(lang) {
   civicLang = lang === 'ta' ? 'ta' : 'en';
+  window._asterCivicLang = civicLang;
   document.documentElement.lang = civicLang;
   try { localStorage.setItem('aster_lang', civicLang); } catch (_) {}
   const t = CIVIC_I18N[civicLang];
@@ -1842,4 +1843,6 @@ function applyCivicLang(lang) {
   const im = document.getElementById('inspectorCopyMemo'); if (im) im.textContent = t.copyMemo;
   const il = document.getElementById('inspectorCopyLink'); if (il) il.textContent = t.copyLink;
   const ic = document.getElementById('inspectorCompare'); if (ic) ic.textContent = t.compareWard;
+  if (typeof window.__asterSyncThemeBtn === 'function') window.__asterSyncThemeBtn();
+  if (typeof window.__asterSyncLiveBtns === 'function') window.__asterSyncLiveBtns();
 }

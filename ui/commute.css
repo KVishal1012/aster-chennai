@@ -173,8 +173,10 @@ body.mode-commute #civicMain.commute-collapsed .commute-drawer {
   gap: 10px;
   padding: 10px 14px 14px;
   overflow-y: auto;
+  overflow-x: hidden;
   flex: 1 1 auto;
   min-height: 0;
+  min-width: 0;
 }
 
 .commute-anchor-bar {
@@ -205,10 +207,15 @@ body.mode-commute #civicMain.commute-collapsed .commute-drawer {
   flex-wrap: nowrap;
   gap: 6px;
   overflow-x: auto;
-  padding: 2px 0 4px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 2px 20px 4px 0;
   flex-shrink: 0;
   min-height: 32px;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 20px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 20px), transparent 100%);
 }
 
 .commute-hubs::-webkit-scrollbar {
@@ -243,20 +250,32 @@ body.mode-commute #civicMain.commute-collapsed .commute-drawer {
 
 .commute-mode-filters {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: 0.72fr 1fr 0.85fr 1.43fr;
   gap: 4px;
   flex-shrink: 0;
+}
+
+html[lang="ta"] .commute-mode-filters {
+  grid-template-columns: 0.96fr 1.04fr 0.8fr 1.3fr;
+}
+
+html[lang="ta"] .commute-mode-filters button {
+  font-size: 10.5px;
+  padding: 6px 3px;
 }
 
 .commute-mode-filters button {
   font-size: 11px;
   font-weight: 700;
-  padding: 6px 4px;
+  padding: 6px 5px;
   border-radius: 8px;
   border: 1px solid var(--border, rgba(148, 163, 184, 0.2));
   background: transparent;
   color: var(--muted, #94a3b8);
   cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .commute-mode-filters button[aria-pressed="true"] {
@@ -802,21 +821,24 @@ body.mode-commute #civicMain.commute-collapsed .commute-drawer {
 }
 
 .signal-pills {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 5px;
 }
 
 .signal-pill-btn {
   font-size: 11px;
   font-weight: 700;
-  padding: 5px 9px;
+  padding: 6px 9px;
   border-radius: 999px;
   border: 1px solid var(--border, rgba(148, 163, 184, 0.28));
   background: var(--card, rgba(30, 41, 59, 0.65));
   color: var(--text, #f8fafc);
   cursor: pointer;
-  min-height: 32px;
+  min-height: 36px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .signal-pill-btn:hover {
@@ -913,10 +935,164 @@ body.mode-commute #civicMain.commute-collapsed .commute-drawer {
 
 /* Live Route Strip */
 .strip-nav-row {
+  position: sticky;
+  top: -10px;
+  z-index: 6;
+  background: var(--panel, #0f172a);
+  padding: 6px 0;
   display: flex;
   gap: 6px;
   align-items: center;
   flex-shrink: 0;
+}
+
+[data-theme="light"] .strip-nav-row {
+  background: #ffffff;
+}
+
+#stripBackBtn {
+  white-space: nowrap;
+  flex-shrink: 0;
+  min-height: 34px;
+}
+
+/* V2.1 A-to-B Multi-Modal Trip Planner */
+.trip-form {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.trip-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.trip-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.trip-dot.from { background: #10b981; }
+.trip-dot.to { background: #e11d48; }
+
+.trip-gps-btn,
+.trip-swap-btn {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 8px;
+  flex-shrink: 0;
+}
+
+.trip-card {
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.trip-card.active {
+  border-color: #38bdf8;
+  background: rgba(14, 165, 233, 0.12);
+}
+
+.trip-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.trip-card-modes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.trip-total-min {
+  font-size: 14px;
+  font-weight: 800;
+  color: #38bdf8;
+  white-space: nowrap;
+}
+
+.trip-tx-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.18);
+  color: #fbbf24;
+}
+
+.trip-tx-badge.direct {
+  background: rgba(16, 185, 129, 0.18);
+  color: #34d399;
+}
+
+.trip-walk-line {
+  font-size: 11px;
+  color: var(--muted, #94a3b8);
+  padding: 3px 0;
+}
+
+.trip-leg {
+  padding: 6px 8px;
+  margin: 4px 0;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.38);
+  border-left: 3px solid #38bdf8;
+}
+
+[data-theme="light"] .trip-leg {
+  background: rgba(241, 245, 249, 0.9);
+}
+
+.trip-leg-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.trip-strip-btn {
+  margin-left: auto;
+  font-size: 10.5px;
+  padding: 2px 7px;
+}
+
+.trip-leg-stops {
+  font-size: 12px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.trip-leg-meta {
+  font-size: 11px;
+  color: var(--muted, #94a3b8);
+  margin-top: 2px;
+}
+
+.trip-tx-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: #fbbf24;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: rgba(245, 158, 11, 0.12);
+  margin: 3px 0;
 }
 
 .commute-search {
@@ -1146,8 +1322,8 @@ body.mode-commute #civicMain.commute-collapsed .commute-drawer {
     display: inline-flex !important;
     align-items: center;
     justify-content: center;
-    min-width: 36px;
-    min-height: 36px;
+    min-width: 40px;
+    min-height: 40px;
     font-size: 18px;
     line-height: 1;
     padding: 0 8px;
@@ -1252,7 +1428,8 @@ body.mode-commute #civicMain.commute-collapsed .commute-drawer {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 8px 0 4px;
+    min-height: 44px;
+    padding: 14px 0 10px;
     cursor: pointer;
     touch-action: none;
     flex-shrink: 0;
@@ -1273,10 +1450,36 @@ body.mode-commute #civicMain.commute-collapsed .commute-drawer {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 36px;
-    min-height: 36px;
+    min-width: 40px;
+    min-height: 40px;
     font-size: 15px;
     padding: 0 8px;
+  }
+
+  .pin-btn,
+  .strip-actions-row .brief-btn,
+  .signal-pill-btn,
+  .trip-gps-btn,
+  .trip-swap-btn {
+    min-height: 38px;
+  }
+
+  .pin-btn {
+    min-width: 38px;
+  }
+
+  .stop-signal-drawer summary {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+  }
+
+  .strip-header-card {
+    padding: 8px 10px;
+  }
+
+  .signal-bar {
+    padding: 6px 8px;
   }
 
   .commute-head {
@@ -1350,5 +1553,33 @@ body.mode-commute #civicMain.commute-collapsed .commute-drawer {
     width: 126px !important;
     font-size: 11px !important;
     min-height: 32px;
+  }
+
+  body.mode-commute .map-tools .layers-content {
+    position: fixed !important;
+    top: 58px !important;
+    right: 10px !important;
+    left: auto !important;
+    z-index: 1260 !important;
+    max-height: 55dvh !important;
+  }
+
+  body.mode-commute #liveTrafficStatus {
+    position: fixed !important;
+    top: 58px !important;
+    left: 8px !important;
+    right: 162px !important;
+    bottom: auto !important;
+    max-width: none !important;
+    width: auto !important;
+    z-index: 1220 !important;
+    max-height: 34dvh;
+    overflow-y: auto;
+    font-size: 11px;
+  }
+
+  body.mode-commute #civicMain[data-sheet-detent="full"] .map-tools,
+  body.mode-commute #civicMain[data-sheet-detent="full"] #liveTrafficStatus {
+    display: none !important;
   }
 }

@@ -7,7 +7,7 @@
  * bunching pairs (<= 450 m apart on the same route).
  */
 
-import { escapeHtml, formatDistanceM, haversineMeters } from "../core/store.js";
+import { escapeHtml, formatDistanceM, formatRouteDisplayName, haversineMeters } from "../core/store.js";
 import { tCommute } from "../core/i18n.js";
 import { busMatchesRoute } from "./departures.js";
 
@@ -149,10 +149,10 @@ export function renderRouteStripHtml(model, lang = "en") {
   const { route, timeline, matchedBuses, bunchingPairs } = model;
   const opBadge =
     route.operator === "CMRL_P1"
-      ? '<span class="mode-pill metro">Metro</span>'
+      ? `<span class="mode-pill metro">${escapeHtml(tCommute(lang, "modeMetro"))}</span>`
       : route.operator === "SRR"
-        ? '<span class="mode-pill rail">Suburban / MRTS</span>'
-        : '<span class="mode-pill mtc">MTC Bus</span>';
+        ? `<span class="mode-pill rail">${escapeHtml(tCommute(lang, "modeRail"))}</span>`
+        : `<span class="mode-pill mtc">${escapeHtml(tCommute(lang, "modeMtc"))}</span>`;
 
   const statusBanner =
     matchedBuses.length > 0
@@ -178,7 +178,7 @@ export function renderRouteStripHtml(model, lang = "en") {
           const gapNote =
             bus.gapToNextBusM != null
               ? `<span class="strip-gap">${escapeHtml(
-                  tCommute(lang, "stripGapLabel", { dist: formatDistanceM(bus.gapToNextBusM) })
+                  tCommute(lang, "stripGapLabel", { dist: formatDistanceM(bus.gapToNextBusM, lang) })
                 )}</span>`
               : "";
           const etaTxt =
@@ -217,7 +217,7 @@ export function renderRouteStripHtml(model, lang = "en") {
       <h3>${escapeHtml(route.short_name || route.id)}</h3>
       ${route.corridor ? `<span class="strip-corridor">${escapeHtml(route.corridor)}</span>` : ""}
     </div>
-    <p class="strip-route-name">${escapeHtml(route.name || "")}</p>
+    <p class="strip-route-name">${escapeHtml(formatRouteDisplayName(route.name || ""))}</p>
     <div class="strip-meta-row">
       <span>${escapeHtml(tCommute(lang, "stripStopsCount", { count: timeline.length }))}</span>
       <span>·</span>

@@ -5,9 +5,11 @@ function configureTheme() {
   const button = document.getElementById('themeToggle');
   function apply(value) {
     document.documentElement.dataset.theme = value;
-    button.textContent = value === 'dark' ? '☀ Light' : '☾ Dark';
+    const ta = document.documentElement.lang === 'ta' || window._asterCivicLang === 'ta';
+    button.textContent = value === 'dark' ? (ta ? '☀ வெளிச்சம்' : '☀ Light') : (ta ? '☾ இருள்' : '☾ Dark');
     button.setAttribute('aria-pressed', String(value === 'light'));
   }
+  window.__asterSyncThemeBtn = () => apply(document.documentElement.dataset.theme || theme);
   apply(theme);
   button.onclick = () => {
     theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -510,10 +512,17 @@ document.addEventListener('keydown', event=>{
     }catch(e){ busesMsg='Live MTC buses unavailable right now'; renderStatusBar(); }
   }
 
+  function syncLiveBtnLabels(){
+    const ta = document.documentElement.lang === 'ta' || window._asterCivicLang === 'ta';
+    if(trafficBtn)trafficBtn.textContent=trafficOn?(ta?'🚦 நேரடி நெரிசல்: இயக்கு':'🚦 Live traffic: On'):(ta?'🚦 நேரடி நெரிசல்':'🚦 Live traffic');
+    if(busesBtn)busesBtn.textContent=busesOn?(ta?'🚌 நேரடி பேருந்துகள்: இயக்கு':'🚌 Live buses: On'):(ta?'🚌 நேரடி பேருந்துகள்':'🚌 Live buses');
+  }
+  window.__asterSyncLiveBtns = syncLiveBtnLabels;
+
   function toggleTraffic(){
     trafficOn=!trafficOn;
     trafficBtn.setAttribute('aria-pressed',String(trafficOn));
-    trafficBtn.textContent=trafficOn?'🚦 Live traffic: On':'🚦 Live traffic';
+    syncLiveBtnLabels();
     if(trafficOn){ trafficMsg='Loading live traffic…'; renderStatusBar(); refreshTraffic(); trafficTimer=setInterval(refreshTraffic,TRAFFIC_POLL_MS); }
     else{ clearInterval(trafficTimer); const m=getMap(); if(m&&trafficLayer)m.removeLayer(trafficLayer); trafficMsg=''; topBottlenecks=[]; renderStatusBar(); }
   }
@@ -521,7 +530,7 @@ document.addEventListener('keydown', event=>{
   function toggleBuses(){
     busesOn=!busesOn;
     busesBtn.setAttribute('aria-pressed',String(busesOn));
-    busesBtn.textContent=busesOn?'🚌 Live buses: On':'🚌 Live buses';
+    syncLiveBtnLabels();
     if(busFilterEl){
       busFilterEl.hidden=!busesOn;
       busFilterEl.style.display=busesOn?'':'none';
