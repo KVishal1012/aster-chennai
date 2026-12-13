@@ -188,8 +188,13 @@ class PublicBuildTests(unittest.TestCase):
             localities_out = json.loads((dist_dir / "data-public" / "localities.json").read_text(encoding="utf-8"))
             self.assertEqual(localities_out["schema_version"], "aster-localities/v1")
             self.assertEqual(localities_out["city_id"], "in-tn-chennai")
-            self.assertGreaterEqual(len(localities_out["localities"]), 25)
-            self.assertTrue(all(loc.get("ward_no") is not None for loc in localities_out["localities"]))
+            self.assertGreaterEqual(len(localities_out["localities"]), 50)
+            gcc_locs = [loc for loc in localities_out["localities"] if not loc.get("local_body_id")]
+            outer_locs = [loc for loc in localities_out["localities"] if loc.get("local_body_id")]
+            self.assertGreaterEqual(len(gcc_locs), 25)
+            self.assertGreaterEqual(len(outer_locs), 25)
+            self.assertTrue(all(loc.get("ward_no") is not None for loc in gcc_locs))
+            self.assertTrue(all(loc.get("ward_no") is None for loc in outer_locs))
 
             receipts_out = json.loads((dist_dir / "data-public" / "receipts.json").read_text(encoding="utf-8"))
             self.assertEqual(
@@ -258,8 +263,8 @@ class PublicBuildTests(unittest.TestCase):
             self.assertTrue(loc["name_local"])
             self.assertIn(loc["kind"], {"neighbourhood", "transit_hub"})
             lon, lat = loc["center_wgs84"]
-            self.assertTrue(79.95 <= float(lon) <= 80.35)
-            self.assertTrue(12.75 <= float(lat) <= 13.30)
+            self.assertTrue(79.65 <= float(lon) <= 80.36)
+            self.assertTrue(12.60 <= float(lat) <= 13.56)
 
     def test_public_build_integrates_active_cmrl_official_supplement(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

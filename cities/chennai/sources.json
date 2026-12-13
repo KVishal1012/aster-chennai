@@ -140,6 +140,24 @@
         "Enforced lifecycle='planned_under_construction' and exclude_from_operating_metrics=True across all GTFS and spatial screening pipelines",
         "Emitted in Public strictly as an opt-in planned overlay (planned_metro.json), never merged into operating transit coverage metrics"
       ]
+    },
+    {
+      "source_key": "osm_chennai_metro_boundaries",
+      "name": "OpenStreetMap Chennai Metro Region Sub-District Boundaries (admin_level=6)",
+      "domain": "boundaries",
+      "scope": "11 OSM admin_level=6 local bodies & sub-districts beyond GCC (Tambaram, Pallavaram, Avadi, Poonamallee, Kundrathur, Thiruporur, Chengalpattu, Sriperumbudur, Thiruvallur, Ponneri, Gummidipoondi)",
+      "edition_target": "public",
+      "status": "qualified",
+      "candidate_urls": [
+        "https://nominatim.openstreetmap.org/lookup"
+      ],
+      "licence": "ODbL-1.0 (© OpenStreetMap contributors)",
+      "verified_sha256": "f97616f3c2c9bbd4aa0fef4abbb800c1f501f42829f4a82a878031e0f53e69a8",
+      "open_gates": [],
+      "closed_gates": [
+        "Pinned SHA-256 of raw OSM Nominatim lookup GeoJSON (170,081 bytes, 11 sub-district relations)",
+        "Subtracted 200 GCC wards and sequential inter-polygon overlaps in EPSG:32644 (0 overlap, 3,438.45 km² outer metro coverage)"
+      ]
     }
   ]
 }

@@ -63,6 +63,13 @@ export const CHENNAI_QUICK_HUBS = [
   { id: "cmbt", label: "Koyambedu", labelTa: "கோயம்பேடு", lat: 13.0694, lon: 80.2059 },
   { id: "annanagar", label: "Anna Nagar", labelTa: "அண்ணா நகர்", lat: 13.0850, lon: 80.2101 },
   { id: "omr", label: "OMR Sholinganallur", labelTa: "சோழிங்கநல்லூர்", lat: 12.9010, lon: 80.2279 },
+  { id: "tambaram", label: "Tambaram", labelTa: "தாம்பரம்", lat: 12.9277, lon: 80.1191 },
+  { id: "pallavaram", label: "Pallavaram", labelTa: "பல்லாவரம்", lat: 12.9675, lon: 80.1455 },
+  { id: "avadi", label: "Avadi", labelTa: "ஆவடி", lat: 13.1155, lon: 80.1000 },
+  { id: "poonamallee", label: "Poonamallee", labelTa: "பூந்தமல்லி", lat: 13.0509, lon: 80.0937 },
+  { id: "kilambakkam", label: "Kilambakkam", labelTa: "கிளாம்பாக்கம்", lat: 12.8731, lon: 80.0795 },
+  { id: "siruseri", label: "Siruseri", labelTa: "சிறுசேரி", lat: 12.8260, lon: 80.2255 },
+  { id: "chengalpattu", label: "Chengalpattu", labelTa: "செங்கல்பட்டு", lat: 12.6970, lon: 79.9770 },
 ];
 
 export function initCommuteMode(bridge) {

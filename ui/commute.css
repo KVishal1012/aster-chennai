@@ -105,6 +105,15 @@ body.mode-commute .map-tools .layers-content {
   max-width: min(320px, calc(100vw - 32px));
 }
 
+@media (min-width: 861px) {
+  body.mode-commute #liveTrafficStatus {
+    left: 12px !important;
+    right: auto !important;
+    bottom: 14px !important;
+    max-width: min(560px, calc(100% - 76px)) !important;
+  }
+}
+
 .commute-drawer {
   grid-column: 1;
   grid-row: 1;
@@ -1534,7 +1543,7 @@ html[lang="ta"] .commute-mode-filters button {
     flex-direction: column !important;
     align-items: stretch !important;
     width: auto !important;
-    max-width: 150px !important;
+    max-width: min(176px, calc(100vw - 16px)) !important;
     padding: 5px !important;
     gap: 4px !important;
     border-radius: 12px !important;
@@ -1545,12 +1554,20 @@ html[lang="ta"] .commute-mode-filters button {
     min-height: 34px;
     padding: 4px 8px !important;
     font-size: 11px !important;
-    white-space: nowrap;
+    white-space: normal;
+    line-height: 1.2;
+    text-align: center;
+  }
+
+  html[lang="ta"] body.mode-commute .map-tools button,
+  html[lang="ta"] body.mode-commute .map-tools summary {
+    font-size: 10.5px !important;
   }
 
   body.mode-commute .map-tools input[type="search"],
   body.mode-commute .map-tools input[type="text"] {
-    width: 126px !important;
+    width: 100% !important;
+    max-width: 156px !important;
     font-size: 11px !important;
     min-height: 32px;
   }

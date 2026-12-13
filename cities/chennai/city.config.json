@@ -14,6 +14,7 @@
   "extent": {
     "gcc_bbox_wgs84": [80.13, 12.88, 80.33, 13.23],
     "cma_bbox_wgs84": [79.95, 12.75, 80.35, 13.30],
+    "metro_region_bbox_wgs84": [79.65, 12.60, 80.36, 13.56],
     "default_center_wgs84": [80.2707, 13.0827],
     "default_zoom": 11.2
   },
@@ -33,21 +34,28 @@
       "name": "Tambaram City Municipal Corporation",
       "short_name": "Tambaram",
       "admin_unit_label": "Ward",
-      "integration_status": "planned"
+      "integration_status": "stage_2_hybrid"
     },
     {
       "jurisdiction_id": "in-tn-avadi",
       "name": "Avadi City Municipal Corporation",
       "short_name": "Avadi",
       "admin_unit_label": "Ward",
-      "integration_status": "planned"
+      "integration_status": "stage_2_hybrid"
     },
     {
       "jurisdiction_id": "in-tn-cma-other",
       "name": "Rest of Chennai Metropolitan Area",
       "short_name": "CMA Outer",
       "admin_unit_label": "Local Body",
-      "integration_status": "planned"
+      "integration_status": "stage_2_hybrid"
+    },
+    {
+      "jurisdiction_id": "in-tn-metro-outer",
+      "name": "Extended Chennai Metro Corridors",
+      "short_name": "Extended Metro",
+      "admin_unit_label": "Sub-District",
+      "integration_status": "stage_2_hybrid"
     }
   ],
   "transit_operators": [

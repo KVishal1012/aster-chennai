@@ -211,6 +211,276 @@
       "name_local": "கோட்டூர்புரம்",
       "kind": "neighbourhood",
       "center_wgs84": [80.2422, 13.0184]
+    },
+    {
+      "locality_id": "tambaram",
+      "name": "Tambaram",
+      "name_local": "தாம்பரம்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.1191, 12.9277],
+      "jurisdiction_id": "in-tn-tambaram",
+      "local_body_id": "tambaram"
+    },
+    {
+      "locality_id": "pallavaram",
+      "name": "Pallavaram",
+      "name_local": "பல்லாவரம்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.1455, 12.9675],
+      "jurisdiction_id": "in-tn-tambaram",
+      "local_body_id": "pallavaram"
+    },
+    {
+      "locality_id": "chromepet",
+      "name": "Chromepet",
+      "name_local": "குரோம்பேட்டை",
+      "kind": "transit_hub",
+      "center_wgs84": [80.1461, 12.9615],
+      "jurisdiction_id": "in-tn-tambaram",
+      "local_body_id": "pallavaram"
+    },
+    {
+      "locality_id": "pammal",
+      "name": "Pammal",
+      "name_local": "பம்மல்",
+      "kind": "neighbourhood",
+      "center_wgs84": [80.1325, 12.9749],
+      "jurisdiction_id": "in-tn-tambaram",
+      "local_body_id": "pallavaram"
+    },
+    {
+      "locality_id": "medavakkam",
+      "name": "Medavakkam",
+      "name_local": "மேடவாக்கம்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.1838, 12.9203],
+      "jurisdiction_id": "in-tn-tambaram",
+      "local_body_id": "tambaram"
+    },
+    {
+      "locality_id": "perungalathur",
+      "name": "Perungalathur",
+      "name_local": "பெருங்களத்தூர்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.0923, 12.9009],
+      "jurisdiction_id": "in-tn-tambaram",
+      "local_body_id": "tambaram"
+    },
+    {
+      "locality_id": "vandalur",
+      "name": "Vandalur",
+      "name_local": "வண்டலூர்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.0863, 12.8935],
+      "jurisdiction_id": "in-tn-tambaram",
+      "local_body_id": "tambaram"
+    },
+    {
+      "locality_id": "kilambakkam",
+      "name": "Kilambakkam KCBT",
+      "name_local": "கிளாம்பாக்கம்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.0795, 12.8731],
+      "jurisdiction_id": "in-tn-metro-outer",
+      "local_body_id": "chengalpattu"
+    },
+    {
+      "locality_id": "guduvanchery",
+      "name": "Guduvanchery",
+      "name_local": "கூடுவாஞ்சேரி",
+      "kind": "transit_hub",
+      "center_wgs84": [80.0678, 12.8456],
+      "jurisdiction_id": "in-tn-metro-outer",
+      "local_body_id": "chengalpattu"
+    },
+    {
+      "locality_id": "maraimalai-nagar",
+      "name": "Maraimalai Nagar",
+      "name_local": "மறைமலை நகர்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.0326, 12.7910],
+      "jurisdiction_id": "in-tn-metro-outer",
+      "local_body_id": "chengalpattu"
+    },
+    {
+      "locality_id": "chengalpattu",
+      "name": "Chengalpattu",
+      "name_local": "செங்கல்பட்டு",
+      "kind": "transit_hub",
+      "center_wgs84": [79.9770, 12.6970],
+      "jurisdiction_id": "in-tn-metro-outer",
+      "local_body_id": "chengalpattu"
+    },
+    {
+      "locality_id": "navalur",
+      "name": "Navalur",
+      "name_local": "நாவலூர்",
+      "kind": "neighbourhood",
+      "center_wgs84": [80.2264, 12.8447],
+      "jurisdiction_id": "in-tn-metro-outer",
+      "local_body_id": "thiruporur"
+    },
+    {
+      "locality_id": "siruseri-sipcot",
+      "name": "Siruseri SIPCOT",
+      "name_local": "சிறுசேரி",
+      "kind": "transit_hub",
+      "center_wgs84": [80.2255, 12.8260],
+      "jurisdiction_id": "in-tn-metro-outer",
+      "local_body_id": "thiruporur"
+    },
+    {
+      "locality_id": "kelambakkam",
+      "name": "Kelambakkam",
+      "name_local": "கேளம்பாக்கம்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.2226, 12.7938],
+      "jurisdiction_id": "in-tn-metro-outer",
+      "local_body_id": "thiruporur"
+    },
+    {
+      "locality_id": "kovalam",
+      "name": "Kovalam",
+      "name_local": "கோவளம்",
+      "kind": "neighbourhood",
+      "center_wgs84": [80.2492, 12.7870],
+      "jurisdiction_id": "in-tn-metro-outer",
+      "local_body_id": "thiruporur"
+    },
+    {
+      "locality_id": "thiruporur",
+      "name": "Thiruporur",
+      "name_local": "திருப்போரூர்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.1875, 12.7219],
+      "jurisdiction_id": "in-tn-metro-outer",
+      "local_body_id": "thiruporur"
+    },
+    {
+      "locality_id": "mamallapuram",
+      "name": "Mamallapuram",
+      "name_local": "மாமல்லபுரம்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.1940, 12.6174],
+      "jurisdiction_id": "in-tn-metro-outer",
+      "local_body_id": "thiruporur"
+    },
+    {
+      "locality_id": "avadi",
+      "name": "Avadi",
+      "name_local": "ஆவடி",
+      "kind": "transit_hub",
+      "center_wgs84": [80.1000, 13.1155],
+      "jurisdiction_id": "in-tn-avadi",
+      "local_body_id": "avadi"
+    },
+    {
+      "locality_id": "pattabiram",
+      "name": "Pattabiram",
+      "name_local": "பட்டாபிராம்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.0649, 13.1209],
+      "jurisdiction_id": "in-tn-avadi",
+      "local_body_id": "avadi"
+    },
+    {
+      "locality_id": "poonamallee",
+      "name": "Poonamallee",
+      "name_local": "பூந்தமல்லி",
+      "kind": "transit_hub",
+      "center_wgs84": [80.0937, 13.0509],
+      "jurisdiction_id": "in-tn-cma-other",
+      "local_body_id": "poonamallee"
+    },
+    {
+      "locality_id": "kundrathur",
+      "name": "Kundrathur",
+      "name_local": "குன்றத்தூர்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.0998, 13.0037],
+      "jurisdiction_id": "in-tn-cma-other",
+      "local_body_id": "kundrathur"
+    },
+    {
+      "locality_id": "mangadu",
+      "name": "Mangadu",
+      "name_local": "மாங்காடு",
+      "kind": "neighbourhood",
+      "center_wgs84": [80.1155, 13.0355],
+      "jurisdiction_id": "in-tn-cma-other",
+      "local_body_id": "kundrathur"
+    },
+    {
+      "locality_id": "thiruverkadu",
+      "name": "Thiruverkadu",
+      "name_local": "திருவேற்காடு",
+      "kind": "neighbourhood",
+      "center_wgs84": [80.1238, 13.0698],
+      "jurisdiction_id": "in-tn-cma-other",
+      "local_body_id": "poonamallee"
+    },
+    {
+      "locality_id": "sriperumbudur",
+      "name": "Sriperumbudur",
+      "name_local": "ஸ்ரீபெரும்புதூர்",
+      "kind": "transit_hub",
+      "center_wgs84": [79.9485, 12.9675],
+      "jurisdiction_id": "in-tn-metro-outer",
+      "local_body_id": "sriperumbudur"
+    },
+    {
+      "locality_id": "thiruvallur",
+      "name": "Thiruvallur",
+      "name_local": "திருவள்ளூர்",
+      "kind": "transit_hub",
+      "center_wgs84": [79.9082, 13.1405],
+      "jurisdiction_id": "in-tn-metro-outer",
+      "local_body_id": "thiruvallur"
+    },
+    {
+      "locality_id": "red-hills",
+      "name": "Red Hills",
+      "name_local": "செங்குன்றம்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.1876, 13.1892],
+      "jurisdiction_id": "in-tn-metro-outer",
+      "local_body_id": "ponneri"
+    },
+    {
+      "locality_id": "minjur",
+      "name": "Minjur",
+      "name_local": "மீஞ்சூர்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.2684, 13.2647],
+      "jurisdiction_id": "in-tn-metro-outer",
+      "local_body_id": "ponneri"
+    },
+    {
+      "locality_id": "ennore",
+      "name": "Ennore",
+      "name_local": "எண்ணூர்",
+      "kind": "transit_hub",
+      "center_wgs84": [80.3209, 13.2157],
+      "jurisdiction_id": "in-tn-metro-outer",
+      "local_body_id": "ponneri"
+    },
+    {
+      "locality_id": "ponneri",
+      "name": "Ponneri",
+      "name_local": "பொன்னேரி",
+      "kind": "transit_hub",
+      "center_wgs84": [80.1889, 13.3318],
+      "jurisdiction_id": "in-tn-metro-outer",
+      "local_body_id": "ponneri"
+    },
+    {
+      "locality_id": "gummidipoondi",
+      "name": "Gummidipoondi",
+      "name_local": "கும்மிடிப்பூண்டி",
+      "kind": "transit_hub",
+      "center_wgs84": [80.1272, 13.4080],
+      "jurisdiction_id": "in-tn-metro-outer",
+      "local_body_id": "gummidipoondi"
     }
   ]
 }

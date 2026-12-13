@@ -701,3 +701,49 @@ header.app-header {
   .public-filter-row { flex-direction: column; }
   .public-filter-row select { width: 100%; }
 }
+
+/* Chennai Metro Region Expansion: Scope Switcher & Outer Local Body Styling */
+.region-scope-switch {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  margin-bottom: 10px;
+}
+.region-scope-switch button {
+  text-align: center;
+  padding: 6px 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.outer-body-card {
+  border-style: solid;
+  border-top-style: dashed;
+  border-right-style: dashed;
+  border-bottom-style: dashed;
+}
+.ring-badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(14, 165, 233, 0.14);
+  color: #38bdf8;
+}
+.ring-badge.extended-metro {
+  border-color: rgba(245, 158, 11, 0.4);
+  background: rgba(245, 158, 11, 0.14);
+  color: #fbbf24;
+}
+:root[data-theme="light"] .ring-badge {
+  color: #0369a1;
+  border-color: rgba(3, 105, 161, 0.35);
+  background: rgba(2, 132, 199, 0.1);
+}
+:root[data-theme="light"] .ring-badge.extended-metro {
+  color: #92400e;
+  border-color: rgba(146, 64, 14, 0.35);
+  background: rgba(217, 119, 6, 0.12);
+}

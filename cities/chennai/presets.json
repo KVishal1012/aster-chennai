@@ -41,6 +41,42 @@
       "center_wgs84": [80.156, 13.081],
       "radius_m": 800,
       "focus_question": "Western suburban rail + MTC surface connectivity across industrial and residential wards."
+    },
+    {
+      "preset_id": "south-tambaram-kilambakkam",
+      "label": "South Metro · Tambaram – Kilambakkam (KCBT)",
+      "label_local": "தெற்கு மெட்ரோ · தாம்பரம்–கிளாம்பாக்கம்",
+      "center_wgs84": [80.118, 12.905],
+      "radius_m": 1600,
+      "region": "metro",
+      "focus_question": "GST Road southern bus terminus (KCBT), Tambaram–Chengalpattu suburban rail spine, and feeder gap."
+    },
+    {
+      "preset_id": "omr-siruseri-kelambakkam",
+      "label": "OMR South · Siruseri – Kelambakkam",
+      "label_local": "OMR தெற்கு · சிறுசேரி–கேளம்பாக்கம்",
+      "center_wgs84": [80.221, 12.823],
+      "radius_m": 1600,
+      "region": "metro",
+      "focus_question": "IT Park & residential growth outside GCC reliant on OMR bus trunk routes ahead of Metro Phase 2."
+    },
+    {
+      "preset_id": "west-avadi-poonamallee",
+      "label": "West Metro · Avadi – Poonamallee",
+      "label_local": "மேற்கு மெட்ரோ · ஆவடி–பூந்தமல்லி",
+      "center_wgs84": [80.097, 13.080],
+      "radius_m": 1600,
+      "region": "metro",
+      "focus_question": "Western suburban rail corridor vs. Poonamallee / Kundrathur outer bus coverage."
+    },
+    {
+      "preset_id": "north-redhills-minjur",
+      "label": "North Metro · Red Hills – Minjur",
+      "label_local": "வடக்கு மெட்ரோ · செங்குன்றம்–மீஞ்சூர்",
+      "center_wgs84": [80.210, 13.220],
+      "radius_m": 1600,
+      "region": "metro",
+      "focus_question": "Northern freight-residential belt linking Ennore, Red Hills, Ponneri, and North Suburban rail."
     }
   ]
 }

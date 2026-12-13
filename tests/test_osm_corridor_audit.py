@@ -198,7 +198,8 @@ class OsmCorridorAuditTests(unittest.TestCase):
             self.assertFalse(res["db_persisted"])
 
             rows = res["results"]
-            self.assertEqual(len(rows), 10)  # 5 presets * 2 radii (400, 800)
+            expected_rows = len(json.loads(PRESETS_PATH.read_text(encoding="utf-8"))["presets"]) * 2
+            self.assertEqual(len(rows), expected_rows)
 
             required_fields = {
                 "preset_id",
@@ -292,7 +293,8 @@ class OsmCorridorAuditTests(unittest.TestCase):
             finally:
                 con.close()
 
-            self.assertEqual(len(db_rows), 10)
+            expected_rows = len(json.loads(PRESETS_PATH.read_text(encoding="utf-8"))["presets"]) * 2
+            self.assertEqual(len(db_rows), expected_rows)
             for (
                 preset_id,
                 label,
@@ -421,7 +423,8 @@ class OsmCorridorAuditTests(unittest.TestCase):
 
             cli_payload = json.loads(out_buf.getvalue())
             self.assertEqual(cli_payload["attribution"], OSM_ODBL_ATTRIBUTION)
-            self.assertEqual(len(cli_payload["results"]), 10)
+            expected_rows = len(json.loads(PRESETS_PATH.read_text(encoding="utf-8"))["presets"]) * 2
+            self.assertEqual(len(cli_payload["results"]), expected_rows)
             self.assertTrue(cli_payload["db_persisted"])
 
             # 5) Also verify acquire_osm_context.fetch_overpass_streets_geojson delegates to fetch_overpass_bbox

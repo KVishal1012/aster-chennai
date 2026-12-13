@@ -179,7 +179,8 @@ class OsmViewerPanelTests(unittest.TestCase):
             status, _, body = _call_handler(handler_cls, "/api/osm-walkshed-audit")
             self.assertEqual(status, 200)
             rows = json.loads(body)
-            self.assertEqual(len(rows), 10)
+            expected_count = len(json.loads(PRESETS_PATH.read_text(encoding="utf-8"))["presets"]) * 2
+            self.assertEqual(len(rows), expected_count)
             expected_order = sorted(
                 (r["preset_id"], r["radius_m"]) for r in rows
             )

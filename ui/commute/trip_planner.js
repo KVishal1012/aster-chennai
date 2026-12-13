@@ -47,6 +47,34 @@ export const POPULAR_CHENNAI_TRIPS = [
     from: { label: "Adyar", labelTa: "அடையாறு", lat: 13.0012, lon: 80.2565 },
     to: { label: "Chennai Central", labelTa: "சென்ட்ரல்", lat: 13.0827, lon: 80.2707 },
   },
+  {
+    id: "tambaram-central",
+    label: "Tambaram → Central",
+    labelTa: "தாம்பரம் → சென்ட்ரல்",
+    from: { label: "Tambaram", labelTa: "தாம்பரம்", lat: 12.9277, lon: 80.1191 },
+    to: { label: "Chennai Central", labelTa: "சென்ட்ரல்", lat: 13.0827, lon: 80.2707 },
+  },
+  {
+    id: "avadi-tnagar",
+    label: "Avadi → T. Nagar",
+    labelTa: "ஆவடி → தி. நகர்",
+    from: { label: "Avadi", labelTa: "ஆவடி", lat: 13.1155, lon: 80.1000 },
+    to: { label: "T. Nagar", labelTa: "தி. நகர்", lat: 13.0418, lon: 80.2341 },
+  },
+  {
+    id: "kilambakkam-guindy",
+    label: "Kilambakkam → Guindy",
+    labelTa: "கிளாம்பாக்கம் → கிண்டி",
+    from: { label: "Kilambakkam KCBT", labelTa: "கிளாம்பாக்கம்", lat: 12.8731, lon: 80.0795 },
+    to: { label: "Guindy", labelTa: "கிண்டி", lat: 13.0067, lon: 80.2206 },
+  },
+  {
+    id: "siruseri-velachery",
+    label: "Siruseri → Velachery",
+    labelTa: "சிறுசேரி → வேளச்சேரி",
+    from: { label: "Siruseri SIPCOT", labelTa: "சிறுசேரி", lat: 12.8260, lon: 80.2255 },
+    to: { label: "Velachery", labelTa: "வேளச்சேரி", lat: 12.9791, lon: 80.2209 },
+  },
 ];
 
 function resolveOrderedStops(route, stopsById) {
