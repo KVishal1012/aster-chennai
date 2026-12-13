@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-12T18:44:36Z",
+  "updated_utc": "2026-12-13T18:11:41Z",
   "summary": {
-    "snapshot_count": 10,
+    "snapshot_count": 11,
     "days_covered": 7,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-13 00:14 IST",
+    "last_ist": "2026-12-13 23:41 IST",
     "avg_city_median_kmph": 24.8,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 17.5,
     "weekday_median_kmph": 24.7,
-    "weekend_median_kmph": 24.9,
-    "recurring_bottlenecks_count": 12,
+    "weekend_median_kmph": 25.0,
+    "recurring_bottlenecks_count": 13,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -72,11 +72,11 @@
       {
         "date": "2026-12-13",
         "is_weekend": true,
-        "snapshots": 1,
-        "median_kmph": 24.3,
+        "snapshots": 2,
+        "median_kmph": 24.9,
         "am_kmph": null,
         "pm_kmph": null,
-        "avg_buses": 432
+        "avg_buses": 437
       }
     ],
     "chronic_bottlenecks": [
@@ -90,6 +90,17 @@
         "avg_slowdown_pct": 80,
         "lat": 13.06153,
         "lon": 80.16541
+      },
+      {
+        "id": "chennai:4426a0fbed|stn_42ab325574",
+        "from_stop": "Maduravoyal Market",
+        "to_stop": "Vanagaram",
+        "appearances": 3,
+        "avg_speed_kmph": 5.2,
+        "avg_typical_kmph": 7.4,
+        "avg_slowdown_pct": 72,
+        "lat": 13.06133,
+        "lon": 80.16495
       },
       {
         "id": "chennai:30e602ca02|a439f2a5dd",
@@ -158,17 +169,6 @@
         "lon": 80.25542
       },
       {
-        "id": "chennai:4426a0fbed|stn_42ab325574",
-        "from_stop": "Maduravoyal Market",
-        "to_stop": "Vanagaram",
-        "appearances": 2,
-        "avg_speed_kmph": 5.8,
-        "avg_typical_kmph": null,
-        "avg_slowdown_pct": 66,
-        "lat": 13.06133,
-        "lon": 80.16495
-      },
-      {
         "id": "chennai:442e08ec4b|631428b3f4",
         "from_stop": "Sholinganallur Accenture",
         "to_stop": "P U Office Sholinganallur",
@@ -189,6 +189,17 @@
         "avg_slowdown_pct": 62,
         "lat": 12.90412,
         "lon": 80.22816
+      },
+      {
+        "id": "chennai:067e09b5ba|c312bc3de6",
+        "from_stop": "Ambattur O T Bus Terminus",
+        "to_stop": "Ambattur O.T.",
+        "appearances": 2,
+        "avg_speed_kmph": 18.5,
+        "avg_typical_kmph": 24.1,
+        "avg_slowdown_pct": 34,
+        "lat": 13.12064,
+        "lon": 80.14897
       },
       {
         "id": "chennai:f4a7a3dce6|6ac1931ad3",
@@ -233,17 +244,6 @@
         "avg_slowdown_pct": 91,
         "lat": 12.95163,
         "lon": 80.17313
-      },
-      {
-        "id": "chennai:8a388e47b1|58401f37a3",
-        "from_stop": "M.G.R. Koyambedu",
-        "to_stop": "Koyambedu P.S.",
-        "appearances": 1,
-        "avg_speed_kmph": 3.8,
-        "avg_typical_kmph": 24.2,
-        "avg_slowdown_pct": 90,
-        "lat": 13.07097,
-        "lon": 80.20162
       }
     ]
   },
@@ -2364,6 +2364,240 @@
           "buses_hr": 3,
           "lat": 12.83961,
           "lon": 80.22764
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-13T18:00Z",
+      "captured_utc": "2026-12-13T18:11:41Z",
+      "captured_ist": "2026-12-13 23:41 IST",
+      "ist_date": "2026-12-13",
+      "ist_hour": 23,
+      "peak_period": "late_eve",
+      "city_median_kmph": 25.5,
+      "live_buses_total": 442,
+      "live_buses_on_route": 93,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:4426a0fbed|stn_42ab325574",
+          "from_stop": "Maduravoyal Market",
+          "to_stop": "Vanagaram",
+          "speed_now": 4.0,
+          "speed_typical": 7.4,
+          "congestion": 0.83,
+          "buses_hr": 7,
+          "lat": 13.06133,
+          "lon": 80.16495
+        },
+        {
+          "id": "chennai:bce7310945|07da897207",
+          "from_stop": "Palakka Company",
+          "to_stop": "Palakka Company",
+          "speed_now": 8.2,
+          "speed_typical": null,
+          "congestion": 0.77,
+          "buses_hr": 3,
+          "lat": 12.8552,
+          "lon": 80.06846
+        },
+        {
+          "id": "chennai:337be4d7c1|08dcbe1779",
+          "from_stop": "Urapakkam Tea Shop",
+          "to_stop": "Urappakam",
+          "speed_now": 7.0,
+          "speed_typical": 34.9,
+          "congestion": 0.76,
+          "buses_hr": 7,
+          "lat": 12.86687,
+          "lon": 80.07521
+        },
+        {
+          "id": "chennai:07da897207|337be4d7c1",
+          "from_stop": "Palakka Company",
+          "to_stop": "Urapakkam Tea Shop",
+          "speed_now": 7.9,
+          "speed_typical": null,
+          "congestion": 0.75,
+          "buses_hr": 4,
+          "lat": 12.86095,
+          "lon": 80.07275
+        },
+        {
+          "id": "chennai:337be4d7c1|f99989ebb0",
+          "from_stop": "Urapakkam Tea Shop",
+          "to_stop": "Urappakam",
+          "speed_now": 7.8,
+          "speed_typical": 32.9,
+          "congestion": 0.74,
+          "buses_hr": 7,
+          "lat": 12.86555,
+          "lon": 80.07476
+        },
+        {
+          "id": "chennai:bce7310945|5d681d9213",
+          "from_stop": "Palakka Company",
+          "to_stop": "Palakka Company",
+          "speed_now": 10.2,
+          "speed_typical": 38.3,
+          "congestion": 0.73,
+          "buses_hr": 14,
+          "lat": 12.8552,
+          "lon": 80.06846
+        },
+        {
+          "id": "chennai:CHNS04433|faae6b847e",
+          "from_stop": "Urapakkam Tea Shop",
+          "to_stop": "Vandalur Zoo",
+          "speed_now": 8.9,
+          "speed_typical": 13.1,
+          "congestion": 0.73,
+          "buses_hr": 39,
+          "lat": 12.87544,
+          "lon": 80.07845
+        },
+        {
+          "id": "chennai:5d681d9213|337be4d7c1",
+          "from_stop": "Palakka Company",
+          "to_stop": "Urapakkam Tea Shop",
+          "speed_now": 9.2,
+          "speed_typical": 39.3,
+          "congestion": 0.73,
+          "buses_hr": 3,
+          "lat": 12.86116,
+          "lon": 80.07288
+        },
+        {
+          "id": "chennai:79c063aa1a|214c7e589a",
+          "from_stop": "Guindy Railway Station",
+          "to_stop": "Guindy M K N Salai",
+          "speed_now": 8.2,
+          "speed_typical": 31.8,
+          "congestion": 0.71,
+          "buses_hr": 3,
+          "lat": 13.00434,
+          "lon": 80.21219
+        },
+        {
+          "id": "chennai:f99989ebb0|60eae26809",
+          "from_stop": "Urappakam",
+          "to_stop": "KCBT - Kilambakkam",
+          "speed_now": 10.0,
+          "speed_typical": 36.6,
+          "congestion": 0.7,
+          "buses_hr": 7,
+          "lat": 12.87401,
+          "lon": 80.07786
+        },
+        {
+          "id": "chennai:5d681d9213|CHNS04433",
+          "from_stop": "Palakka Company",
+          "to_stop": "Urapakkam Tea Shop",
+          "speed_now": 10.6,
+          "speed_typical": 20.3,
+          "congestion": 0.68,
+          "buses_hr": 12,
+          "lat": 12.86095,
+          "lon": 80.07275
+        },
+        {
+          "id": "chennai:10f0539874|00b3d58422",
+          "from_stop": "Sunguvarchattram Thirumangalam",
+          "to_stop": "Mambakkam SIPCOT",
+          "speed_now": 11.4,
+          "speed_typical": 12.9,
+          "congestion": 0.65,
+          "buses_hr": 8,
+          "lat": 12.93163,
+          "lon": 79.89724
+        },
+        {
+          "id": "chennai:c312bc3de6|e1d06b1f90",
+          "from_stop": "Ambattur O.T.",
+          "to_stop": "Thirumullaivoyal Stedford Hospital",
+          "speed_now": 9.7,
+          "speed_typical": 24.1,
+          "congestion": 0.64,
+          "buses_hr": 3,
+          "lat": 13.12374,
+          "lon": 80.14476
+        },
+        {
+          "id": "chennai:067e09b5ba|c312bc3de6",
+          "from_stop": "Ambattur O T Bus Terminus",
+          "to_stop": "Ambattur O.T.",
+          "speed_now": 9.7,
+          "speed_typical": 24.1,
+          "congestion": 0.64,
+          "buses_hr": 3,
+          "lat": 13.12064,
+          "lon": 80.14897
+        },
+        {
+          "id": "chennai:08dcbe1779|60eae26809",
+          "from_stop": "Urappakam",
+          "to_stop": "KCBT - Kilambakkam",
+          "speed_now": 11.6,
+          "speed_typical": 31.9,
+          "congestion": 0.64,
+          "buses_hr": 4,
+          "lat": 12.87401,
+          "lon": 80.07786
+        },
+        {
+          "id": "chennai:bf54c9a4fc|803f0cb4b6",
+          "from_stop": "Stop",
+          "to_stop": "Vadamangalam Road Junction",
+          "speed_now": 11.8,
+          "speed_typical": 23.8,
+          "congestion": 0.63,
+          "buses_hr": 14,
+          "lat": 12.9456,
+          "lon": 79.92273
+        },
+        {
+          "id": "chennai:337be4d7c1|60eae26809",
+          "from_stop": "Urapakkam Tea Shop",
+          "to_stop": "KCBT - Kilambakkam",
+          "speed_now": 13.4,
+          "speed_typical": 34.4,
+          "congestion": 0.61,
+          "buses_hr": 4,
+          "lat": 12.87333,
+          "lon": 80.07779
+        },
+        {
+          "id": "chennai:prm_157832ae75|prm_ac6ce1f281",
+          "from_stop": "Tambaram West Bus Stand",
+          "to_stop": "Irumbuliyur",
+          "speed_now": 12.1,
+          "speed_typical": 26.6,
+          "congestion": 0.61,
+          "buses_hr": 9,
+          "lat": 12.92109,
+          "lon": 80.11233
+        },
+        {
+          "id": "chennai:00b3d58422|bf54c9a4fc",
+          "from_stop": "Mambakkam SIPCOT",
+          "to_stop": "Stop",
+          "speed_now": 11.9,
+          "speed_typical": 12.9,
+          "congestion": 0.59,
+          "buses_hr": 14,
+          "lat": 12.93406,
+          "lon": 79.90888
+        },
+        {
+          "id": "chennai:ea06e2e95f|20ab361cd0",
+          "from_stop": "Stop",
+          "to_stop": "Thadandar Nagar",
+          "speed_now": 10.5,
+          "speed_typical": 22.0,
+          "congestion": 0.56,
+          "buses_hr": 3,
+          "lat": 13.02373,
+          "lon": 80.2277
         }
       ]
     }
