@@ -245,15 +245,15 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="Arugil (அருகில்) — Explore walk-access scores, live MTC bus positions, traffic bottlenecks, and GTFS timetables across all 200 Greater Chennai Corporation wards. Powered by ASTER." />
+  <meta name="description" content="Arugil (அருகில்) — Explore walk-access scores, live MTC bus positions, traffic bottlenecks, and multi-modal trip planning across Chennai Metro Region (200 GCC wards + 11 outer municipalities). Powered by ASTER." />
   <meta name="theme-color" content="#0f172a" />
   <meta property="og:title" content="Arugil (அருகில்) · {display_name} ({display_name_local}) Transit Nearby" />
-  <meta property="og:description" content="200-ward transit walk-access audit, live road-calibrated MTC buses, and civic advocacy explorer for Chennai (Powered by ASTER)." />
+  <meta property="og:description" content="Chennai Metro Region (200 GCC wards + 11 outer municipalities) walk-access audit, live road-calibrated MTC buses, and multi-modal trip explorer. Powered by ASTER." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="__OG_IMAGE_URL__" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Arugil (அருகில்) Chennai — 200-Ward Transit Walk-Access Map &amp; Live MTC Bus Explorer" />
+  <meta property="og:image:alt" content="Arugil (அருகில்) Chennai Metro Region — Transit Walk-Access Map &amp; Live MTC Bus Explorer" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="__OG_IMAGE_URL__" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -604,6 +604,10 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
         <button type="button" data-region-scope="gcc" aria-pressed="false">GCC (200)</button>
         <button type="button" data-region-scope="outer" aria-pressed="false">Outer (11)</button>
       </div>
+      <div class="phase2-sim-control">
+        <button type="button" id="phase2SimPill" class="phase2-sim-pill" aria-pressed="false">🚧 Simulate Phase 2 Opening (Projected)</button>
+        <div id="phase2SimBanner" class="phase2-sim-banner" hidden role="status"></div>
+      </div>
       <div>
         <label for="search-input">Search Ward, Town or Locality (English / தமிழ்)</label>
         <input id="search-input" type="search" placeholder="e.g. Tambaram, Ward 136, வேளச்சேரி..." />
@@ -678,7 +682,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
         </select>
       </div>
 
-<p id="basemapStatus" role="status" class="item-sub"></p><label class="layer-toggle"><input type="checkbox" id="toggleOuterCma" /> <span id="lblToggleOuterCma">Metro 1 km² Grid (Outer CMA + Corridors)</span></label><label class="layer-toggle"><input type="checkbox" id="togglePlannedMetro" /> <span id="lblTogglePlannedMetro">Planned Metro Phase 2 (Under Construction · Not Operating)</span></label><p class="item-sub" id="layersHintText">Area colour shows scheduled frequent land coverage; toggle <strong>Live traffic</strong> or <strong>Live buses</strong> for real-time Reclaim City feeds.</p></div></details></div>
+<p id="basemapStatus" role="status" class="item-sub"></p><label class="layer-toggle"><input type="checkbox" id="toggleOuterCma" /> <span id="lblToggleOuterCma">Metro 1 km² Grid (Outer CMA + Corridors)</span></label><label class="layer-toggle"><input type="checkbox" id="togglePlannedMetro" /> <span id="lblTogglePlannedMetro">Planned Metro Phase 2 (Under Construction · Not Operating)</span></label><label class="layer-toggle"><input type="checkbox" id="togglePhase2Sim" /> <span id="lblTogglePhase2Sim">Simulate Metro Phase 2 Opening (Projected)</span></label><p class="item-sub" id="layersHintText">Area colour shows scheduled frequent land coverage; toggle <strong>Live traffic</strong> or <strong>Live buses</strong> for real-time Reclaim City feeds.</p></div></details></div>
       <div id="map-wrap">
         <div id="leaflet-map" aria-label="Chennai Wards Interactive Map"></div>
         <svg id="ward-map" viewBox="0 0 800 600" role="img" aria-label="Chennai Wards EPSG:4326 Map" style="display:none;"></svg>
@@ -827,6 +831,8 @@ const state = {
   selectedPresetId: null,
   lastMatchedWards: [],
   lastMatchedOuterBodies: [],
+  phase2SimEnabled: false,
+  phase2SimData: null,
 };
 
 let leafMap = null;
@@ -1050,6 +1056,22 @@ function getWardMetric(ward) {
   return byWin[String(state.radiusM)] || { any_service_area_pct: 0, frequent_service_area_pct: 0 };
 }
 
+function getPhase2WardDelta(wardNo) {
+  if (!state.phase2SimEnabled || !state.phase2SimData) return null;
+  return state.phase2SimData.wards?.[String(wardNo)]?.[state.calMode]?.[state.windowId]?.[String(state.radiusM)] || null;
+}
+
+function getPhase2OuterDelta(bodyId) {
+  if (!state.phase2SimEnabled || !state.phase2SimData) return null;
+  return state.phase2SimData.outer_bodies?.[String(bodyId)]?.[state.calMode]?.[state.windowId]?.[String(state.radiusM)] || null;
+}
+
+function getPhase2SummaryDelta() {
+  if (!state.phase2SimEnabled || !state.phase2SimData) return null;
+  const scope = state.regionScope === "gcc" ? "gcc" : state.regionScope === "outer" ? "outer" : "metro";
+  return state.phase2SimData.summary?.[scope]?.[state.calMode]?.[state.windowId]?.[String(state.radiusM)] || null;
+}
+
 function renderSummary() {
   const scopeEl = document.getElementById("summary-scope");
   const grid = document.getElementById("summary-grid");
@@ -1109,10 +1131,18 @@ function renderSummary() {
   if (scopeEl) {
     scopeEl.textContent = `${scopePrefix} · ${winLbl} · ${walkLbl}`;
   }
+  const p2Sum = getPhase2SummaryDelta();
   const gapPct = waitTimeGapPct(areaAny, areaFreq);
-  const freqColor = colorForPct(areaFreq);
+  const simAreaAfter = p2Sum ? Number((areaFreq + Number(p2Sum.d_freq || 0)).toFixed(1)) : null;
+  const simAreaDelta = p2Sum ? Number(p2Sum.d_freq || 0) : 0;
+  const simPopAfter = p2Sum && popFreqPct != null && p2Sum.d_pop != null ? Number((popFreqPct + Number(p2Sum.d_pop || 0)).toFixed(1)) : null;
+  const simPopDelta = p2Sum && p2Sum.d_pop != null ? Number(p2Sum.d_pop || 0) : 0;
+  const simResGain = p2Sum && p2Sum.res_gain != null ? Number(p2Sum.res_gain) : null;
+  const freqColor = colorForPct(simAreaAfter != null ? simAreaAfter : areaFreq);
   const stopShare = activeStops > 0 ? Math.round((freqStops / activeStops) * 100) : 0;
-  const lblFreq = isTa ? "அடிக்கடி சேவை (≥4/மணி)" : "Frequent (≥4/hr)";
+  const lblFreq = p2Sum
+    ? (isTa ? "அடிக்கடி (கட்டம் 2 திட்டம்)" : "Frequent (Phase 2 Sim)")
+    : (isTa ? "அடிக்கடி சேவை (≥4/மணி)" : "Frequent (≥4/hr)");
   const subFreq = isTa ? "≤15 நிமிடத்தில் பேருந்து/ரயில்" : "Walkable to a bus/train every ≤15 min";
   const lblAny = isTa ? "ஏதேனும் போக்குவரத்து" : "Any Transit";
   const subAny = isTa ? `${walkLbl} தூரத்தில் குறைந்தபட்சம் 1 பயணம்` : `Within ${walkLbl} of ≥1 scheduled trip`;
@@ -1120,22 +1150,43 @@ function renderSummary() {
   const subGap = isTa ? "நிறுத்தம் உள்ளது, ஆனால் >15 நிமிடம் காத்திருப்பு" : "Stops exist nearby, but waits &gt;15 min";
   const lblStops = isTa ? "அடிக்கடி / செயல் நிறுத்தங்கள்" : "Frequent / Active Stops";
   const subStops = isTa ? `செயல் நிறுத்தங்களில் ${stopShare}% ≤15 நிமிட சேவை` : `${stopShare}% of active stops run ≤15 min`;
-  const lblPop = isTa ? "மக்கள் தொகை அணுகல் (மதிப்பீடு)" : "Residents Frequent (est.)";
-  const subPop = isTa ? "2025 WorldPop மதிப்பீடு (CC-BY-4.0); கணக்கெடுப்பு அல்ல" : "Modelled 2025 WorldPop (CC-BY-4.0); not census";
+  const lblPop = p2Sum
+    ? (isTa ? "மக்கள் அணுகல் (திட்டம்)" : "Residents (Phase 2 Sim)")
+    : (isTa ? "மக்கள் தொகை அணுகல் (மதிப்பீடு)" : "Residents Frequent (est.)");
+  const subPop = simResGain != null && simResGain > 0
+    ? (isTa ? `+${simResGain.toLocaleString()} மக்கள் ≤15 நிமி அணுகல்` : `+${simResGain.toLocaleString()} est. residents gain ≤15m transit`)
+    : (isTa ? "2025 WorldPop மதிப்பீடு (CC-BY-4.0); கணக்கெடுப்பு அல்ல" : "Modelled 2025 WorldPop (CC-BY-4.0); not census");
+  const freqValHtml = simAreaAfter != null
+    ? `${areaFreq.toFixed(1)}% → ${simAreaAfter.toFixed(1)}% <span class="p2-delta-chip">+${simAreaDelta.toFixed(1)} pp</span>`
+    : `${areaFreq}%`;
+  const popValHtml = popFreqPct != null
+    ? (simPopAfter != null
+        ? `${popFreqPct.toFixed(1)}% → ${simPopAfter.toFixed(1)}% <span class="p2-delta-chip">+${simPopDelta.toFixed(1)} pp</span>`
+        : `${popFreqPct}%`)
+    : "";
   const popKpiHtml = popFreqPct != null
     ? `
-    <div class="stat" title="${subPop}">
-      <div class="stat-val" style="color:${colorForPct(popFreqPct)}">${popFreqPct}%</div>
+    <div class="stat${p2Sum ? " stat-projected" : ""}" title="${subPop}">
+      <div class="stat-val" style="color:${colorForPct(simPopAfter != null ? simPopAfter : popFreqPct)}">${popValHtml}</div>
       <div class="stat-lbl">${lblPop}</div>
       <div class="stat-sub">${subPop}</div>
     </div>`
     : "";
+  const metroKpiHtml = p2Sum && p2Sum.m_a != null
+    ? `
+    <div class="stat stat-projected" title="${isTa ? "திட்டமிட்ட மெட்ரோ நடை-அணுகல் (P1 → P1+P2)" : "Grade-separated Metro walk-access (CMRL P1 → P1+P2)"}">
+      <div class="stat-val" style="color:#fbbf24">${Number(p2Sum.m_b || 0).toFixed(1)}% → ${Number(p2Sum.m_a || 0).toFixed(1)}% <span class="p2-delta-chip">+${Number(p2Sum.m_d || 0).toFixed(1)} pp</span></div>
+      <div class="stat-lbl">${isTa ? "மெட்ரோ நடை (P1 → P1+P2)" : "Metro Walk (P1 → P1+P2)"}</div>
+      <div class="stat-sub">${p2Sum.m_res != null ? (isTa ? `+${Number(p2Sum.m_res).toLocaleString()} மக்கள் மெட்ரோ அணுகல்` : `+${Number(p2Sum.m_res).toLocaleString()} est. residents gain Metro walk`) : ""}</div>
+    </div>`
+    : "";
   grid.innerHTML = `
-    <div class="stat" title="${subFreq}">
-      <div class="stat-val" style="color:${freqColor}">${areaFreq}%</div>
+    <div class="stat${p2Sum ? " stat-projected" : ""}" title="${subFreq}">
+      <div class="stat-val" style="color:${freqColor}">${freqValHtml}</div>
       <div class="stat-lbl">${lblFreq}</div>
       <div class="stat-sub">${subFreq}</div>
     </div>
+    ${metroKpiHtml}
     <div class="stat" title="${subAny}">
       <div class="stat-val">${areaAny}%</div>
       <div class="stat-lbl">${lblAny}</div>
@@ -1478,25 +1529,34 @@ function renderMap() {
       style: (f) => {
         const w = f.properties;
         const m = getWardMetric(w);
+        const p2 = getPhase2WardDelta(w.ward_no);
+        const displayFreq = p2 ? Number(m.frequent_service_area_pct || 0) + Number(p2.d_freq || 0) : Number(m.frequent_service_area_pct || 0);
         const isSel = state.selectedWardNo === w.ward_no;
         const isMatch = !hasQuery || wardMatchesQuery(w, state.query);
         if (outerFocus && !isSel && !(hasQuery && isMatch)) {
           return {
             color: satMode ? "#cbd5e1" : "#64748b",
             weight: 0.6,
-            fillColor: colorForPct(m.frequent_service_area_pct),
+            fillColor: colorForPct(displayFreq),
             fillOpacity: 0.08,
           };
         }
         return {
           color: isSel ? "#ffffff" : (hasQuery && isMatch) ? "#f8fafc" : satMode ? "#f8fafc" : "#1e293b",
           weight: isSel ? 2.6 : (hasQuery && isMatch) ? 1.7 : hasQuery ? 0.5 : 0.9,
-          fillColor: colorForPct(m.frequent_service_area_pct),
+          fillColor: colorForPct(displayFreq),
           fillOpacity: isSel ? 0.68 : (hasQuery && !isMatch) ? 0.10 : (hasQuery && isMatch) ? 0.50 : satMode ? 0.42 : 0.36,
         };
       },
       onEachFeature: (f, layer) => {
         const w = f.properties;
+        const p2 = getPhase2WardDelta(w.ward_no);
+        if (p2) {
+          const m = getWardMetric(w);
+          const bf = Number(m.frequent_service_area_pct || 0);
+          const af = Math.min(100, bf + Number(p2.d_freq || 0));
+          layer.bindTooltip(`<strong>Ward ${w.ward_no}</strong> · ${bf.toFixed(1)}% → ${af.toFixed(1)}% (+${Number(p2.d_freq || 0).toFixed(1)} pp · PROJECTED)`);
+        }
         layer.on("click", () => {
           selectWard(w);
           renderWardsList();
@@ -1758,6 +1818,7 @@ async function init() {
     plotRouteStops: plotPublicStops,
     getLocalities: () => state.localitiesData?.localities || [],
     getWards: () => state.wardsData?.wards || [],
+    getOuterBodies: () => state.metroBodiesData?.bodies || [],
     selectWardByNo: (wardNo) => {
       const w = (state.wardsData?.wards || []).find((x) => Number(x.ward_no) === Number(wardNo));
       if (w) {
@@ -1804,6 +1865,7 @@ def build_public_dist(
     outer_cma_grid_path: Path | None = None,
     phase2_planned_path: Path | None = None,
     metro_local_bodies_path: Path | None = None,
+    phase2_impact_path: Path | None = None,
 ) -> dict[str, Any]:
     """Build the static ASTER Public distribution and validate its boundary."""
     cfg = load_city_config(city_config_path)
@@ -2050,7 +2112,7 @@ def build_public_dist(
     pwa_manifest = {
         "name": f"Arugil (அருகில்) · {cfg.display_name} ({display_name_local})",
         "short_name": "Arugil",
-        "description": "Arugil (அருகில்) — Walk-access scores, live road-calibrated MTC buses, and ward transit explorer for Chennai. Powered by ASTER.",
+        "description": "Arugil (அருகில்) — Walk-access scores, live road-calibrated MTC buses, and multi-modal trip explorer across Chennai Metro Region (200 GCC wards + 11 outer municipalities). Powered by ASTER.",
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
@@ -2330,6 +2392,22 @@ def build_public_dist(
                     "exclude_from_operating_metrics": True,
                 }
             )
+            if phase2_impact_path is not None and phase2_impact_path.is_file():
+                try:
+                    p2_imp = json.loads(phase2_impact_path.read_text(encoding="utf-8"))
+                except Exception:
+                    p2_imp = None
+                if isinstance(p2_imp, dict) and p2_imp.get("exclude_from_operating_metrics") is True:
+                    ib = p2_imp.get("bound_receipts") or {}
+                    if (
+                        ib.get("gtfs_sha256") == gtfs_rcpt_inner.get("sha256")
+                        and ib.get("wards_sha256") == wards_rcpt_inner.get("sha256")
+                        and ib.get("cmrl_phase2_sha256") == p2_sha
+                    ):
+                        (dist_dir / "data-public" / "phase2_impact.json").write_text(
+                            json.dumps(p2_imp, ensure_ascii=False, separators=(",", ":")),
+                            encoding="utf-8",
+                        )
 
     has_metro_bodies = False
     if (
@@ -2513,6 +2591,11 @@ def main() -> None:
         type=Path,
         default=ROOT / "data" / "public_archive" / "chennai_metro_local_bodies.json",
     )
+    parser.add_argument(
+        "--phase2-impact",
+        type=Path,
+        default=ROOT / "data" / "public_archive" / "chennai_phase2_impact.json",
+    )
     args = parser.parse_args()
     summary = build_public_dist(
         qualified_dir=args.qualified_dir,
@@ -2525,6 +2608,7 @@ def main() -> None:
         outer_cma_grid_path=args.outer_cma_grid,
         phase2_planned_path=args.phase2_planned,
         metro_local_bodies_path=args.metro_local_bodies,
+        phase2_impact_path=args.phase2_impact,
     )
     print(json.dumps(summary, indent=2))
 

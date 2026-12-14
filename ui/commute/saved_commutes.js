@@ -19,17 +19,18 @@ function getStorage(customStorage) {
 
 export function loadSavedCommutes(customStorage = null) {
   const store = getStorage(customStorage);
-  if (!store) return { stops: [], routes: [] };
+  if (!store) return { stops: [], routes: [], trips: [] };
   try {
     const raw = store.getItem(SAVED_STORAGE_KEY);
-    if (!raw) return { stops: [], routes: [] };
+    if (!raw) return { stops: [], routes: [], trips: [] };
     const parsed = JSON.parse(raw);
     return {
       stops: Array.isArray(parsed?.stops) ? parsed.stops : [],
       routes: Array.isArray(parsed?.routes) ? parsed.routes : [],
+      trips: Array.isArray(parsed?.trips) ? parsed.trips : [],
     };
   } catch (_) {
-    return { stops: [], routes: [] };
+    return { stops: [], routes: [], trips: [] };
   }
 }
 
@@ -38,6 +39,7 @@ export function persistSavedCommutes(data, customStorage = null) {
   const safe = {
     stops: Array.isArray(data?.stops) ? data.stops.slice(0, 20) : [],
     routes: Array.isArray(data?.routes) ? data.routes.slice(0, 20) : [],
+    trips: Array.isArray(data?.trips) ? data.trips.slice(0, 20) : [],
   };
   if (store) {
     try {
@@ -103,6 +105,57 @@ export function isStopSaved(saved, stopId) {
 
 export function isRouteSaved(saved, routeId) {
   return Boolean(saved?.routes?.some((r) => r.routeId === routeId));
+}
+
+export function buildTripId(from, to) {
+  if (!from || !to) return "";
+  const fLat = Number(from.lat ?? from.fromLat);
+  const fLon = Number(from.lon ?? from.fromLon);
+  const tLat = Number(to.lat ?? to.toLat);
+  const tLon = Number(to.lon ?? to.toLon);
+  if ([fLat, fLon, tLat, tLon].every(Number.isFinite)) {
+    return `${fLat.toFixed(4)},${fLon.toFixed(4)}->${tLat.toFixed(4)},${tLon.toFixed(4)}`;
+  }
+  const fName = String(from.label || from.fromLabel || "").trim().toLowerCase();
+  const tName = String(to.label || to.toLabel || "").trim().toLowerCase();
+  return fName && tName ? `${fName}->${tName}` : "";
+}
+
+export function isTripSaved(saved, tripId) {
+  return Boolean(tripId && saved?.trips?.some((t) => t.id === tripId));
+}
+
+export function toggleSavedTrip(trip, customStorage = null) {
+  const current = loadSavedCommutes(customStorage);
+  const id = trip?.id || buildTripId(trip?.from, trip?.to);
+  if (!id) return current;
+  const exists = current.trips.some((t) => t.id === id);
+  const nextTrips = exists
+    ? current.trips.filter((t) => t.id !== id)
+    : [
+        {
+          id,
+          fromLabel: String(trip?.from?.label || trip?.fromLabel || "Origin"),
+          fromLabelTa: String(trip?.from?.labelTa || trip?.fromLabelTa || trip?.from?.label || ""),
+          fromLat: Number(trip?.from?.lat ?? trip?.fromLat),
+          fromLon: Number(trip?.from?.lon ?? trip?.fromLon),
+          toLabel: String(trip?.to?.label || trip?.toLabel || "Destination"),
+          toLabelTa: String(trip?.to?.labelTa || trip?.toLabelTa || trip?.to?.label || ""),
+          toLat: Number(trip?.to?.lat ?? trip?.toLat),
+          toLon: Number(trip?.to?.lon ?? trip?.toLon),
+          modeFilter: String(trip?.modeFilter || ""),
+          savedAt: new Date().toISOString(),
+        },
+        ...current.trips,
+      ];
+  return persistSavedCommutes({ ...current, trips: nextTrips }, customStorage);
+}
+
+export function removeSavedTrip(tripId, customStorage = null) {
+  const current = loadSavedCommutes(customStorage);
+  if (!tripId) return current;
+  const nextTrips = current.trips.filter((t) => t.id !== tripId);
+  return persistSavedCommutes({ ...current, trips: nextTrips }, customStorage);
 }
 
 /**

@@ -97,15 +97,95 @@ function resolveOrderedStops(route, stopsById) {
   return stops;
 }
 
-function estimateHeadwayMin(route, nowMs) {
+function windowModifiers(departureWindow = "now") {
+  switch (departureWindow) {
+    case "weekday_am":
+    case "weekday_pm":
+      return { useLive: false, metroHw: 6, railHw: 12, mtcHwMult: 0.9, busSpeedMult: 0.85 };
+    case "saturday_midday":
+      return { useLive: false, metroHw: 8, railHw: 18, mtcHwMult: 1.15, busSpeedMult: 1.05 };
+    case "late_evening":
+      return { useLive: false, metroHw: 10, railHw: 25, mtcHwMult: 1.5, busSpeedMult: 1.15 };
+    default:
+      return { useLive: true, metroHw: null, railHw: null, mtcHwMult: 1, busSpeedMult: 1 };
+  }
+}
+
+export function estimateLegFareInr(leg) {
+  const op = leg?.operator || "MTC";
+  const km = Math.max(0.2, Number(leg?.distanceM || 0) / 1000);
+  if (op === "CMRL_P1") {
+    const base = km <= 2 ? 10 : km <= 5 ? 20 : km <= 12 ? 30 : km <= 21 ? 40 : 50;
+    const disc = Math.round(base * 0.8);
+    return {
+      min: disc,
+      max: base,
+      currency: "INR",
+      label: disc === base ? `₹${base}` : `₹${disc}–₹${base}`,
+      note: "CMRL slab (20% off w/ QR/Card)",
+    };
+  }
+  if (op === "SRR" || op === "MRTS") {
+    const base = km <= 20 ? 5 : km <= 45 ? 10 : km <= 70 ? 15 : 20;
+    return {
+      min: base,
+      max: base,
+      currency: "INR",
+      label: `₹${base}`,
+      note: "Suburban / MRTS II-Class",
+    };
+  }
+  let min = 15;
+  let max = 60;
+  if (km <= 4) {
+    min = 5;
+    max = 15;
+  } else if (km <= 10) {
+    min = 7;
+    max = 25;
+  } else if (km <= 18) {
+    min = 10;
+    max = 40;
+  }
+  return {
+    min,
+    max,
+    currency: "INR",
+    label: min === max ? `₹${min}` : `₹${min}–₹${max}`,
+    note: "MTC Ordinary–Deluxe/AC est.",
+  };
+}
+
+function summarizeItineraryFare(legs) {
+  let min = 0;
+  let max = 0;
+  for (const leg of legs || []) {
+    const f = leg?.fareInr || estimateLegFareInr(leg);
+    min += Number(f.min || 0);
+    max += Number(f.max || 0);
+  }
+  return {
+    min,
+    max,
+    currency: "INR",
+    label: min === max ? `₹${min}` : `₹${min}–₹${max}`,
+  };
+}
+
+function estimateHeadwayMin(route, nowMs, departureWindow = "now") {
   if (!route) return null;
+  const mod = windowModifiers(departureWindow);
   if (route.operator === "CMRL_P1") {
-    return getCmrlScheduledHeadwayMin(nowMs);
+    return mod.metroHw != null ? mod.metroHw : getCmrlScheduledHeadwayMin(nowMs);
+  }
+  if ((route.operator === "SRR" || route.operator === "MRTS") && mod.railHw != null) {
+    return mod.railHw;
   }
   const trips = Number(route.scheduled_trips || 0);
   if (!Number.isFinite(trips) || trips <= 0) return null;
   const tripsPerDir = Math.max(1, trips / 2);
-  return Math.max(4, Math.min(90, Math.round(960 / tripsPerDir)));
+  const baseHw = Math.max(4, Math.min(90, Math.round(960 / tripsPerDir)));
+  return Math.max(4, Math.min(90, Math.round(baseHw * mod.mtcHwMult)));
 }
 
 function segmentDistanceM(stops, startIdx, endIdx) {
@@ -118,7 +198,7 @@ function segmentDistanceM(stops, startIdx, endIdx) {
     : Math.round(haversineMeters(stops[startIdx].lat, stops[startIdx].lon, stops[endIdx].lat, stops[endIdx].lon));
 }
 
-function estimateRideMin(operator, distM, stopCount) {
+function estimateRideMin(operator, distM, stopCount, departureWindow = "now") {
   const km = Math.max(0.2, (Number(distM) || 0) / 1000);
   if (operator === "CMRL_P1") {
     return Math.max(2, Math.round((km / 32) * 60 + stopCount * 0.35));
@@ -126,7 +206,9 @@ function estimateRideMin(operator, distM, stopCount) {
   if (operator === "SRR" || operator === "MRTS") {
     return Math.max(2, Math.round((km / 28) * 60 + stopCount * 0.45));
   }
-  return Math.max(3, Math.round((km / 16) * 60 + stopCount * 0.4));
+  const mod = windowModifiers(departureWindow);
+  const busKmph = 16 * mod.busSpeedMult;
+  return Math.max(3, Math.round((km / busKmph) * 60 + stopCount * 0.4));
 }
 
 function findLiveBoardInfo(route, boardStop, stops, boardIdx, liveByRouteKey, nowMs) {
@@ -188,24 +270,30 @@ function buildTransitLeg({
   liveByRouteKey,
   nowMs,
   useLiveForWait = true,
+  departureWindow = "now",
 }) {
   const boardStop = stops[boardIdx];
   const alightStop = stops[alightIdx];
   const rideStops = Math.max(1, alightIdx - boardIdx);
   const rideDistM = segmentDistanceM(stops, boardIdx, alightIdx);
-  const rideMin = estimateRideMin(route.operator, rideDistM, rideStops);
-  const headwayMin = estimateHeadwayMin(route, nowMs);
-  const liveInfo = useLiveForWait
+  const rideMin = estimateRideMin(route.operator, rideDistM, rideStops, departureWindow);
+  const headwayMin = estimateHeadwayMin(route, nowMs, departureWindow);
+  const allowLive = useLiveForWait && departureWindow === "now";
+  const liveInfo = allowLive
     ? findLiveBoardInfo(route, boardStop, stops, boardIdx, liveByRouteKey, nowMs)
     : { provenance: "SCHEDULED", etaMin: null, busCount: 0, vehId: null };
 
-  const provenance = route.operator === "MTC" && liveInfo.provenance === "LIVE_GPS" ? "LIVE_GPS" : "SCHEDULED";
+  const provenance =
+    allowLive && route.operator === "MTC" && liveInfo.provenance === "LIVE_GPS"
+      ? "LIVE_GPS"
+      : "SCHEDULED";
   const waitMin =
     provenance === "LIVE_GPS" && liveInfo.etaMin != null
       ? liveInfo.etaMin
       : headwayMin != null
         ? Math.max(2, Math.min(20, Math.round(headwayMin / 2)))
         : 10;
+  const fareInr = estimateLegFareInr({ operator: route.operator || "MTC", distanceM: rideDistM });
 
   return {
     type: "transit",
@@ -224,6 +312,7 @@ function buildTransitLeg({
     etaMin: liveInfo.etaMin,
     liveBusCount: liveInfo.busCount,
     provenance,
+    fareInr,
     coords: stops.slice(boardIdx, alightIdx + 1).map((s) => [s.lat, s.lon]),
   };
 }
@@ -249,15 +338,17 @@ export function planMultiModalTrip({
   maxWalkM = 900,
   maxTransferWalkM = 450,
   modeFilter = "",
+  departureWindow = "now",
   maxResults = 6,
 }) {
+  const winId = departureWindow || "now";
   if (
     !catalog ||
     !Array.isArray(catalog.stops) ||
     !Array.isArray(catalog.routes) ||
     ![fromLat, fromLon, toLat, toLon].every((n) => Number.isFinite(Number(n)))
   ) {
-    return { itineraries: [], originStopCount: 0, destStopCount: 0, searchRadiusUsedM: maxWalkM };
+    return { itineraries: [], originStopCount: 0, destStopCount: 0, searchRadiusUsedM: maxWalkM, departureWindow: winId };
   }
 
   const fLat = Number(fromLat);
@@ -271,18 +362,21 @@ export function planMultiModalTrip({
       originStopCount: 0,
       destStopCount: 0,
       searchRadiusUsedM: maxWalkM,
+      departureWindow: winId,
       samePoint: true,
     };
   }
 
   const idx = catalogIndex || buildCatalogIndex(catalog);
   const liveByRouteKey = new Map();
-  for (const bus of liveBuses || []) {
-    if (!bus || !bus.hasRoute) continue;
-    const k = normalizeRouteKey(bus.routeId);
-    if (!k) continue;
-    if (!liveByRouteKey.has(k)) liveByRouteKey.set(k, []);
-    liveByRouteKey.get(k).push(bus);
+  if (winId === "now") {
+    for (const bus of liveBuses || []) {
+      if (!bus || !bus.hasRoute) continue;
+      const k = normalizeRouteKey(bus.routeId);
+      if (!k) continue;
+      if (!liveByRouteKey.has(k)) liveByRouteKey.set(k, []);
+      liveByRouteKey.get(k).push(bus);
+    }
   }
 
   const collectNear = (lat, lon, rLimit) => {
@@ -397,7 +491,8 @@ export function planMultiModalTrip({
       alightIdx: bestPair.a.idx,
       liveByRouteKey,
       nowMs,
-      useLiveForWait: true,
+      useLiveForWait: winId === "now",
+      departureWindow: winId,
     });
     const walkStartMin = walkMinutesFromMeters(bestPair.b.distM) || 1;
     const walkEndMin = walkMinutesFromMeters(bestPair.a.distM) || 1;
@@ -409,6 +504,7 @@ export function planMultiModalTrip({
       id: `direct-${route.id}`,
       transfers: 0,
       estTotalMin,
+      estFareInr: summarizeItineraryFare([leg]),
       totalWalkM: Math.round(bestPair.b.distM + bestPair.a.distM),
       modes: [leg.operator],
       walkToBoard: {
@@ -504,7 +600,8 @@ export function planMultiModalTrip({
                 alightIdx: cand.transferIdx1,
                 liveByRouteKey,
                 nowMs,
-                useLiveForWait: true,
+                useLiveForWait: winId === "now",
+                departureWindow: winId,
               });
               const leg2 = buildTransitLeg({
                 route: r2,
@@ -514,6 +611,7 @@ export function planMultiModalTrip({
                 liveByRouteKey,
                 nowMs,
                 useLiveForWait: false,
+                departureWindow: winId,
               });
               const txWaitMin = leg2.headwayMin != null ? Math.max(3, Math.min(18, Math.round(leg2.headwayMin / 2))) : 8;
               leg2.waitMin = txWaitMin;
@@ -534,6 +632,7 @@ export function planMultiModalTrip({
                   id: `tx-${cand.route1.id}-${r2.id}`,
                   transfers: 1,
                   estTotalMin,
+                  estFareInr: summarizeItineraryFare([leg1, leg2]),
                   totalWalkM: Math.round(cand.board.distM + txWalkM + alight.distM),
                   modes,
                   walkToBoard: {
@@ -591,5 +690,6 @@ export function planMultiModalTrip({
     originStopCount: originNear.length,
     destStopCount: destNear.length,
     searchRadiusUsedM: radiusUsed,
+    departureWindow: winId,
   };
 }

@@ -29,11 +29,23 @@ export function buildWardRiderSummary(rollup, wardNo) {
     return { hasData: false, totalReports: 0, windowDays: 30, topIssues: [], topRoutes: [] };
   }
   const entry = rollup.by_ward[String(wardNo)];
+  return _summarizeRollupEntry(entry, rollup.window_days || 30);
+}
+
+export function buildAreaRiderSummary(rollup, areaId) {
+  if (!rollup || !rollup.by_area || !areaId) {
+    return { hasData: false, totalReports: 0, windowDays: 30, topIssues: [], topRoutes: [] };
+  }
+  const entry = rollup.by_area[String(areaId).toLowerCase()];
+  return _summarizeRollupEntry(entry, rollup.window_days || 30);
+}
+
+function _summarizeRollupEntry(entry, windowDays) {
   if (!entry || !entry.total) {
     return {
       hasData: false,
       totalReports: 0,
-      windowDays: rollup.window_days || 30,
+      windowDays,
       topIssues: [],
       topRoutes: [],
     };
@@ -49,7 +61,7 @@ export function buildWardRiderSummary(rollup, wardNo) {
   return {
     hasData: true,
     totalReports: Number(entry.total),
-    windowDays: rollup.window_days || 30,
+    windowDays,
     topIssues,
     topRoutes,
   };

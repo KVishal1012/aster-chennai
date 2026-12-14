@@ -101,6 +101,7 @@ export function createMemorySignalStore() {
       liveEntries.push(entry);
       rollupEntries.push({
         wardNo: entry.wardNo,
+        areaId: entry.areaId || null,
         routeId: entry.routeId,
         stopId: entry.stopId,
         signalType: entry.signalType,
@@ -185,6 +186,7 @@ function createUpstashSignalStore(url, token) {
           JSON.stringify({
             id: entry.id,
             wardNo: entry.wardNo,
+            areaId: entry.areaId || null,
             routeId: entry.routeId,
             stopId: entry.stopId,
             signalType: entry.signalType,
@@ -259,6 +261,7 @@ export function aggregateLiveConsensus(entries, nowMs = Date.now()) {
 
 export function buildCivicRollupPayload(entries, days = 30, nowMs = Date.now()) {
   const byWard = {};
+  const byArea = {};
   const byRoute = {};
 
   for (const e of entries || []) {
@@ -269,6 +272,15 @@ export function buildCivicRollupPayload(entries, days = 30, nowMs = Date.now()) 
       byWard[wKey].by_type[e.signalType] = (byWard[wKey].by_type[e.signalType] || 0) + 1;
       if (e.routeId) {
         byWard[wKey].routes[e.routeId] = (byWard[wKey].routes[e.routeId] || 0) + 1;
+      }
+    }
+    if (e.areaId && /^[a-z0-9_-]{2,40}$/.test(String(e.areaId))) {
+      const aKey = String(e.areaId);
+      if (!byArea[aKey]) byArea[aKey] = { area_id: aKey, total: 0, by_type: {}, routes: {} };
+      byArea[aKey].total += 1;
+      byArea[aKey].by_type[e.signalType] = (byArea[aKey].by_type[e.signalType] || 0) + 1;
+      if (e.routeId) {
+        byArea[aKey].routes[e.routeId] = (byArea[aKey].routes[e.routeId] || 0) + 1;
       }
     }
     if (e.routeId) {
@@ -288,6 +300,7 @@ export function buildCivicRollupPayload(entries, days = 30, nowMs = Date.now()) 
     generated_at_iso: new Date(nowMs).toISOString(),
     total_reports: (entries || []).length,
     by_ward: byWard,
+    by_area: byArea,
     by_route: byRoute,
   };
 }
@@ -322,6 +335,9 @@ export async function processSignalSubmission(body, store, nowMs = Date.now()) {
   const proximity =
     distM != null && distM <= PROXIMITY_RADIUS_M ? "verified_nearby" : "remote";
 
+  const rawArea = String(body?.areaId || "").trim().toLowerCase();
+  const areaId = /^[a-z0-9_-]{2,40}$/.test(rawArea) ? rawArea : null;
+
   const entry = {
     id: crypto.randomBytes(6).toString("hex"),
     targetType: def.targetType,
@@ -332,6 +348,7 @@ export async function processSignalSubmission(body, store, nowMs = Date.now()) {
       body?.wardNo != null && Number.isFinite(Number(body.wardNo))
         ? Number(body.wardNo)
         : null,
+    areaId,
     signalType,
     deviceHash,
     proximity,
