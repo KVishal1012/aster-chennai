@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-15T23:37:30Z",
+  "updated_utc": "2026-12-16T14:43:14Z",
   "summary": {
-    "snapshot_count": 13,
+    "snapshot_count": 14,
     "days_covered": 9,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-16 05:07 IST",
-    "avg_city_median_kmph": 26.4,
+    "last_ist": "2026-12-16 20:13 IST",
+    "avg_city_median_kmph": 25.6,
     "am_peak_median_kmph": 21.3,
-    "pm_peak_median_kmph": 17.5,
-    "weekday_median_kmph": 27.2,
+    "pm_peak_median_kmph": 16.9,
+    "weekday_median_kmph": 25.9,
     "weekend_median_kmph": 25.0,
-    "recurring_bottlenecks_count": 23,
+    "recurring_bottlenecks_count": 25,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -90,11 +90,11 @@
       {
         "date": "2026-12-16",
         "is_weekend": false,
-        "snapshots": 1,
-        "median_kmph": 32.2,
+        "snapshots": 2,
+        "median_kmph": 23.9,
         "am_kmph": null,
-        "pm_kmph": null,
-        "avg_buses": 512
+        "pm_kmph": 15.5,
+        "avg_buses": 1482
       }
     ],
     "chronic_bottlenecks": [
@@ -141,6 +141,28 @@
         "avg_slowdown_pct": 2,
         "lat": 13.0377,
         "lon": 80.21226
+      },
+      {
+        "id": "chennai:40e61f3ec0|815e949573",
+        "from_stop": "Women's Polytechnic",
+        "to_stop": "Thiruvanmiyur Railway Station",
+        "appearances": 2,
+        "avg_speed_kmph": 4.8,
+        "avg_typical_kmph": 26.6,
+        "avg_slowdown_pct": 92,
+        "lat": 12.98723,
+        "lon": 80.25574
+      },
+      {
+        "id": "chennai:c5684fc00d|4589b17a36",
+        "from_stop": "Dwarka Nagar Elementary School",
+        "to_stop": "Andarkuppam",
+        "appearances": 2,
+        "avg_speed_kmph": 3.9,
+        "avg_typical_kmph": 11.1,
+        "avg_slowdown_pct": 87,
+        "lat": 13.19202,
+        "lon": 80.26977
       },
       {
         "id": "chennai:30e602ca02|a439f2a5dd",
@@ -240,28 +262,6 @@
         "avg_slowdown_pct": 46,
         "lat": 13.05081,
         "lon": 80.09506
-      },
-      {
-        "id": "chennai:stn_acdb5d530a|4c4d9e4da7",
-        "from_stop": "Dead Kilometer",
-        "to_stop": "Tambaram Sanatorium Bus Stand",
-        "appearances": 2,
-        "avg_speed_kmph": 14.8,
-        "avg_typical_kmph": 22.5,
-        "avg_slowdown_pct": 45,
-        "lat": 12.93475,
-        "lon": 80.12581
-      },
-      {
-        "id": "chennai:dbf31a8f6a|3f08cadc67",
-        "from_stop": "Ashok Nagar Canara Bank",
-        "to_stop": "Vadapalani Thiru Nagar",
-        "appearances": 2,
-        "avg_speed_kmph": 17.5,
-        "avg_typical_kmph": 28.5,
-        "avg_slowdown_pct": 36,
-        "lat": 13.05454,
-        "lon": 80.21143
       }
     ]
   },
@@ -3084,6 +3084,240 @@
           "buses_hr": 7,
           "lat": 13.0377,
           "lon": 80.21226
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-16T14:30Z",
+      "captured_utc": "2026-12-16T14:43:14Z",
+      "captured_ist": "2026-12-16 20:13 IST",
+      "ist_date": "2026-12-16",
+      "ist_hour": 20,
+      "peak_period": "pm_peak",
+      "city_median_kmph": 15.5,
+      "live_buses_total": 2451,
+      "live_buses_on_route": 1739,
+      "active_alerts_count": 2,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:40e61f3ec0|815e949573",
+          "from_stop": "Women's Polytechnic",
+          "to_stop": "Thiruvanmiyur Railway Station",
+          "speed_now": 6.7,
+          "speed_typical": 5.0,
+          "congestion": 0.9,
+          "buses_hr": 3,
+          "lat": 12.98723,
+          "lon": 80.25574
+        },
+        {
+          "id": "chennai:mtc983|f64b70b077",
+          "from_stop": "Chinnamalai Bus Stand",
+          "to_stop": "Concord",
+          "speed_now": 3.6,
+          "speed_typical": 16.1,
+          "congestion": 0.89,
+          "buses_hr": 3,
+          "lat": 13.01152,
+          "lon": 80.22573
+        },
+        {
+          "id": "chennai:eea7df93d1|1d797ebf8e",
+          "from_stop": "Kolathur",
+          "to_stop": "Kolathur Girija Nagar",
+          "speed_now": 2.8,
+          "speed_typical": null,
+          "congestion": 0.86,
+          "buses_hr": 5,
+          "lat": 13.12819,
+          "lon": 80.21653
+        },
+        {
+          "id": "chennai:c5684fc00d|4589b17a36",
+          "from_stop": "Dwarka Nagar Elementary School",
+          "to_stop": "Andarkuppam",
+          "speed_now": 4.2,
+          "speed_typical": 17.7,
+          "congestion": 0.86,
+          "buses_hr": 34,
+          "lat": 13.19202,
+          "lon": 80.26977
+        },
+        {
+          "id": "chennai:59792d0310|651547740d",
+          "from_stop": "Valluvar Kottam",
+          "to_stop": "Sterling Road Chetpat",
+          "speed_now": 3.5,
+          "speed_typical": 18.7,
+          "congestion": 0.85,
+          "buses_hr": 5,
+          "lat": 13.05685,
+          "lon": 80.24263
+        },
+        {
+          "id": "chennai:10afdd1338|mtc10464",
+          "from_stop": "Retteri Junction",
+          "to_stop": "Maya Hospital",
+          "speed_now": 3.3,
+          "speed_typical": 13.4,
+          "congestion": 0.85,
+          "buses_hr": 5,
+          "lat": 13.13053,
+          "lon": 80.21304
+        },
+        {
+          "id": "chennai:6a4e37cea3|stn_cf5633658d",
+          "from_stop": "Sangam Theatre",
+          "to_stop": "Stop",
+          "speed_now": 4.7,
+          "speed_typical": 16.8,
+          "congestion": 0.84,
+          "buses_hr": 16,
+          "lat": 13.07804,
+          "lon": 80.24628
+        },
+        {
+          "id": "chennai:a04339148c|stn_415b183d53",
+          "from_stop": "Toll Plaza",
+          "to_stop": "Mogappair Road Junction",
+          "speed_now": 5.7,
+          "speed_typical": 28.6,
+          "congestion": 0.84,
+          "buses_hr": 3,
+          "lat": 13.06,
+          "lon": 80.16093
+        },
+        {
+          "id": "chennai:4b335bbf12|faa7f4f624",
+          "from_stop": "Kanigapuram",
+          "to_stop": "Guindy Halda",
+          "speed_now": 4.4,
+          "speed_typical": 23.3,
+          "congestion": 0.84,
+          "buses_hr": 14,
+          "lat": 13.00711,
+          "lon": 80.22085
+        },
+        {
+          "id": "chennai:33e2f43580|a5e2f4134b",
+          "from_stop": "George Town Padmanaba Theatre",
+          "to_stop": "Stop",
+          "speed_now": 2.7,
+          "speed_typical": 10.2,
+          "congestion": 0.84,
+          "buses_hr": 6,
+          "lat": 13.10378,
+          "lon": 80.27354
+        },
+        {
+          "id": "chennai:a2fe56858b|22359bce2c",
+          "from_stop": "Kodambakkam Kamdar Nagar",
+          "to_stop": "Veterinary Hospital",
+          "speed_now": 3.9,
+          "speed_typical": 19.9,
+          "congestion": 0.84,
+          "buses_hr": 6,
+          "lat": 13.05324,
+          "lon": 80.23777
+        },
+        {
+          "id": "chennai:7959dbf965|stn_ad59bf1887",
+          "from_stop": "Kottur NSK Statue",
+          "to_stop": "IIT Madras",
+          "speed_now": 6.8,
+          "speed_typical": 34.6,
+          "congestion": 0.84,
+          "buses_hr": 4,
+          "lat": 13.0069,
+          "lon": 80.24035
+        },
+        {
+          "id": "chennai:3d264e2ef4|10afdd1338",
+          "from_stop": "Kolathur",
+          "to_stop": "Retteri Junction",
+          "speed_now": 3.8,
+          "speed_typical": 15.4,
+          "congestion": 0.84,
+          "buses_hr": 19,
+          "lat": 13.12925,
+          "lon": 80.21504
+        },
+        {
+          "id": "chennai:921055c836|5bf2c449ed",
+          "from_stop": "Adambakkam Depot",
+          "to_stop": "NGO Colony",
+          "speed_now": 3.8,
+          "speed_typical": 13.3,
+          "congestion": 0.83,
+          "buses_hr": 5,
+          "lat": 12.9959,
+          "lon": 80.20687
+        },
+        {
+          "id": "chennai:c7bca280e0|mtc10466",
+          "from_stop": "Lakshmipuram Shekar Shesha Mahal",
+          "to_stop": "Maya Hospital",
+          "speed_now": 3.5,
+          "speed_typical": 15.6,
+          "congestion": 0.83,
+          "buses_hr": 4,
+          "lat": 13.13292,
+          "lon": 80.21179
+        },
+        {
+          "id": "chennai:CHNS06227|stn_5ce0077ef4",
+          "from_stop": "Padma Nagar",
+          "to_stop": "Retteri Junction",
+          "speed_now": 4.2,
+          "speed_typical": null,
+          "congestion": 0.83,
+          "buses_hr": 4,
+          "lat": 13.13011,
+          "lon": 80.21402
+        },
+        {
+          "id": "chennai:8a0085aa08|5a67fa0c5f",
+          "from_stop": "Gangai Amman Temple",
+          "to_stop": "Guindy Cipet",
+          "speed_now": 6.2,
+          "speed_typical": 17.5,
+          "congestion": 0.83,
+          "buses_hr": 76,
+          "lat": 13.0168,
+          "lon": 80.20546
+        },
+        {
+          "id": "chennai:03839dd76f|2dad69ae4c",
+          "from_stop": "Saravana Store Chromepet",
+          "to_stop": "Chromepet Ponds Company",
+          "speed_now": 6.0,
+          "speed_typical": 17.1,
+          "congestion": 0.83,
+          "buses_hr": 34,
+          "lat": 12.96166,
+          "lon": 80.14597
+        },
+        {
+          "id": "chennai:5a60248a1f|8a0085aa08",
+          "from_stop": "Kalaimagal Nagar",
+          "to_stop": "Gangai Amman Temple",
+          "speed_now": 6.5,
+          "speed_typical": 17.9,
+          "congestion": 0.83,
+          "buses_hr": 89,
+          "lat": 13.02146,
+          "lon": 80.20644
+        },
+        {
+          "id": "chennai:mtc10466|10afdd1338",
+          "from_stop": "Maya Hospital",
+          "to_stop": "Retteri Junction",
+          "speed_now": 3.9,
+          "speed_typical": 13.4,
+          "congestion": 0.82,
+          "buses_hr": 7,
+          "lat": 13.13046,
+          "lon": 80.21321
         }
       ]
     }
