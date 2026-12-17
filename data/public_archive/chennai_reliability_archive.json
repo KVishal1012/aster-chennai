@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-16T22:43:22Z",
+  "updated_utc": "2026-12-17T10:16:40Z",
   "summary": {
-    "snapshot_count": 15,
+    "snapshot_count": 16,
     "days_covered": 10,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-17 04:13 IST",
-    "avg_city_median_kmph": 26.3,
+    "last_ist": "2026-12-17 15:46 IST",
+    "avg_city_median_kmph": 25.8,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 16.9,
-    "weekday_median_kmph": 26.9,
+    "weekday_median_kmph": 26.2,
     "weekend_median_kmph": 25.0,
-    "recurring_bottlenecks_count": 25,
+    "recurring_bottlenecks_count": 27,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -99,11 +99,11 @@
       {
         "date": "2026-12-17",
         "is_weekend": false,
-        "snapshots": 1,
-        "median_kmph": 36.0,
+        "snapshots": 2,
+        "median_kmph": 27.5,
         "am_kmph": null,
         "pm_kmph": null,
-        "avg_buses": 169
+        "avg_buses": 676
       }
     ],
     "chronic_bottlenecks": [
@@ -185,6 +185,17 @@
         "lon": 80.24986
       },
       {
+        "id": "chennai:8a0085aa08|5a67fa0c5f",
+        "from_stop": "Gangai Amman Temple",
+        "to_stop": "Guindy Cipet",
+        "appearances": 2,
+        "avg_speed_kmph": 6.3,
+        "avg_typical_kmph": 18.2,
+        "avg_slowdown_pct": 82,
+        "lat": 13.0168,
+        "lon": 80.20546
+      },
+      {
         "id": "chennai:stn_57f90e67ef|16e4f2cafb",
         "from_stop": "S.R.P. Tools",
         "to_stop": "Stop",
@@ -194,6 +205,17 @@
         "avg_slowdown_pct": 81,
         "lat": 12.9821,
         "lon": 80.25255
+      },
+      {
+        "id": "chennai:5a60248a1f|8a0085aa08",
+        "from_stop": "Kalaimagal Nagar",
+        "to_stop": "Gangai Amman Temple",
+        "appearances": 2,
+        "avg_speed_kmph": 7.3,
+        "avg_typical_kmph": 18.0,
+        "avg_slowdown_pct": 80,
+        "lat": 13.02146,
+        "lon": 80.20644
       },
       {
         "id": "chennai:prm_c5440b7e18|prm_c04159bc14",
@@ -249,28 +271,6 @@
         "avg_slowdown_pct": 66,
         "lat": 12.90116,
         "lon": 80.22812
-      },
-      {
-        "id": "chennai:442e08ec4b|abdf0ebe40",
-        "from_stop": "Sholinganallur Accenture",
-        "to_stop": "P U Office Sholinganallur",
-        "appearances": 2,
-        "avg_speed_kmph": 9.1,
-        "avg_typical_kmph": 18.3,
-        "avg_slowdown_pct": 62,
-        "lat": 12.90412,
-        "lon": 80.22816
-      },
-      {
-        "id": "chennai:e6219fafee|mtc9437",
-        "from_stop": "Poonamallee Government Hospital",
-        "to_stop": "Poonamallee",
-        "appearances": 2,
-        "avg_speed_kmph": 12.4,
-        "avg_typical_kmph": 19.9,
-        "avg_slowdown_pct": 46,
-        "lat": 13.05081,
-        "lon": 80.09506
       }
     ]
   },
@@ -3342,6 +3342,240 @@
       "live_buses_on_route": 93,
       "active_alerts_count": 2,
       "top_slow_corridors": []
+    },
+    {
+      "bucket_15m": "2026-12-17T10:15Z",
+      "captured_utc": "2026-12-17T10:16:40Z",
+      "captured_ist": "2026-12-17 15:46 IST",
+      "ist_date": "2026-12-17",
+      "ist_hour": 15,
+      "peak_period": "midday",
+      "city_median_kmph": 19.0,
+      "live_buses_total": 1183,
+      "live_buses_on_route": 906,
+      "active_alerts_count": 2,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:a7c0854a13|a234fff133",
+          "from_stop": "Payaigada Evening Bazzar Road",
+          "to_stop": "Broadway Flower Bazzar",
+          "speed_now": 3.1,
+          "speed_typical": 7.3,
+          "congestion": 0.85,
+          "buses_hr": 5,
+          "lat": 13.08605,
+          "lon": 80.28084
+        },
+        {
+          "id": "chennai:54b5ec378c|39f30477bd",
+          "from_stop": "St. Thomas Mount Post Office",
+          "to_stop": "Guindy B.T.",
+          "speed_now": 5.2,
+          "speed_typical": 17.5,
+          "congestion": 0.83,
+          "buses_hr": 10,
+          "lat": 13.00813,
+          "lon": 80.20367
+        },
+        {
+          "id": "chennai:8a0085aa08|5a67fa0c5f",
+          "from_stop": "Gangai Amman Temple",
+          "to_stop": "Guindy Cipet",
+          "speed_now": 6.4,
+          "speed_typical": 18.9,
+          "congestion": 0.82,
+          "buses_hr": 31,
+          "lat": 13.0168,
+          "lon": 80.20546
+        },
+        {
+          "id": "chennai:4727ffc0ce|dc80e7c770",
+          "from_stop": "KCBT - Kilambakkam",
+          "to_stop": "Urapakkam Tea Shop",
+          "speed_now": 5.2,
+          "speed_typical": 12.7,
+          "congestion": 0.82,
+          "buses_hr": 3,
+          "lat": 12.87313,
+          "lon": 80.07794
+        },
+        {
+          "id": "chennai:cd439e2f9a|deb73ab3ab",
+          "from_stop": "Teynampet Metro Railway Station",
+          "to_stop": "Nandanam Metro",
+          "speed_now": 6.2,
+          "speed_typical": 12.7,
+          "congestion": 0.8,
+          "buses_hr": 7,
+          "lat": 13.03241,
+          "lon": 80.24258
+        },
+        {
+          "id": "chennai:51f4eff96f|6efe8e5d47",
+          "from_stop": "Gandhi Mandapam",
+          "to_stop": "Raj Bhavan Quarters",
+          "speed_now": 7.5,
+          "speed_typical": 31.6,
+          "congestion": 0.79,
+          "buses_hr": 6,
+          "lat": 13.00929,
+          "lon": 80.2279
+        },
+        {
+          "id": "chennai:5a60248a1f|8a0085aa08",
+          "from_stop": "Kalaimagal Nagar",
+          "to_stop": "Gangai Amman Temple",
+          "speed_now": 8.1,
+          "speed_typical": 18.2,
+          "congestion": 0.78,
+          "buses_hr": 43,
+          "lat": 13.02146,
+          "lon": 80.20644
+        },
+        {
+          "id": "chennai:216e0710d5|93bdf7bcfc",
+          "from_stop": "Alapakkam Alamelu Kalyana Mandapam",
+          "to_stop": "Maduravoyal Erikarai",
+          "speed_now": 9.5,
+          "speed_typical": 17.2,
+          "congestion": 0.78,
+          "buses_hr": 5,
+          "lat": 13.06035,
+          "lon": 80.1603
+        },
+        {
+          "id": "chennai:5db8b0b5be|0b34aac2bb",
+          "from_stop": "Chinnamalai Bus Stand",
+          "to_stop": "Guindy Halda",
+          "speed_now": 7.9,
+          "speed_typical": 26.8,
+          "congestion": 0.77,
+          "buses_hr": 6,
+          "lat": 13.00958,
+          "lon": 80.22766
+        },
+        {
+          "id": "chennai:e60c6c1ffd|6efe8e5d47",
+          "from_stop": "Gandhi Mandapam",
+          "to_stop": "Raj Bhavan Quarters",
+          "speed_now": 8.8,
+          "speed_typical": 25.3,
+          "congestion": 0.76,
+          "buses_hr": 36,
+          "lat": 13.00908,
+          "lon": 80.22872
+        },
+        {
+          "id": "chennai:20bab82f07|e60c6c1ffd",
+          "from_stop": "Gandhi Mandapam",
+          "to_stop": "Gandhi Mandapam",
+          "speed_now": 8.5,
+          "speed_typical": 24.2,
+          "congestion": 0.76,
+          "buses_hr": 5,
+          "lat": 13.00743,
+          "lon": 80.23711
+        },
+        {
+          "id": "chennai:662c8f9ac0|4052a30852",
+          "from_stop": "Thomas Munro Statue",
+          "to_stop": "Stop",
+          "speed_now": 5.7,
+          "speed_typical": 11.5,
+          "congestion": 0.75,
+          "buses_hr": 6,
+          "lat": 13.08628,
+          "lon": 80.28474
+        },
+        {
+          "id": "chennai:5a67fa0c5f|84e64ebecc",
+          "from_stop": "Guindy Cipet",
+          "to_stop": "Alanthur Metro",
+          "speed_now": 8.5,
+          "speed_typical": 22.5,
+          "congestion": 0.75,
+          "buses_hr": 40,
+          "lat": 13.00719,
+          "lon": 80.2037
+        },
+        {
+          "id": "chennai:1ce7e298fb|2afbce3d89",
+          "from_stop": "Muthamil Nagar",
+          "to_stop": "Manali Road Junction",
+          "speed_now": 5.0,
+          "speed_typical": 14.1,
+          "congestion": 0.74,
+          "buses_hr": 3,
+          "lat": 13.13539,
+          "lon": 80.2544
+        },
+        {
+          "id": "chennai:f6aff328b1|7f2dbc73e5",
+          "from_stop": "Vellivoyalchavadi",
+          "to_stop": "Kondakarai",
+          "speed_now": 8.7,
+          "speed_typical": 13.9,
+          "congestion": 0.74,
+          "buses_hr": 7,
+          "lat": 13.23668,
+          "lon": 80.27387
+        },
+        {
+          "id": "chennai:cf27da42c6|ebd23c92ff",
+          "from_stop": "Vallalar Nagar Bus Terminus",
+          "to_stop": "Vallalar Nagar Bus Depot",
+          "speed_now": 5.3,
+          "speed_typical": 15.7,
+          "congestion": 0.73,
+          "buses_hr": 4,
+          "lat": 13.10549,
+          "lon": 80.27978
+        },
+        {
+          "id": "chennai:6168dbb690|fb55b232ff",
+          "from_stop": "Mylapore Tank",
+          "to_stop": "Mandaveli",
+          "speed_now": 13.8,
+          "speed_typical": 27.2,
+          "congestion": 0.73,
+          "buses_hr": 4,
+          "lat": 13.03545,
+          "lon": 80.2657
+        },
+        {
+          "id": "chennai:7c7ea364f9|f23674efb5",
+          "from_stop": "Nucleus Company",
+          "to_stop": "Chemmenchery Arch",
+          "speed_now": 11.3,
+          "speed_typical": 43.2,
+          "congestion": 0.73,
+          "buses_hr": 5,
+          "lat": 12.87883,
+          "lon": 80.21456
+        },
+        {
+          "id": "chennai:2332ccf055|4c4d9e4da7",
+          "from_stop": "Chromepet",
+          "to_stop": "Tambaram Sanatorium Bus Stand",
+          "speed_now": 11.4,
+          "speed_typical": 22.1,
+          "congestion": 0.72,
+          "buses_hr": 3,
+          "lat": 12.94427,
+          "lon": 80.13483
+        },
+        {
+          "id": "chennai:f7d2c3b2b2|d2065f2aff",
+          "from_stop": "Lone Square",
+          "to_stop": "Flower Bazzar",
+          "speed_now": 5.5,
+          "speed_typical": 6.4,
+          "congestion": 0.72,
+          "buses_hr": 21,
+          "lat": 13.08831,
+          "lon": 80.28247
+        }
+      ]
     }
   ]
 }
