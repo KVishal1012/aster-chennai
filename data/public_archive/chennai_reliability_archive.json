@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-17T10:16:40Z",
+  "updated_utc": "2026-12-17T17:59:40Z",
   "summary": {
-    "snapshot_count": 16,
+    "snapshot_count": 17,
     "days_covered": 10,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-17 15:46 IST",
-    "avg_city_median_kmph": 25.8,
+    "last_ist": "2026-12-17 23:29 IST",
+    "avg_city_median_kmph": 25.7,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 16.9,
-    "weekday_median_kmph": 26.2,
+    "weekday_median_kmph": 26.0,
     "weekend_median_kmph": 25.0,
-    "recurring_bottlenecks_count": 27,
+    "recurring_bottlenecks_count": 29,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -99,11 +99,11 @@
       {
         "date": "2026-12-17",
         "is_weekend": false,
-        "snapshots": 2,
-        "median_kmph": 27.5,
+        "snapshots": 3,
+        "median_kmph": 26.1,
         "am_kmph": null,
         "pm_kmph": null,
-        "avg_buses": 676
+        "avg_buses": 651
       }
     ],
     "chronic_bottlenecks": [
@@ -111,10 +111,10 @@
         "id": "chennai:4426a0fbed|42ab325574",
         "from_stop": "Maduravoyal Market",
         "to_stop": "Vanagaram",
-        "appearances": 3,
-        "avg_speed_kmph": 4.9,
-        "avg_typical_kmph": 19.4,
-        "avg_slowdown_pct": 80,
+        "appearances": 4,
+        "avg_speed_kmph": 5.9,
+        "avg_typical_kmph": 15.7,
+        "avg_slowdown_pct": 76,
         "lat": 13.06153,
         "lon": 80.16541
       },
@@ -262,15 +262,15 @@
         "lon": 80.25542
       },
       {
-        "id": "chennai:442e08ec4b|631428b3f4",
-        "from_stop": "Sholinganallur Accenture",
-        "to_stop": "P U Office Sholinganallur",
+        "id": "chennai:589a57f668|8fb4d8d674",
+        "from_stop": "Bharathi Nagar(periyar Patahi)",
+        "to_stop": "Thyagaraya Nagar Burkit Road",
         "appearances": 2,
-        "avg_speed_kmph": 7.8,
-        "avg_typical_kmph": null,
-        "avg_slowdown_pct": 66,
-        "lat": 12.90116,
-        "lon": 80.22812
+        "avg_speed_kmph": 12.6,
+        "avg_typical_kmph": 15.6,
+        "avg_slowdown_pct": 70,
+        "lat": 13.04043,
+        "lon": 80.23995
       }
     ]
   },
@@ -3574,6 +3574,240 @@
           "buses_hr": 21,
           "lat": 13.08831,
           "lon": 80.28247
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-17T17:45Z",
+      "captured_utc": "2026-12-17T17:59:40Z",
+      "captured_ist": "2026-12-17 23:29 IST",
+      "ist_date": "2026-12-17",
+      "ist_hour": 23,
+      "peak_period": "late_eve",
+      "city_median_kmph": 23.4,
+      "live_buses_total": 600,
+      "live_buses_on_route": 193,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:a9e8f8c8b8|e9b6a53f10",
+          "from_stop": "Nerkundram",
+          "to_stop": "Mettukulam",
+          "speed_now": 4.8,
+          "speed_typical": 27.1,
+          "congestion": 0.82,
+          "buses_hr": 14,
+          "lat": 13.0733,
+          "lon": 80.18983
+        },
+        {
+          "id": "chennai:5a60248a1f|3a50c46426",
+          "from_stop": "Kalaimagal Nagar",
+          "to_stop": "Butt Road-TMP",
+          "speed_now": 3.8,
+          "speed_typical": 14.3,
+          "congestion": 0.81,
+          "buses_hr": 3,
+          "lat": 13.01934,
+          "lon": 80.20636
+        },
+        {
+          "id": "chennai:a9e8f8c8b8|040f56c5fc",
+          "from_stop": "Nerkundram",
+          "to_stop": "Rohini Theatre",
+          "speed_now": 4.7,
+          "speed_typical": 27.9,
+          "congestion": 0.81,
+          "buses_hr": 6,
+          "lat": 13.07435,
+          "lon": 80.1915
+        },
+        {
+          "id": "chennai:513ca9d73a|stn_82d02661fa",
+          "from_stop": "Nerkundram",
+          "to_stop": "Mettukulam",
+          "speed_now": 6.0,
+          "speed_typical": 29.7,
+          "congestion": 0.8,
+          "buses_hr": 32,
+          "lat": 13.0733,
+          "lon": 80.18983
+        },
+        {
+          "id": "chennai:mtc5771|f3ade216a3",
+          "from_stop": "D.L.F.",
+          "to_stop": "Ramapuram Moon Light",
+          "speed_now": 6.7,
+          "speed_typical": null,
+          "congestion": 0.79,
+          "buses_hr": 4,
+          "lat": 13.02517,
+          "lon": 80.17634
+        },
+        {
+          "id": "chennai:7ee2fcddd5|cf5490ba3b",
+          "from_stop": "Ekkattuthangal",
+          "to_stop": "Guindy Cipet",
+          "speed_now": 8.2,
+          "speed_typical": 9.8,
+          "congestion": 0.71,
+          "buses_hr": 8,
+          "lat": 13.01852,
+          "lon": 80.20618
+        },
+        {
+          "id": "chennai:2247ee9139|5ed1f81005",
+          "from_stop": "Taylors Road",
+          "to_stop": "Ega Theatre",
+          "speed_now": 7.0,
+          "speed_typical": 24.0,
+          "congestion": 0.71,
+          "buses_hr": 11,
+          "lat": 13.07678,
+          "lon": 80.23805
+        },
+        {
+          "id": "chennai:1c197836d6|9803c7c3f3",
+          "from_stop": "M.G.R. Koyambedu B.T.",
+          "to_stop": "MMDA Colony Road Junction",
+          "speed_now": 6.8,
+          "speed_typical": 17.0,
+          "congestion": 0.71,
+          "buses_hr": 5,
+          "lat": 13.06928,
+          "lon": 80.20473
+        },
+        {
+          "id": "chennai:589a57f668|8fb4d8d674",
+          "from_stop": "Bharathi Nagar(periyar Patahi)",
+          "to_stop": "Thyagaraya Nagar Burkit Road",
+          "speed_now": 13.2,
+          "speed_typical": 15.6,
+          "congestion": 0.69,
+          "buses_hr": 3,
+          "lat": 13.04043,
+          "lon": 80.23995
+        },
+        {
+          "id": "chennai:fac20ba78e|mtc5771",
+          "from_stop": "Ramapuram",
+          "to_stop": "D.L.F.",
+          "speed_now": 9.7,
+          "speed_typical": 29.1,
+          "congestion": 0.68,
+          "buses_hr": 8,
+          "lat": 13.02088,
+          "lon": 80.18386
+        },
+        {
+          "id": "chennai:773e1fd2e1|0f34cf4e14",
+          "from_stop": "G R Palayam",
+          "to_stop": "Pattamandhri",
+          "speed_now": 9.6,
+          "speed_typical": null,
+          "congestion": 0.67,
+          "buses_hr": 4,
+          "lat": 13.24898,
+          "lon": 80.27414
+        },
+        {
+          "id": "chennai:stn_04324b913f|662c8f9ac0",
+          "from_stop": "M.G.R. Central R.S.",
+          "to_stop": "Thomas Munro Statue",
+          "speed_now": 8.5,
+          "speed_typical": 25.5,
+          "congestion": 0.67,
+          "buses_hr": 3,
+          "lat": 13.08236,
+          "lon": 80.28113
+        },
+        {
+          "id": "chennai:6168dbb690|fb55b232ff",
+          "from_stop": "Mylapore Tank",
+          "to_stop": "Mandaveli",
+          "speed_now": 16.1,
+          "speed_typical": 45.9,
+          "congestion": 0.67,
+          "buses_hr": 5,
+          "lat": 13.03545,
+          "lon": 80.2657
+        },
+        {
+          "id": "chennai:72f376b7e3|stn_0155a57443",
+          "from_stop": "Periyar Salai",
+          "to_stop": "Liberty",
+          "speed_now": 8.7,
+          "speed_typical": 21.9,
+          "congestion": 0.67,
+          "buses_hr": 3,
+          "lat": 13.05409,
+          "lon": 80.22992
+        },
+        {
+          "id": "chennai:mtc7719|1f1b92b9ca",
+          "from_stop": "Redhills Bus Terminus",
+          "to_stop": "Redhills B.T.",
+          "speed_now": 6.9,
+          "speed_typical": 16.6,
+          "congestion": 0.66,
+          "buses_hr": 3,
+          "lat": 13.18963,
+          "lon": 80.18742
+        },
+        {
+          "id": "chennai:stn_82d02661fa|040f56c5fc",
+          "from_stop": "Mettukulam",
+          "to_stop": "Rohini Theatre",
+          "speed_now": 10.2,
+          "speed_typical": 27.7,
+          "congestion": 0.63,
+          "buses_hr": 15,
+          "lat": 13.07451,
+          "lon": 80.19442
+        },
+        {
+          "id": "chennai:4426a0fbed|42ab325574",
+          "from_stop": "Maduravoyal Market",
+          "to_stop": "Vanagaram",
+          "speed_now": 9.0,
+          "speed_typical": 8.4,
+          "congestion": 0.63,
+          "buses_hr": 18,
+          "lat": 13.06153,
+          "lon": 80.16541
+        },
+        {
+          "id": "chennai:a9deb3deb0|6168dbb690",
+          "from_stop": "Tholkappiar Park",
+          "to_stop": "Mylapore Tank",
+          "speed_now": 17.1,
+          "speed_typical": 43.7,
+          "congestion": 0.63,
+          "buses_hr": 3,
+          "lat": 13.03149,
+          "lon": 80.26694
+        },
+        {
+          "id": "chennai:e9b6a53f10|040f56c5fc",
+          "from_stop": "Mettukulam",
+          "to_stop": "Rohini Theatre",
+          "speed_now": 10.0,
+          "speed_typical": 25.9,
+          "congestion": 0.61,
+          "buses_hr": 6,
+          "lat": 13.07451,
+          "lon": 80.19442
+        },
+        {
+          "id": "chennai:7f9c554ff2|a116d2febc",
+          "from_stop": "Vandalur Gate",
+          "to_stop": "Stop",
+          "speed_now": 14.9,
+          "speed_typical": 32.6,
+          "congestion": 0.59,
+          "buses_hr": 11,
+          "lat": 12.88463,
+          "lon": 80.08237
         }
       ]
     }
