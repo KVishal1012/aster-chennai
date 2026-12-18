@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-18T09:56:18Z",
+  "updated_utc": "2026-12-18T17:47:43Z",
   "summary": {
-    "snapshot_count": 18,
+    "snapshot_count": 19,
     "days_covered": 11,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-18 15:26 IST",
-    "avg_city_median_kmph": 25.3,
+    "last_ist": "2026-12-18 23:17 IST",
+    "avg_city_median_kmph": 25.1,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 16.9,
-    "weekday_median_kmph": 25.5,
+    "weekday_median_kmph": 25.2,
     "weekend_median_kmph": 25.0,
-    "recurring_bottlenecks_count": 31,
+    "recurring_bottlenecks_count": 32,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -108,11 +108,11 @@
       {
         "date": "2026-12-18",
         "is_weekend": false,
-        "snapshots": 1,
-        "median_kmph": 19.7,
+        "snapshots": 2,
+        "median_kmph": 20.5,
         "am_kmph": null,
         "pm_kmph": null,
-        "avg_buses": 2625
+        "avg_buses": 1760
       }
     ],
     "chronic_bottlenecks": [
@@ -120,10 +120,10 @@
         "id": "chennai:4426a0fbed|42ab325574",
         "from_stop": "Maduravoyal Market",
         "to_stop": "Vanagaram",
-        "appearances": 4,
-        "avg_speed_kmph": 5.9,
-        "avg_typical_kmph": 15.7,
-        "avg_slowdown_pct": 76,
+        "appearances": 5,
+        "avg_speed_kmph": 6.2,
+        "avg_typical_kmph": 14.2,
+        "avg_slowdown_pct": 75,
         "lat": 13.06153,
         "lon": 80.16541
       },
@@ -131,12 +131,34 @@
         "id": "chennai:4426a0fbed|stn_42ab325574",
         "from_stop": "Maduravoyal Market",
         "to_stop": "Vanagaram",
-        "appearances": 3,
-        "avg_speed_kmph": 5.2,
-        "avg_typical_kmph": 7.4,
-        "avg_slowdown_pct": 72,
+        "appearances": 4,
+        "avg_speed_kmph": 5.3,
+        "avg_typical_kmph": 9.4,
+        "avg_slowdown_pct": 73,
         "lat": 13.06133,
         "lon": 80.16495
+      },
+      {
+        "id": "chennai:6168dbb690|fb55b232ff",
+        "from_stop": "Mylapore Tank",
+        "to_stop": "Mandaveli",
+        "appearances": 3,
+        "avg_speed_kmph": 11.7,
+        "avg_typical_kmph": 36.5,
+        "avg_slowdown_pct": 76,
+        "lat": 13.03545,
+        "lon": 80.2657
+      },
+      {
+        "id": "chennai:a04ba80a8a|19f4e8f7c7",
+        "from_stop": "Alanthur Metro",
+        "to_stop": "Guindy Cipet",
+        "appearances": 3,
+        "avg_speed_kmph": 25.3,
+        "avg_typical_kmph": 34.2,
+        "avg_slowdown_pct": 32,
+        "lat": 13.007,
+        "lon": 80.20346
       },
       {
         "id": "chennai:ea5e4636f7|e13d540d50",
@@ -258,28 +280,6 @@
         "avg_slowdown_pct": 75,
         "lat": 13.09302,
         "lon": 80.1985
-      },
-      {
-        "id": "chennai:stn_6083c8f1d1|f70baa891c",
-        "from_stop": "Anna Nagar C.P.W.D. Quarters",
-        "to_stop": "Thirumangalam",
-        "appearances": 2,
-        "avg_speed_kmph": 6.5,
-        "avg_typical_kmph": 28.6,
-        "avg_slowdown_pct": 74,
-        "lat": 13.08724,
-        "lon": 80.19856
-      },
-      {
-        "id": "chennai:3a4a043e5a|2afbce3d89",
-        "from_stop": "Kaviarasu Kannadasan Nagar B.T.",
-        "to_stop": "Manali Road Junction",
-        "appearances": 2,
-        "avg_speed_kmph": 12.3,
-        "avg_typical_kmph": 25.5,
-        "avg_slowdown_pct": 72,
-        "lat": 13.13655,
-        "lon": 80.25542
       }
     ]
   },
@@ -4051,6 +4051,240 @@
           "buses_hr": 38,
           "lat": 13.08831,
           "lon": 80.28247
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-18T17:45Z",
+      "captured_utc": "2026-12-18T17:47:43Z",
+      "captured_ist": "2026-12-18 23:17 IST",
+      "ist_date": "2026-12-18",
+      "ist_hour": 23,
+      "peak_period": "late_eve",
+      "city_median_kmph": 21.3,
+      "live_buses_total": 896,
+      "live_buses_on_route": 265,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:6168dbb690|fb55b232ff",
+          "from_stop": "Mylapore Tank",
+          "to_stop": "Mandaveli",
+          "speed_now": 5.2,
+          "speed_typical": null,
+          "congestion": 0.89,
+          "buses_hr": 3,
+          "lat": 13.03545,
+          "lon": 80.2657
+        },
+        {
+          "id": "chennai:mtc10580|422d87cc4b",
+          "from_stop": "Manali New Town Old Bus Terminus",
+          "to_stop": "Old Nappalayam",
+          "speed_now": 5.8,
+          "speed_typical": null,
+          "congestion": 0.83,
+          "buses_hr": 6,
+          "lat": 13.21333,
+          "lon": 80.27171
+        },
+        {
+          "id": "chennai:e0c9506204|20d582fc02",
+          "from_stop": "Stop",
+          "to_stop": "Ramapuram Military Quaters",
+          "speed_now": 5.4,
+          "speed_typical": 31.6,
+          "congestion": 0.83,
+          "buses_hr": 10,
+          "lat": 13.00942,
+          "lon": 80.19591
+        },
+        {
+          "id": "chennai:3c24a019e0|552e465453",
+          "from_stop": "Vadamangalam Road Junction",
+          "to_stop": "Mambakkam",
+          "speed_now": 5.8,
+          "speed_typical": null,
+          "congestion": 0.82,
+          "buses_hr": 4,
+          "lat": 12.94281,
+          "lon": 79.9197
+        },
+        {
+          "id": "chennai:stn_ff7ca036ae|4d1e2803ec",
+          "from_stop": "Kasimedu Police Station",
+          "to_stop": "Kasimedu",
+          "speed_now": 4.3,
+          "speed_typical": 28.5,
+          "congestion": 0.82,
+          "buses_hr": 3,
+          "lat": 13.12437,
+          "lon": 80.29442
+        },
+        {
+          "id": "chennai:718d167ca0|b0e275cc8a",
+          "from_stop": "Seevaram",
+          "to_stop": "D B Jain College",
+          "speed_now": 6.0,
+          "speed_typical": 28.6,
+          "congestion": 0.79,
+          "buses_hr": 18,
+          "lat": 12.94741,
+          "lon": 80.24013
+        },
+        {
+          "id": "chennai:75660dd503|ed86c839ec",
+          "from_stop": "Pattamandhri",
+          "to_stop": "G R Palayam",
+          "speed_now": 6.8,
+          "speed_typical": null,
+          "congestion": 0.79,
+          "buses_hr": 12,
+          "lat": 13.24783,
+          "lon": 80.27438
+        },
+        {
+          "id": "chennai:4426a0fbed|stn_42ab325574",
+          "from_stop": "Maduravoyal Market",
+          "to_stop": "Vanagaram",
+          "speed_now": 5.7,
+          "speed_typical": 11.4,
+          "congestion": 0.76,
+          "buses_hr": 25,
+          "lat": 13.06133,
+          "lon": 80.16495
+        },
+        {
+          "id": "chennai:ed86c839ec|62e17c0b3e",
+          "from_stop": "G R Palayam",
+          "to_stop": "Kondakkarai",
+          "speed_now": 6.8,
+          "speed_typical": null,
+          "congestion": 0.76,
+          "buses_hr": 6,
+          "lat": 13.23893,
+          "lon": 80.2741
+        },
+        {
+          "id": "chennai:stn_04324b913f|662c8f9ac0",
+          "from_stop": "M.G.R. Central R.S.",
+          "to_stop": "Thomas Munro Statue",
+          "speed_now": 6.3,
+          "speed_typical": 20.7,
+          "congestion": 0.75,
+          "buses_hr": 3,
+          "lat": 13.08236,
+          "lon": 80.28113
+        },
+        {
+          "id": "chennai:422d87cc4b|f6aff328b1",
+          "from_stop": "Old Nappalayam",
+          "to_stop": "Vellivoyalchavadi",
+          "speed_now": 8.3,
+          "speed_typical": null,
+          "congestion": 0.74,
+          "buses_hr": 3,
+          "lat": 13.23124,
+          "lon": 80.27384
+        },
+        {
+          "id": "chennai:a04ba80a8a|19f4e8f7c7",
+          "from_stop": "Alanthur Metro",
+          "to_stop": "Guindy Cipet",
+          "speed_now": 9.9,
+          "speed_typical": 33.4,
+          "congestion": 0.73,
+          "buses_hr": 73,
+          "lat": 13.007,
+          "lon": 80.20346
+        },
+        {
+          "id": "chennai:3cfef6c464|e0c9506204",
+          "from_stop": "Stop",
+          "to_stop": "Stop",
+          "speed_now": 6.4,
+          "speed_typical": 23.8,
+          "congestion": 0.73,
+          "buses_hr": 13,
+          "lat": 13.0074,
+          "lon": 80.19861
+        },
+        {
+          "id": "chennai:a14e5fc2d1|54b5ec378c",
+          "from_stop": "Alandur Depot",
+          "to_stop": "St. Thomas Mount Post Office",
+          "speed_now": 10.3,
+          "speed_typical": 30.2,
+          "congestion": 0.73,
+          "buses_hr": 11,
+          "lat": 12.99911,
+          "lon": 80.19297
+        },
+        {
+          "id": "chennai:d4a2422e1e|5335f97fac",
+          "from_stop": "Vyasarpadi Ashok Pillar",
+          "to_stop": "Kannigapuram Ramalinga Temple",
+          "speed_now": 14.3,
+          "speed_typical": null,
+          "congestion": 0.72,
+          "buses_hr": 3,
+          "lat": 13.10556,
+          "lon": 80.27089
+        },
+        {
+          "id": "chennai:a8c1acd0f5|75660dd503",
+          "from_stop": "Melur",
+          "to_stop": "Pattamandhri",
+          "speed_now": 9.8,
+          "speed_typical": null,
+          "congestion": 0.72,
+          "buses_hr": 3,
+          "lat": 13.25623,
+          "lon": 80.27483
+        },
+        {
+          "id": "chennai:prm_c04159bc14|ceef933916",
+          "from_stop": "Stop",
+          "to_stop": "Thiruvanmiyur Jayanthi Theatre",
+          "speed_now": 6.2,
+          "speed_typical": 25.0,
+          "congestion": 0.72,
+          "buses_hr": 17,
+          "lat": 12.98772,
+          "lon": 80.2557
+        },
+        {
+          "id": "chennai:a22137e52d|563030c5dc",
+          "from_stop": "Thiruverkadu MGR Nagar",
+          "to_stop": "Thiruverkadu Gurimedai",
+          "speed_now": 5.6,
+          "speed_typical": 12.4,
+          "congestion": 0.71,
+          "buses_hr": 5,
+          "lat": 13.06787,
+          "lon": 80.12834
+        },
+        {
+          "id": "chennai:4426a0fbed|42ab325574",
+          "from_stop": "Maduravoyal Market",
+          "to_stop": "Vanagaram",
+          "speed_now": 7.2,
+          "speed_typical": 9.9,
+          "congestion": 0.71,
+          "buses_hr": 20,
+          "lat": 13.06153,
+          "lon": 80.16541
+        },
+        {
+          "id": "chennai:214c7e589a|19f4e8f7c7",
+          "from_stop": "Guindy M K N Salai",
+          "to_stop": "Guindy Cipet",
+          "speed_now": 8.2,
+          "speed_typical": 23.6,
+          "congestion": 0.7,
+          "buses_hr": 25,
+          "lat": 13.00657,
+          "lon": 80.20291
         }
       ]
     }
