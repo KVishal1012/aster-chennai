@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-17T17:59:40Z",
+  "updated_utc": "2026-12-18T09:56:18Z",
   "summary": {
-    "snapshot_count": 17,
-    "days_covered": 10,
+    "snapshot_count": 18,
+    "days_covered": 11,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-17 23:29 IST",
-    "avg_city_median_kmph": 25.7,
+    "last_ist": "2026-12-18 15:26 IST",
+    "avg_city_median_kmph": 25.3,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 16.9,
-    "weekday_median_kmph": 26.0,
+    "weekday_median_kmph": 25.5,
     "weekend_median_kmph": 25.0,
-    "recurring_bottlenecks_count": 29,
+    "recurring_bottlenecks_count": 31,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -104,6 +104,15 @@
         "am_kmph": null,
         "pm_kmph": null,
         "avg_buses": 651
+      },
+      {
+        "date": "2026-12-18",
+        "is_weekend": false,
+        "snapshots": 1,
+        "median_kmph": 19.7,
+        "am_kmph": null,
+        "pm_kmph": null,
+        "avg_buses": 2625
       }
     ],
     "chronic_bottlenecks": [
@@ -185,6 +194,17 @@
         "lon": 80.24986
       },
       {
+        "id": "chennai:709ab7ffed|2c33ad1d4f",
+        "from_stop": "Sriperumbudur Bypass",
+        "to_stop": "Sriperumbudur Bus Stand",
+        "appearances": 2,
+        "avg_speed_kmph": 3.2,
+        "avg_typical_kmph": 11.2,
+        "avg_slowdown_pct": 85,
+        "lat": 12.96493,
+        "lon": 79.94538
+      },
+      {
         "id": "chennai:8a0085aa08|5a67fa0c5f",
         "from_stop": "Gangai Amman Temple",
         "to_stop": "Guindy Cipet",
@@ -260,17 +280,6 @@
         "avg_slowdown_pct": 72,
         "lat": 13.13655,
         "lon": 80.25542
-      },
-      {
-        "id": "chennai:589a57f668|8fb4d8d674",
-        "from_stop": "Bharathi Nagar(periyar Patahi)",
-        "to_stop": "Thyagaraya Nagar Burkit Road",
-        "appearances": 2,
-        "avg_speed_kmph": 12.6,
-        "avg_typical_kmph": 15.6,
-        "avg_slowdown_pct": 70,
-        "lat": 13.04043,
-        "lon": 80.23995
       }
     ]
   },
@@ -3808,6 +3817,240 @@
           "buses_hr": 11,
           "lat": 12.88463,
           "lon": 80.08237
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-18T09:45Z",
+      "captured_utc": "2026-12-18T09:56:18Z",
+      "captured_ist": "2026-12-18 15:26 IST",
+      "ist_date": "2026-12-18",
+      "ist_hour": 15,
+      "peak_period": "midday",
+      "city_median_kmph": 19.7,
+      "live_buses_total": 2625,
+      "live_buses_on_route": 1991,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:00dd9b06f7|2afbce3d89",
+          "from_stop": "Kaviarasu Kannadasan Nagar B.T.",
+          "to_stop": "Manali Road Junction",
+          "speed_now": 5.1,
+          "speed_typical": 11.2,
+          "congestion": 0.91,
+          "buses_hr": 7,
+          "lat": 13.13655,
+          "lon": 80.25542
+        },
+        {
+          "id": "chennai:709ab7ffed|2c33ad1d4f",
+          "from_stop": "Sriperumbudur Bypass",
+          "to_stop": "Sriperumbudur Bus Stand",
+          "speed_now": 3.1,
+          "speed_typical": 12.2,
+          "congestion": 0.85,
+          "buses_hr": 12,
+          "lat": 12.96493,
+          "lon": 79.94538
+        },
+        {
+          "id": "chennai:11a58d0bdf|d7c8693fbf",
+          "from_stop": "S.R.P. Colony",
+          "to_stop": "T.V.K. Nagar",
+          "speed_now": 5.6,
+          "speed_typical": null,
+          "congestion": 0.84,
+          "buses_hr": 4,
+          "lat": 13.11632,
+          "lon": 80.2313
+        },
+        {
+          "id": "chennai:mtc8252|mtc8250",
+          "from_stop": "Pulicat Bus Stand Pazhaverkadu",
+          "to_stop": "Pulicat Old Market Pazhaverkadu",
+          "speed_now": 6.7,
+          "speed_typical": 31.4,
+          "congestion": 0.82,
+          "buses_hr": 3,
+          "lat": 13.41346,
+          "lon": 80.31409
+        },
+        {
+          "id": "chennai:9b9a8ae83d|56a315fa84",
+          "from_stop": "Mount Road T.V.S.",
+          "to_stop": "Mount Road Thousand Light",
+          "speed_now": 5.8,
+          "speed_typical": 17.7,
+          "congestion": 0.79,
+          "buses_hr": 72,
+          "lat": 13.0577,
+          "lon": 80.25778
+        },
+        {
+          "id": "chennai:56a315fa84|25b11bec37",
+          "from_stop": "Mount Road Thousand Light",
+          "to_stop": "DMS",
+          "speed_now": 6.0,
+          "speed_typical": null,
+          "congestion": 0.78,
+          "buses_hr": 6,
+          "lat": 13.05097,
+          "lon": 80.25012
+        },
+        {
+          "id": "chennai:mtc10534|stn_85fdd8700a",
+          "from_stop": "Manali B.T.",
+          "to_stop": "Manali Road Junction",
+          "speed_now": 6.0,
+          "speed_typical": 21.8,
+          "congestion": 0.73,
+          "buses_hr": 5,
+          "lat": 13.17888,
+          "lon": 80.25562
+        },
+        {
+          "id": "chennai:stn_de9014549c|8de4c3c4ac",
+          "from_stop": "Alwarpet Anjaneyar Temple",
+          "to_stop": "CIT Colony",
+          "speed_now": 5.8,
+          "speed_typical": 7.9,
+          "congestion": 0.73,
+          "buses_hr": 7,
+          "lat": 13.03853,
+          "lon": 80.25903
+        },
+        {
+          "id": "chennai:CHNS06227|10afdd1338",
+          "from_stop": "Padma Nagar",
+          "to_stop": "Retteri Junction",
+          "speed_now": 4.8,
+          "speed_typical": 13.5,
+          "congestion": 0.72,
+          "buses_hr": 31,
+          "lat": 13.1294,
+          "lon": 80.21485
+        },
+        {
+          "id": "chennai:25b11bec37|744cbf1de3",
+          "from_stop": "DMS",
+          "to_stop": "Thousand Light",
+          "speed_now": 9.8,
+          "speed_typical": 19.4,
+          "congestion": 0.72,
+          "buses_hr": 18,
+          "lat": 13.04962,
+          "lon": 80.24976
+        },
+        {
+          "id": "chennai:42ab325574|09be99fb37",
+          "from_stop": "Vanagaram",
+          "to_stop": "Vaanagaram",
+          "speed_now": 8.4,
+          "speed_typical": 18.2,
+          "congestion": 0.72,
+          "buses_hr": 38,
+          "lat": 13.06137,
+          "lon": 80.15727
+        },
+        {
+          "id": "chennai:8e220f9f9c|bdcd4453c6",
+          "from_stop": "Stop",
+          "to_stop": "Nandiyambakkam",
+          "speed_now": 6.8,
+          "speed_typical": 23.6,
+          "congestion": 0.71,
+          "buses_hr": 21,
+          "lat": 13.26346,
+          "lon": 80.27115
+        },
+        {
+          "id": "chennai:8683df114d|9ddd65eb07",
+          "from_stop": "Uppukarpettai",
+          "to_stop": "Power House Basin Bridge",
+          "speed_now": 6.8,
+          "speed_typical": 19.1,
+          "congestion": 0.7,
+          "buses_hr": 6,
+          "lat": 13.09814,
+          "lon": 80.2682
+        },
+        {
+          "id": "chennai:10afdd1338|0e4583375c",
+          "from_stop": "Retteri Junction",
+          "to_stop": "Lakshmipuram Shekar Shesha Mahal",
+          "speed_now": 6.6,
+          "speed_typical": 17.5,
+          "congestion": 0.7,
+          "buses_hr": 3,
+          "lat": 13.13178,
+          "lon": 80.21234
+        },
+        {
+          "id": "chennai:3bbe8e1c07|f8926c7ce3",
+          "from_stop": "Vinayagapuram",
+          "to_stop": "Villivakam Alamaram",
+          "speed_now": 5.8,
+          "speed_typical": null,
+          "congestion": 0.7,
+          "buses_hr": 3,
+          "lat": 13.13734,
+          "lon": 80.20572
+        },
+        {
+          "id": "chennai:bdcd4453c6|a8c1acd0f5",
+          "from_stop": "Nandiyambakkam",
+          "to_stop": "Melur",
+          "speed_now": 6.6,
+          "speed_typical": 18.5,
+          "congestion": 0.69,
+          "buses_hr": 30,
+          "lat": 13.26164,
+          "lon": 80.2751
+        },
+        {
+          "id": "chennai:1f1b32f006|cbe08b8401",
+          "from_stop": "Ariyapakkam",
+          "to_stop": "Periyapalayam Koil",
+          "speed_now": 11.6,
+          "speed_typical": 24.2,
+          "congestion": 0.69,
+          "buses_hr": 5,
+          "lat": 13.31158,
+          "lon": 80.03458
+        },
+        {
+          "id": "chennai:cdda010bf1|5073b245c0",
+          "from_stop": "70 Feet Road",
+          "to_stop": "Peravallur",
+          "speed_now": 5.6,
+          "speed_typical": 13.7,
+          "congestion": 0.68,
+          "buses_hr": 3,
+          "lat": 13.11632,
+          "lon": 80.2313
+        },
+        {
+          "id": "chennai:3eccc4e891|stn_5b910eea00",
+          "from_stop": "Park Station",
+          "to_stop": "High Court",
+          "speed_now": 10.4,
+          "speed_typical": 10.1,
+          "congestion": 0.68,
+          "buses_hr": 13,
+          "lat": 13.08503,
+          "lon": 80.28365
+        },
+        {
+          "id": "chennai:f7d2c3b2b2|d2065f2aff",
+          "from_stop": "Lone Square",
+          "to_stop": "Flower Bazzar",
+          "speed_now": 6.3,
+          "speed_typical": 6.5,
+          "congestion": 0.68,
+          "buses_hr": 38,
+          "lat": 13.08831,
+          "lon": 80.28247
         }
       ]
     }
