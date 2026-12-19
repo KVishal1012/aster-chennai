@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-18T17:47:43Z",
+  "updated_utc": "2026-12-19T09:30:59Z",
   "summary": {
-    "snapshot_count": 19,
-    "days_covered": 11,
+    "snapshot_count": 20,
+    "days_covered": 12,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-18 23:17 IST",
-    "avg_city_median_kmph": 25.1,
+    "last_ist": "2026-12-19 15:00 IST",
+    "avg_city_median_kmph": 24.8,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 16.9,
     "weekday_median_kmph": 25.2,
-    "weekend_median_kmph": 25.0,
-    "recurring_bottlenecks_count": 32,
+    "weekend_median_kmph": 24.0,
+    "recurring_bottlenecks_count": 34,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -113,6 +113,15 @@
         "am_kmph": null,
         "pm_kmph": null,
         "avg_buses": 1760
+      },
+      {
+        "date": "2026-12-19",
+        "is_weekend": true,
+        "snapshots": 1,
+        "median_kmph": 18.9,
+        "am_kmph": null,
+        "pm_kmph": null,
+        "avg_buses": 2566
       }
     ],
     "chronic_bottlenecks": [
@@ -227,6 +236,17 @@
         "lon": 79.94538
       },
       {
+        "id": "chennai:a7c0854a13|a234fff133",
+        "from_stop": "Payaigada Evening Bazzar Road",
+        "to_stop": "Broadway Flower Bazzar",
+        "appearances": 2,
+        "avg_speed_kmph": 3.5,
+        "avg_typical_kmph": 7.4,
+        "avg_slowdown_pct": 83,
+        "lat": 13.08605,
+        "lon": 80.28084
+      },
+      {
         "id": "chennai:8a0085aa08|5a67fa0c5f",
         "from_stop": "Gangai Amman Temple",
         "to_stop": "Guindy Cipet",
@@ -260,26 +280,15 @@
         "lon": 80.20644
       },
       {
-        "id": "chennai:prm_c5440b7e18|prm_c04159bc14",
-        "from_stop": "Stop",
-        "to_stop": "Stop",
+        "id": "chennai:3eccc4e891|662c8f9ac0",
+        "from_stop": "Park Station",
+        "to_stop": "Thomas Munro Statue",
         "appearances": 2,
-        "avg_speed_kmph": 5.5,
-        "avg_typical_kmph": 7.1,
-        "avg_slowdown_pct": 77,
-        "lat": 12.98036,
-        "lon": 80.25263
-      },
-      {
-        "id": "chennai:f70baa891c|2489b11ddc",
-        "from_stop": "Thirumangalam",
-        "to_stop": "Anna Nagar West",
-        "appearances": 2,
-        "avg_speed_kmph": 5.4,
-        "avg_typical_kmph": 17.5,
-        "avg_slowdown_pct": 75,
-        "lat": 13.09302,
-        "lon": 80.1985
+        "avg_speed_kmph": 7.0,
+        "avg_typical_kmph": 10.8,
+        "avg_slowdown_pct": 78,
+        "lat": 13.08242,
+        "lon": 80.2817
       }
     ]
   },
@@ -4285,6 +4294,240 @@
           "buses_hr": 25,
           "lat": 13.00657,
           "lon": 80.20291
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-19T09:30Z",
+      "captured_utc": "2026-12-19T09:30:59Z",
+      "captured_ist": "2026-12-19 15:00 IST",
+      "ist_date": "2026-12-19",
+      "ist_hour": 15,
+      "peak_period": "midday",
+      "city_median_kmph": 18.9,
+      "live_buses_total": 2566,
+      "live_buses_on_route": 1947,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:56dab19f0c|e13d540d50",
+          "from_stop": "Tambaram West",
+          "to_stop": "Tambaram West Bus Stand",
+          "speed_now": 2.2,
+          "speed_typical": 19.6,
+          "congestion": 0.9,
+          "buses_hr": 3,
+          "lat": 12.92596,
+          "lon": 80.11688
+        },
+        {
+          "id": "chennai:93c73d64da|1fa888d0da",
+          "from_stop": "Stop",
+          "to_stop": "Tambaram Railway Station East",
+          "speed_now": 3.0,
+          "speed_typical": null,
+          "congestion": 0.9,
+          "buses_hr": 5,
+          "lat": 12.92438,
+          "lon": 80.11527
+        },
+        {
+          "id": "chennai:61811e6c9f|950f66cdd4",
+          "from_stop": "Vadapalani Temple",
+          "to_stop": "Ashok Nagar Canara Bank",
+          "speed_now": 3.5,
+          "speed_typical": 17.1,
+          "congestion": 0.86,
+          "buses_hr": 4,
+          "lat": 13.04335,
+          "lon": 80.21241
+        },
+        {
+          "id": "chennai:03d1b2d465|dc8524d605",
+          "from_stop": "Vadapalani Temple",
+          "to_stop": "Vadapalani Kovil",
+          "speed_now": 4.4,
+          "speed_typical": 19.9,
+          "congestion": 0.86,
+          "buses_hr": 12,
+          "lat": 13.04638,
+          "lon": 80.21234
+        },
+        {
+          "id": "chennai:3eccc4e891|662c8f9ac0",
+          "from_stop": "Park Station",
+          "to_stop": "Thomas Munro Statue",
+          "speed_now": 6.7,
+          "speed_typical": 10.8,
+          "congestion": 0.86,
+          "buses_hr": 5,
+          "lat": 13.08242,
+          "lon": 80.2817
+        },
+        {
+          "id": "chennai:a7c0854a13|6363625abd",
+          "from_stop": "Payaigada Evening Bazzar Road",
+          "to_stop": "Stop",
+          "speed_now": 3.1,
+          "speed_typical": 10.5,
+          "congestion": 0.83,
+          "buses_hr": 20,
+          "lat": 13.08859,
+          "lon": 80.28151
+        },
+        {
+          "id": "chennai:a972a60426|23efb80781",
+          "from_stop": "Thambuchetty Street",
+          "to_stop": "Stop",
+          "speed_now": 3.7,
+          "speed_typical": 14.2,
+          "congestion": 0.83,
+          "buses_hr": 3,
+          "lat": 13.10505,
+          "lon": 80.29089
+        },
+        {
+          "id": "chennai:f98015bc12|stn_415b183d53",
+          "from_stop": "Wavin",
+          "to_stop": "Mogappair Road Junction",
+          "speed_now": 4.0,
+          "speed_typical": 16.9,
+          "congestion": 0.83,
+          "buses_hr": 3,
+          "lat": 13.08865,
+          "lon": 80.1695
+        },
+        {
+          "id": "chennai:4d1e2803ec|CHNS00759",
+          "from_stop": "Kasimedu",
+          "to_stop": "Tondiarpet Irumbu Company",
+          "speed_now": 3.1,
+          "speed_typical": 12.3,
+          "congestion": 0.82,
+          "buses_hr": 3,
+          "lat": 13.12499,
+          "lon": 80.29456
+        },
+        {
+          "id": "chennai:acff59f49a|8412acbff4",
+          "from_stop": "Blue Star",
+          "to_stop": "Central Wall Tax Road",
+          "speed_now": 3.4,
+          "speed_typical": 3.9,
+          "congestion": 0.82,
+          "buses_hr": 5,
+          "lat": 13.07794,
+          "lon": 80.24441
+        },
+        {
+          "id": "chennai:a7c0854a13|a234fff133",
+          "from_stop": "Payaigada Evening Bazzar Road",
+          "to_stop": "Broadway Flower Bazzar",
+          "speed_now": 3.8,
+          "speed_typical": 7.5,
+          "congestion": 0.81,
+          "buses_hr": 19,
+          "lat": 13.08605,
+          "lon": 80.28084
+        },
+        {
+          "id": "chennai:New273|3fa87d8b8e",
+          "from_stop": "Pattinambakkam Kuil Thoppu",
+          "to_stop": "Santhome Church",
+          "speed_now": 5.3,
+          "speed_typical": 20.8,
+          "congestion": 0.81,
+          "buses_hr": 3,
+          "lat": 13.03149,
+          "lon": 80.27753
+        },
+        {
+          "id": "chennai:stn_9b3b04d610|3ad7cf2b10",
+          "from_stop": "Vadakkupattu",
+          "to_stop": "Kovilambakkam",
+          "speed_now": 4.2,
+          "speed_typical": 22.7,
+          "congestion": 0.81,
+          "buses_hr": 3,
+          "lat": 12.93735,
+          "lon": 80.18218
+        },
+        {
+          "id": "chennai:fedfd7b362|daba8f3c25",
+          "from_stop": "Panapakkam MTC Nagar",
+          "to_stop": "Periyapalayam",
+          "speed_now": 5.8,
+          "speed_typical": 28.6,
+          "congestion": 0.81,
+          "buses_hr": 10,
+          "lat": 13.30144,
+          "lon": 80.04752
+        },
+        {
+          "id": "chennai:09b92207b3|CHNS02236",
+          "from_stop": "Ambattur O T Bus Terminus",
+          "to_stop": "Sir Ramaswami Mudaliar High School",
+          "speed_now": 4.2,
+          "speed_typical": 21.1,
+          "congestion": 0.8,
+          "buses_hr": 4,
+          "lat": 13.1192,
+          "lon": 80.14983
+        },
+        {
+          "id": "chennai:stn_7f9c554ff2|56f3ede03e",
+          "from_stop": "Vandalur Gate",
+          "to_stop": "Mannivakkam School",
+          "speed_now": 9.3,
+          "speed_typical": null,
+          "congestion": 0.79,
+          "buses_hr": 3,
+          "lat": 12.89335,
+          "lon": 80.07982
+        },
+        {
+          "id": "chennai:a7fac153ff|stn_cd439e2f9a",
+          "from_stop": "Vanavil",
+          "to_stop": "Teynampet Metro Railway Station",
+          "speed_now": 5.9,
+          "speed_typical": 14.0,
+          "congestion": 0.78,
+          "buses_hr": 46,
+          "lat": 13.03707,
+          "lon": 80.24655
+        },
+        {
+          "id": "chennai:6d8f2e6dc2|8728d1357a",
+          "from_stop": "Karambakkam",
+          "to_stop": "Stop",
+          "speed_now": 3.6,
+          "speed_typical": 13.8,
+          "congestion": 0.78,
+          "buses_hr": 33,
+          "lat": 13.03655,
+          "lon": 80.15746
+        },
+        {
+          "id": "chennai:f7d2c3b2b2|4052a30852",
+          "from_stop": "Lone Square",
+          "to_stop": "Stop",
+          "speed_now": 4.5,
+          "speed_typical": 5.0,
+          "congestion": 0.78,
+          "buses_hr": 3,
+          "lat": 13.08848,
+          "lon": 80.28529
+        },
+        {
+          "id": "chennai:17b52d4302|548cd39f0e",
+          "from_stop": "Kodungaiyur Pandian Theatre",
+          "to_stop": "Old Washermanpet R.S.R.M. Hospital",
+          "speed_now": 4.5,
+          "speed_typical": 11.5,
+          "congestion": 0.78,
+          "buses_hr": 26,
+          "lat": 13.11045,
+          "lon": 80.28127
         }
       ]
     }
