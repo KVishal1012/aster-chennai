@@ -32,6 +32,7 @@ from shapely.prepared import prep
 
 from public.collect_reliability_archive import empty_archive
 from public.pwa_assets import render_aster_icon_png, render_og_preview_png, render_service_worker_js
+from public.transfer_graph import build_transfer_graph
 from public.transit_catalog import build_transit_catalog, compact_transit_catalog
 from core.boundary_check import check_public_build
 from core.contracts import CityConfig, load_city_config, sha256_file
@@ -2181,6 +2182,17 @@ def build_public_dist(
         encoding="utf-8",
     )
 
+    transfer_graph = build_transfer_graph(
+        transit_catalog["stops"],
+        max_transfer_m=400,
+        max_neighbors_per_stop=8,
+        city_id=cfg.city_id,
+    )
+    (dist_dir / "data-public" / "transfer_graph.json").write_text(
+        json.dumps(transfer_graph, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+
     archive_src = ROOT / "data" / "public_archive" / "chennai_reliability_archive.json"
     archive_dst = dist_dir / "data-public" / "reliability_archive.json"
     if archive_src.is_file():
@@ -2515,6 +2527,7 @@ def build_public_dist(
         "./data-public/presets.json",
         "./data-public/localities.json",
         "./data-public/receipts.json",
+        "./data-public/transfer_graph.json",
     ]
     if has_metro_bodies:
         precache_urls.append("./data-public/metro_local_bodies.json")

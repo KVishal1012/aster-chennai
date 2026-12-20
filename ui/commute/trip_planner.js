@@ -262,6 +262,149 @@ function findLiveBoardInfo(route, boardStop, stops, boardIdx, liveByRouteKey, no
   return { provenance: "LIVE_GPS", etaMin: bestEta, busCount: buses.length, vehId: bestVeh };
 }
 
+export const BUNCHING_THRESHOLD_M = 450;
+
+function minDistToCoordsM(lat, lon, coords) {
+  if (!Number.isFinite(Number(lat)) || !Number.isFinite(Number(lon)) || !Array.isArray(coords) || !coords.length) {
+    return Infinity;
+  }
+  const pLat = Number(lat);
+  const pLon = Number(lon);
+  let best = Infinity;
+  for (let i = 0; i < coords.length; i += 1) {
+    const pt = coords[i];
+    if (!Array.isArray(pt) || pt.length < 2) continue;
+    const d = haversineMeters(pLat, pLon, pt[0], pt[1]);
+    if (d < best) best = d;
+  }
+  return best;
+}
+
+/**
+ * Assess live reliability, corridor bottlenecks, traffic police alerts,
+ * active rider signals (RIDER_REPORTED), and Metro operating-hours status for a leg.
+ */
+export function assessLegReliability({
+  leg,
+  routeBuses = [],
+  bottlenecks = [],
+  alerts = [],
+  liveSignals = [],
+  nowMs = Date.now(),
+  departureWindow = "now",
+}) {
+  const warnings = [];
+  let congestionDelayMin = 0;
+  let metroClosed = false;
+  let bunchedCount = 0;
+  const isNow = (departureWindow || "now") === "now";
+
+  if (isNow && leg.operator === "CMRL_P1") {
+    if (getCmrlScheduledHeadwayMin(nowMs) === null) {
+      metroClosed = true;
+      warnings.push({
+        type: "metro_closed",
+        severity: "danger",
+      });
+    }
+  }
+
+  if (isNow && leg.operator === "MTC") {
+    // 1. Live bus bunching check on this route
+    for (let i = 0; i < routeBuses.length; i += 1) {
+      for (let j = i + 1; j < routeBuses.length; j += 1) {
+        const d = haversineMeters(routeBuses[i].lat, routeBuses[i].lon, routeBuses[j].lat, routeBuses[j].lon);
+        if (d <= BUNCHING_THRESHOLD_M) {
+          bunchedCount += 1;
+        }
+      }
+    }
+    if (bunchedCount > 0) {
+      warnings.push({
+        type: "bunching",
+        severity: "warn",
+        count: bunchedCount,
+      });
+    }
+
+    // 2. Slow road corridor bottlenecks (<= 12 km/h) intersecting this leg
+    let slowest = null;
+    for (const b of bottlenecks || []) {
+      const spd = Number(b?.speed_now);
+      if (!Number.isFinite(spd) || spd <= 0 || spd > 12) continue;
+      const distM = minDistToCoordsM(b.lat, b.lon, leg.coords);
+      if (distM <= 650 && (!slowest || spd < slowest.speedNow)) {
+        slowest = {
+          speedNow: Number(spd.toFixed(1)),
+          fromStop: b.from_stop || "Corridor",
+          toStop: b.to_stop || "",
+        };
+      }
+    }
+    if (slowest) {
+      congestionDelayMin = slowest.speedNow <= 7 ? 6 : 3;
+      warnings.push({
+        type: "bottleneck",
+        severity: "danger",
+        speedNow: slowest.speedNow,
+        fromStop: slowest.fromStop,
+        toStop: slowest.toStop,
+      });
+    }
+
+    // 3. Greater Chennai Traffic Police alerts along this leg
+    let nearestAlert = null;
+    let nearestAlertDist = Infinity;
+    for (const a of alerts || []) {
+      const distM = minDistToCoordsM(a?.lat, a?.lon, leg.coords);
+      if (distM <= 850 && distM < nearestAlertDist) {
+        nearestAlertDist = distM;
+        nearestAlert = {
+          type: "police_alert",
+          severity: "warn",
+          place: a.place || "Corridor",
+          text: a.text || a.type || "Traffic alert",
+        };
+      }
+    }
+    if (nearestAlert) {
+      warnings.push(nearestAlert);
+    }
+  }
+
+  // 4. Crowdsourced rider signals (strictly RIDER_REPORTED provenance)
+  const matchingSignals = (liveSignals || []).filter(
+    (sig) => sig && (sig.targetId === leg.routeId || sig.targetId === leg.boardStop?.id)
+  );
+  for (const sig of matchingSignals.slice(0, 2)) {
+    warnings.push({
+      type: "rider_signal",
+      severity: "rider",
+      signalType: sig.signalType,
+      count: Number(sig.count || 1),
+      ageMin: Number(sig.ageMin || 0),
+      provenance: "RIDER_REPORTED",
+    });
+  }
+
+  return {
+    warnings,
+    congestionDelayMin,
+    metroClosed,
+    bunchedCount,
+  };
+}
+
+function resolveBusesForRoute(route, liveByRouteKey) {
+  if (!route || route.operator !== "MTC" || !liveByRouteKey) return [];
+  const k1 = normalizeRouteKey(route.short_name);
+  const k2 = normalizeRouteKey(route.id);
+  return [
+    ...(k1 ? liveByRouteKey.get(k1) || [] : []),
+    ...(k2 && k2 !== k1 ? liveByRouteKey.get(k2) || [] : []),
+  ];
+}
+
 function buildTransitLeg({
   route,
   stops,
@@ -271,12 +414,15 @@ function buildTransitLeg({
   nowMs,
   useLiveForWait = true,
   departureWindow = "now",
+  bottlenecks = [],
+  alerts = [],
+  liveSignals = [],
 }) {
   const boardStop = stops[boardIdx];
   const alightStop = stops[alightIdx];
   const rideStops = Math.max(1, alightIdx - boardIdx);
   const rideDistM = segmentDistanceM(stops, boardIdx, alightIdx);
-  const rideMin = estimateRideMin(route.operator, rideDistM, rideStops, departureWindow);
+  const baseRideMin = estimateRideMin(route.operator, rideDistM, rideStops, departureWindow);
   const headwayMin = estimateHeadwayMin(route, nowMs, departureWindow);
   const allowLive = useLiveForWait && departureWindow === "now";
   const liveInfo = allowLive
@@ -294,8 +440,9 @@ function buildTransitLeg({
         ? Math.max(2, Math.min(20, Math.round(headwayMin / 2)))
         : 10;
   const fareInr = estimateLegFareInr({ operator: route.operator || "MTC", distanceM: rideDistM });
+  const coords = stops.slice(boardIdx, alightIdx + 1).map((s) => [s.lat, s.lon]);
 
-  return {
+  const baseLeg = {
     type: "transit",
     routeId: route.id,
     routeShortName: String(route.short_name || route.id || ""),
@@ -306,14 +453,33 @@ function buildTransitLeg({
     alightStop: { id: alightStop.id, name: alightStop.name, lat: alightStop.lat, lon: alightStop.lon },
     stopCount: rideStops,
     distanceM: rideDistM,
-    rideMin,
+    rideMin: baseRideMin,
     waitMin,
     headwayMin,
     etaMin: liveInfo.etaMin,
     liveBusCount: liveInfo.busCount,
     provenance,
     fareInr,
-    coords: stops.slice(boardIdx, alightIdx + 1).map((s) => [s.lat, s.lon]),
+    coords,
+  };
+
+  const rel = assessLegReliability({
+    leg: baseLeg,
+    routeBuses: resolveBusesForRoute(route, liveByRouteKey),
+    bottlenecks,
+    alerts,
+    liveSignals,
+    nowMs,
+    departureWindow,
+  });
+
+  return {
+    ...baseLeg,
+    rideMin: baseRideMin + rel.congestionDelayMin,
+    congestionDelayMin: rel.congestionDelayMin,
+    metroClosed: rel.metroClosed,
+    bunchedCount: rel.bunchedCount,
+    warnings: rel.warnings,
   };
 }
 
@@ -334,6 +500,10 @@ export function planMultiModalTrip({
   catalog = null,
   catalogIndex = null,
   liveBuses = [],
+  bottlenecks = [],
+  alerts = [],
+  liveSignals = [],
+  transferGraph = null,
   nowMs = Date.now(),
   maxWalkM = 900,
   maxTransferWalkM = 450,
@@ -493,6 +663,9 @@ export function planMultiModalTrip({
       nowMs,
       useLiveForWait: winId === "now",
       departureWindow: winId,
+      bottlenecks,
+      alerts,
+      liveSignals,
     });
     const walkStartMin = walkMinutesFromMeters(bestPair.b.distM) || 1;
     const walkEndMin = walkMinutesFromMeters(bestPair.a.distM) || 1;
@@ -507,6 +680,12 @@ export function planMultiModalTrip({
       estFareInr: summarizeItineraryFare([leg]),
       totalWalkM: Math.round(bestPair.b.distM + bestPair.a.distM),
       modes: [leg.operator],
+      disclosures: {
+        longWalkStart: bestPair.b.distM > 800,
+        longWalkEnd: bestPair.a.distM > 800,
+        hasMetroClosed: Boolean(leg.metroClosed),
+        warningCount: (leg.warnings || []).length,
+      },
       walkToBoard: {
         distanceM: Math.round(bestPair.b.distM),
         walkMin: walkStartMin,
@@ -531,7 +710,15 @@ export function planMultiModalTrip({
     }
   }
 
-  // Stage 2: 1-Transfer itineraries via spatial grid over downstream stops of top origin routes
+  // Stage 2: 1-Transfer itineraries via precomputed transferGraph (when available) or spatial grid fallback
+  const useGraph = Boolean(
+    transferGraph &&
+      transferGraph.adj &&
+      Number(transferGraph.stops_count) === catalog.stops.length &&
+      Number(transferGraph.max_transfer_m || 400) >= maxTransferWalkM
+  );
+  const stopIdxById = useGraph ? new Map(catalog.stops.map((st, idxVal) => [st.id, idxVal])) : null;
+  const candsByStopIdx = useGraph ? new Map() : null;
   const CELL_DEG = 0.0045;
   const topOriginRoutes = [...originRouteMap.values()]
     .sort((a, b) => routePriority(b) - routePriority(a))
@@ -550,15 +737,122 @@ export function planMultiModalTrip({
     originInfos.push({ route: r1, stops, board });
     for (let i = board.idx + 1; i < stops.length; i += 1) {
       const ts = stops[i];
-      const cx = Math.floor(ts.lon / CELL_DEG);
-      const cy = Math.floor(ts.lat / CELL_DEG);
-      const cellKey = `${cx},${cy}`;
-      if (!grid.has(cellKey)) grid.set(cellKey, []);
-      grid.get(cellKey).push({ route1: r1, stops1: stops, board, transferIdx1: i, transferStop1: ts });
+      const candObj = { route1: r1, stops1: stops, board, transferIdx1: i, transferStop1: ts };
+      if (useGraph) {
+        const tsIdx = stopIdxById.get(ts.id);
+        if (tsIdx != null) {
+          if (!candsByStopIdx.has(tsIdx)) candsByStopIdx.set(tsIdx, []);
+          candsByStopIdx.get(tsIdx).push(candObj);
+        }
+      } else {
+        const cx = Math.floor(ts.lon / CELL_DEG);
+        const cy = Math.floor(ts.lat / CELL_DEG);
+        const cellKey = `${cx},${cy}`;
+        if (!grid.has(cellKey)) grid.set(cellKey, []);
+        grid.get(cellKey).push(candObj);
+      }
     }
   }
 
   const transferByKey = new Map();
+  const considerTransferCandidate = (cand, r2, r2Key, stops2, j, us, alight, txWalkM) => {
+    const r1Key = normalizeRouteKey(cand.route1.short_name) || cand.route1.id;
+    if (r1Key === r2Key && cand.route1.operator === r2.operator) return;
+    if (directByKey.has(`${cand.route1.operator}:${r1Key}`) && directByKey.has(`${r2.operator}:${r2Key}`)) {
+      if (cand.route1.operator === "MTC" && r2.operator === "MTC") return;
+    }
+    if (txWalkM > maxTransferWalkM) return;
+
+    const pairKey = `${cand.route1.operator}:${r1Key}->${r2.operator}:${r2Key}`;
+    const walkStartMin = walkMinutesFromMeters(cand.board.distM) || 1;
+    const txWalkMin = txWalkM < 35 ? 1 : walkMinutesFromMeters(txWalkM) || 2;
+    const walkEndMin = walkMinutesFromMeters(alight.distM) || 1;
+
+    const leg1 = buildTransitLeg({
+      route: cand.route1,
+      stops: cand.stops1,
+      boardIdx: cand.board.idx,
+      alightIdx: cand.transferIdx1,
+      liveByRouteKey,
+      nowMs,
+      useLiveForWait: winId === "now",
+      departureWindow: winId,
+      bottlenecks,
+      alerts,
+      liveSignals,
+    });
+    const leg2 = buildTransitLeg({
+      route: r2,
+      stops: stops2,
+      boardIdx: j,
+      alightIdx: alight.idx,
+      liveByRouteKey,
+      nowMs,
+      useLiveForWait: false,
+      departureWindow: winId,
+      bottlenecks,
+      alerts,
+      liveSignals,
+    });
+    const txWaitMin = leg2.headwayMin != null ? Math.max(3, Math.min(18, Math.round(leg2.headwayMin / 2))) : 8;
+    leg2.waitMin = txWaitMin;
+
+    const estTotalMin =
+      walkStartMin +
+      leg1.waitMin +
+      leg1.rideMin +
+      txWalkMin +
+      txWaitMin +
+      leg2.rideMin +
+      walkEndMin;
+
+    const existingTx = transferByKey.get(pairKey);
+    if (!existingTx || estTotalMin < existingTx.estTotalMin) {
+      const modes = [...new Set([leg1.operator, leg2.operator])];
+      transferByKey.set(pairKey, {
+        id: `tx-${cand.route1.id}-${r2.id}`,
+        transfers: 1,
+        estTotalMin,
+        estFareInr: summarizeItineraryFare([leg1, leg2]),
+        totalWalkM: Math.round(cand.board.distM + txWalkM + alight.distM),
+        modes,
+        disclosures: {
+          longWalkStart: cand.board.distM > 800,
+          longWalkEnd: alight.distM > 800,
+          hasMetroClosed: Boolean(leg1.metroClosed || leg2.metroClosed),
+          warningCount: (leg1.warnings || []).length + (leg2.warnings || []).length,
+        },
+        walkToBoard: {
+          distanceM: Math.round(cand.board.distM),
+          walkMin: walkStartMin,
+          fromLat: fLat,
+          fromLon: fLon,
+          toLat: cand.board.stop.lat,
+          toLon: cand.board.stop.lon,
+        },
+        transferWalk: {
+          distanceM: Math.round(txWalkM),
+          walkMin: txWalkMin,
+          fromStopName: cand.transferStop1.name,
+          toStopName: us.name,
+          fromLat: cand.transferStop1.lat,
+          fromLon: cand.transferStop1.lon,
+          toLat: us.lat,
+          toLon: us.lon,
+        },
+        walkFromAlight: {
+          distanceM: Math.round(alight.distM),
+          walkMin: walkEndMin,
+          fromLat: alight.stop.lat,
+          fromLon: alight.stop.lon,
+          toLat: tLat,
+          toLon: tLon,
+        },
+        legs: [leg1, leg2],
+      });
+    }
+  };
+
   if (originInfos.length && topDestRoutes.length) {
     for (const r2 of topDestRoutes) {
       const alight = bestAlightOnRoute(r2);
@@ -571,98 +865,33 @@ export function planMultiModalTrip({
         // Transfer point should make progress closer to destination than origin
         if (haversineMeters(us.lat, us.lon, tLat, tLon) >= odDistM * 0.95) continue;
 
-        const cx = Math.floor(us.lon / CELL_DEG);
-        const cy = Math.floor(us.lat / CELL_DEG);
-        for (let dx = -1; dx <= 1; dx += 1) {
-          for (let dy = -1; dy <= 1; dy += 1) {
-            const bucket = grid.get(`${cx + dx},${cy + dy}`);
-            if (!bucket) continue;
-            for (const cand of bucket) {
-              const r1Key = normalizeRouteKey(cand.route1.short_name) || cand.route1.id;
-              if (r1Key === r2Key && cand.route1.operator === r2.operator) continue;
-              // Skip if direct trip already exists on same route pair or same single operator+line
-              if (directByKey.has(`${cand.route1.operator}:${r1Key}`) && directByKey.has(`${r2.operator}:${r2Key}`)) {
-                // Allow multi-modal combos even when slow direct buses exist
-                if (cand.route1.operator === "MTC" && r2.operator === "MTC") continue;
-              }
-              const txWalkM = haversineMeters(cand.transferStop1.lat, cand.transferStop1.lon, us.lat, us.lon);
-              if (txWalkM > maxTransferWalkM) continue;
-
-              const pairKey = `${cand.route1.operator}:${r1Key}->${r2.operator}:${r2Key}`;
-              const walkStartMin = walkMinutesFromMeters(cand.board.distM) || 1;
-              const txWalkMin = txWalkM < 35 ? 1 : walkMinutesFromMeters(txWalkM) || 2;
-              const walkEndMin = walkMinutesFromMeters(alight.distM) || 1;
-
-              const leg1 = buildTransitLeg({
-                route: cand.route1,
-                stops: cand.stops1,
-                boardIdx: cand.board.idx,
-                alightIdx: cand.transferIdx1,
-                liveByRouteKey,
-                nowMs,
-                useLiveForWait: winId === "now",
-                departureWindow: winId,
-              });
-              const leg2 = buildTransitLeg({
-                route: r2,
-                stops: stops2,
-                boardIdx: j,
-                alightIdx: alight.idx,
-                liveByRouteKey,
-                nowMs,
-                useLiveForWait: false,
-                departureWindow: winId,
-              });
-              const txWaitMin = leg2.headwayMin != null ? Math.max(3, Math.min(18, Math.round(leg2.headwayMin / 2))) : 8;
-              leg2.waitMin = txWaitMin;
-
-              const estTotalMin =
-                walkStartMin +
-                leg1.waitMin +
-                leg1.rideMin +
-                txWalkMin +
-                txWaitMin +
-                leg2.rideMin +
-                walkEndMin;
-
-              const existingTx = transferByKey.get(pairKey);
-              if (!existingTx || estTotalMin < existingTx.estTotalMin) {
-                const modes = [...new Set([leg1.operator, leg2.operator])];
-                transferByKey.set(pairKey, {
-                  id: `tx-${cand.route1.id}-${r2.id}`,
-                  transfers: 1,
-                  estTotalMin,
-                  estFareInr: summarizeItineraryFare([leg1, leg2]),
-                  totalWalkM: Math.round(cand.board.distM + txWalkM + alight.distM),
-                  modes,
-                  walkToBoard: {
-                    distanceM: Math.round(cand.board.distM),
-                    walkMin: walkStartMin,
-                    fromLat: fLat,
-                    fromLon: fLon,
-                    toLat: cand.board.stop.lat,
-                    toLon: cand.board.stop.lon,
-                  },
-                  transferWalk: {
-                    distanceM: Math.round(txWalkM),
-                    walkMin: txWalkMin,
-                    fromStopName: cand.transferStop1.name,
-                    toStopName: us.name,
-                    fromLat: cand.transferStop1.lat,
-                    fromLon: cand.transferStop1.lon,
-                    toLat: us.lat,
-                    toLon: us.lon,
-                  },
-                  walkFromAlight: {
-                    distanceM: Math.round(alight.distM),
-                    walkMin: walkEndMin,
-                    fromLat: alight.stop.lat,
-                    fromLon: alight.stop.lon,
-                    toLat: tLat,
-                    toLon: tLon,
-                  },
-                  legs: [leg1, leg2],
-                });
+        if (useGraph) {
+          const usIdx = stopIdxById.get(us.id);
+          if (usIdx == null) continue;
+          const sameStopCands = candsByStopIdx.get(usIdx) || [];
+          for (const cand of sameStopCands) {
+            considerTransferCandidate(cand, r2, r2Key, stops2, j, us, alight, 0);
+          }
+          const neighbors = transferGraph.adj[String(usIdx)] || [];
+          for (const pair of neighbors) {
+            const nbIdx = pair[0];
+            const distM = pair[1];
+            const nbCands = candsByStopIdx.get(nbIdx);
+            if (!nbCands) continue;
+            for (const cand of nbCands) {
+              considerTransferCandidate(cand, r2, r2Key, stops2, j, us, alight, distM);
+            }
+          }
+        } else {
+          const cx = Math.floor(us.lon / CELL_DEG);
+          const cy = Math.floor(us.lat / CELL_DEG);
+          for (let dx = -1; dx <= 1; dx += 1) {
+            for (let dy = -1; dy <= 1; dy += 1) {
+              const bucket = grid.get(`${cx + dx},${cy + dy}`);
+              if (!bucket) continue;
+              for (const cand of bucket) {
+                const txWalkM = haversineMeters(cand.transferStop1.lat, cand.transferStop1.lon, us.lat, us.lon);
+                considerTransferCandidate(cand, r2, r2Key, stops2, j, us, alight, txWalkM);
               }
             }
           }

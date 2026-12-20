@@ -49,6 +49,7 @@ import {
   ROUTE_SIGNALS,
   STOP_SIGNALS,
   fetchLiveSignals,
+  formatConsensusText,
   renderConsensusBadgesHtml,
   submitRiderSignal,
 } from "../signals/signals_client.js";
@@ -152,6 +153,7 @@ export function initCommuteMode(bridge) {
     statusNote: "",
     catalog: null,
     catalogIndex: null,
+    transferGraph: null,
     liveFetchedAt: "",
     liveAvailable: true,
     collapsed: false,
@@ -171,6 +173,7 @@ export function initCommuteMode(bridge) {
 
   let watchIntervalId = null;
   let lastPlottedItinKey = "";
+  let lastTripSignalKey = "";
 
   function syncWatchPoller(watch) {
     if (watchIntervalId) {
@@ -446,6 +449,12 @@ export function initCommuteMode(bridge) {
     try {
       const catalog = s.catalog || (await loadCatalog());
       const catalogIndex = s.catalogIndex || buildCatalogIndex(catalog);
+      let transferGraph = s.transferGraph;
+      if (!transferGraph) {
+        transferGraph = await fetch("./data-public/transfer_graph.json")
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+      }
       let liveCache = getLiveOpsCache ? getLiveOpsCache() : null;
       if (forceRefresh || !liveCache || !liveCache.fetchedAt) {
         try {
@@ -458,6 +467,7 @@ export function initCommuteMode(bridge) {
       store.setState({
         catalog,
         catalogIndex,
+        transferGraph,
         liveFetchedAt: liveCache?.fetchedAt || "",
         liveAvailable: Boolean(liveCache && Array.isArray(liveCache.buses) && liveCache.buses.length > 0),
         loading: false,
@@ -606,6 +616,10 @@ export function initCommuteMode(bridge) {
       catalog: next.catalog,
       catalogIndex: next.catalogIndex,
       liveBuses,
+      bottlenecks: Array.isArray(liveCache?.bottlenecks) ? liveCache.bottlenecks : [],
+      alerts: Array.isArray(liveCache?.alerts) ? liveCache.alerts : [],
+      liveSignals: Array.isArray(next.liveSignals) ? next.liveSignals : [],
+      transferGraph: next.transferGraph || null,
       modeFilter: next.tripModeFilter || "",
       departureWindow: next.tripWindow || "now",
     });
@@ -614,6 +628,50 @@ export function initCommuteMode(bridge) {
       tripResult: res,
       selectedItineraryIdx: resetSelection ? 0 : Math.min(next.selectedItineraryIdx || 0, Math.max(0, res.itineraries.length - 1)),
     });
+
+    // Lazily fetch live rider signals once per distinct itinerary leg target set
+    const targetIds = [
+      ...new Set(
+        res.itineraries.flatMap((it) =>
+          (it.legs || []).flatMap((lg) => [lg.routeId, lg.boardStop?.id].filter(Boolean))
+        )
+      ),
+    ].sort();
+    const signalKey = targetIds.join(",");
+    if (targetIds.length && signalKey !== lastTripSignalKey) {
+      lastTripSignalKey = signalKey;
+      fetchLiveSignals(targetIds).then((sigRes) => {
+        if (!sigRes.available || !Array.isArray(sigRes.signals) || !sigRes.signals.length) return;
+        const cur = store.getState();
+        const existingMap = new Map(
+          (cur.liveSignals || []).map((x) => [`${x.targetId}::${x.signalType}`, x])
+        );
+        for (const sig of sigRes.signals) {
+          existingMap.set(`${sig.targetId}::${sig.signalType}`, sig);
+        }
+        const merged = [...existingMap.values()];
+        const refreshed = planMultiModalTrip({
+          fromLat: cur.tripFrom?.lat,
+          fromLon: cur.tripFrom?.lon,
+          toLat: cur.tripTo?.lat,
+          toLon: cur.tripTo?.lon,
+          catalog: cur.catalog,
+          catalogIndex: cur.catalogIndex,
+          liveBuses,
+          bottlenecks: Array.isArray(liveCache?.bottlenecks) ? liveCache.bottlenecks : [],
+          alerts: Array.isArray(liveCache?.alerts) ? liveCache.alerts : [],
+          liveSignals: merged,
+          transferGraph: cur.transferGraph || null,
+          modeFilter: cur.tripModeFilter || "",
+          departureWindow: cur.tripWindow || "now",
+        });
+        store.setState({
+          liveSignals: merged,
+          signalsOffline: false,
+          tripResult: refreshed,
+        });
+      });
+    }
   }
 
   function openRouteStrip(routeId) {
@@ -842,7 +900,20 @@ export function initCommuteMode(bridge) {
             }</div>`
           : "";
 
-      const popularHtml = POPULAR_CHENNAI_TRIPS.map(
+      const savedHomeStop = (saved.stops || []).find((st) => st.tag === "home");
+      const savedWorkStop = (saved.stops || []).find((st) => st.tag === "work");
+      const savedQuickChips = [
+        savedHomeStop
+          ? `<button type="button" class="hub-chip trip-saved-chip" data-trip-saved-dest="home">${escapeHtml(tCommute(l, "tripQuickHome"))} · ${escapeHtml(savedHomeStop.name)}</button>`
+          : "",
+        savedWorkStop
+          ? `<button type="button" class="hub-chip trip-saved-chip" data-trip-saved-dest="work">${escapeHtml(tCommute(l, "tripQuickWork"))} · ${escapeHtml(savedWorkStop.name)}</button>`
+          : "",
+      ]
+        .filter(Boolean)
+        .join("");
+
+      const popularHtml = savedQuickChips + POPULAR_CHENNAI_TRIPS.map(
         (pt) => `<button type="button" class="hub-chip trip-preset-chip" data-trip-preset="${escapeHtml(pt.id)}">${escapeHtml(l === "ta" ? pt.labelTa : pt.label)}</button>`
       ).join("");
 
@@ -896,6 +967,29 @@ export function initCommuteMode(bridge) {
                       })
                     )}</div>`
                   : "";
+                const legWarningsHtml = Array.isArray(leg.warnings) && leg.warnings.length
+                  ? `<div class="trip-warnings" aria-label="${escapeHtml(tCommute(l, "tripWarningsTitle"))}">${leg.warnings
+                      .map((w) => {
+                        if (w.type === "bottleneck") {
+                          return `<span class="trip-warn-pill danger">${escapeHtml(tCommute(l, "tripWarnBottleneck", { from: w.fromStop, speed: w.speedNow }))}</span>`;
+                        }
+                        if (w.type === "police_alert") {
+                          return `<span class="trip-warn-pill warn">${escapeHtml(tCommute(l, "tripWarnPolice", { place: w.place }))}</span>`;
+                        }
+                        if (w.type === "bunching") {
+                          return `<span class="trip-warn-pill warn">${escapeHtml(tCommute(l, "tripWarnBunching", { count: w.count }))}</span>`;
+                        }
+                        if (w.type === "metro_closed") {
+                          return `<span class="trip-warn-pill danger">${escapeHtml(tCommute(l, "tripWarnMetroClosed"))}</span>`;
+                        }
+                        if (w.type === "rider_signal") {
+                          return `<span class="trip-warn-pill rider"><span class="prov-badge rider">RIDER</span> ${escapeHtml(formatConsensusText(w, l))}</span>`;
+                        }
+                        return "";
+                      })
+                      .filter(Boolean)
+                      .join("")}</div>`
+                  : "";
                 return `<div class="trip-leg">
                   <div class="trip-leg-head">
                     ${modeBadgeForOp(leg.operator)}
@@ -906,15 +1000,16 @@ export function initCommuteMode(bridge) {
                   </div>
                   <div class="trip-leg-stops">${escapeHtml(leg.boardStop.name)} → ${escapeHtml(leg.alightStop.name)}</div>
                   <div class="trip-leg-meta">${escapeHtml(metaTxt)}</div>
+                  ${legWarningsHtml}
                 </div>${txNote}`;
               })
               .join("");
 
             const walkFirst = it.walkToBoard
-              ? `<div class="trip-walk-line">🚶 ${escapeHtml(tCommute(l, "tripWalkMin", { min: it.walkToBoard.walkMin, dist: formatDistanceM(it.walkToBoard.distanceM, l) }))}</div>`
+              ? `<div class="trip-walk-line">🚶 ${escapeHtml(tCommute(l, "tripWalkMin", { min: it.walkToBoard.walkMin, dist: formatDistanceM(it.walkToBoard.distanceM, l) }))}${it.disclosures?.longWalkStart ? ` <span class="trip-long-walk-note">${escapeHtml(tCommute(l, "tripWarnLongWalk"))}</span>` : ""}</div>`
               : "";
             const walkLast = it.walkFromAlight
-              ? `<div class="trip-walk-line">🚶 ${escapeHtml(tCommute(l, "tripWalkMin", { min: it.walkFromAlight.walkMin, dist: formatDistanceM(it.walkFromAlight.distanceM, l) }))}</div>`
+              ? `<div class="trip-walk-line">🚶 ${escapeHtml(tCommute(l, "tripWalkMin", { min: it.walkFromAlight.walkMin, dist: formatDistanceM(it.walkFromAlight.distanceM, l) }))}${it.disclosures?.longWalkEnd ? ` <span class="trip-long-walk-note">${escapeHtml(tCommute(l, "tripWarnLongWalk"))}</span>` : ""}</div>`
               : "";
             const totalFareHtml = it.estFareInr?.label
               ? `<span class="trip-fare-total" title="${escapeHtml(tCommute(l, "tripFareEst"))}">${escapeHtml(it.estFareInr.label)}</span>`
@@ -1649,6 +1744,22 @@ export function initCommuteMode(bridge) {
         } else {
           recomputeTrip({ tripTo: point, tripToQuery: "", tripActiveField: null });
         }
+      };
+    });
+    drawerEl.querySelectorAll("[data-trip-saved-dest]").forEach((btn) => {
+      btn.onclick = () => {
+        const st = store.getState();
+        const tag = btn.dataset.tripSavedDest;
+        const stop = (st.saved?.stops || []).find((x) => x.tag === tag);
+        if (!stop) return;
+        const fromPoint = st.tripFrom || { label: st.anchorLabel, lat: st.anchorLat, lon: st.anchorLon };
+        recomputeTrip({
+          tripFrom: fromPoint,
+          tripTo: { label: stop.name, labelTa: stop.name, lat: stop.lat, lon: stop.lon },
+          tripFromQuery: "",
+          tripToQuery: "",
+          tripActiveField: null,
+        });
       };
     });
     drawerEl.querySelectorAll("[data-trip-preset]").forEach((btn) => {
