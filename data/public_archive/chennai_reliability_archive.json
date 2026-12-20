@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-19T17:14:03Z",
+  "updated_utc": "2026-12-20T09:38:59Z",
   "summary": {
-    "snapshot_count": 21,
-    "days_covered": 12,
+    "snapshot_count": 22,
+    "days_covered": 13,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-19 22:44 IST",
-    "avg_city_median_kmph": 24.6,
+    "last_ist": "2026-12-20 15:08 IST",
+    "avg_city_median_kmph": 24.4,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 16.9,
     "weekday_median_kmph": 25.2,
-    "weekend_median_kmph": 23.4,
-    "recurring_bottlenecks_count": 37,
+    "weekend_median_kmph": 23.2,
+    "recurring_bottlenecks_count": 43,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -122,6 +122,15 @@
         "am_kmph": null,
         "pm_kmph": null,
         "avg_buses": 1967
+      },
+      {
+        "date": "2026-12-20",
+        "is_weekend": true,
+        "snapshots": 1,
+        "median_kmph": 21.2,
+        "am_kmph": null,
+        "pm_kmph": null,
+        "avg_buses": 2340
       }
     ],
     "chronic_bottlenecks": [
@@ -129,10 +138,10 @@
         "id": "chennai:4426a0fbed|42ab325574",
         "from_stop": "Maduravoyal Market",
         "to_stop": "Vanagaram",
-        "appearances": 6,
+        "appearances": 7,
         "avg_speed_kmph": 6.1,
-        "avg_typical_kmph": 12.8,
-        "avg_slowdown_pct": 75,
+        "avg_typical_kmph": 12.0,
+        "avg_slowdown_pct": 74,
         "lat": 13.06153,
         "lon": 80.16541
       },
@@ -140,9 +149,9 @@
         "id": "chennai:4426a0fbed|stn_42ab325574",
         "from_stop": "Maduravoyal Market",
         "to_stop": "Vanagaram",
-        "appearances": 5,
-        "avg_speed_kmph": 5.6,
-        "avg_typical_kmph": 8.9,
+        "appearances": 6,
+        "avg_speed_kmph": 5.8,
+        "avg_typical_kmph": 8.6,
         "avg_slowdown_pct": 73,
         "lat": 13.06133,
         "lon": 80.16495
@@ -151,12 +160,23 @@
         "id": "chennai:6168dbb690|fb55b232ff",
         "from_stop": "Mylapore Tank",
         "to_stop": "Mandaveli",
-        "appearances": 3,
-        "avg_speed_kmph": 11.7,
-        "avg_typical_kmph": 36.5,
-        "avg_slowdown_pct": 76,
+        "appearances": 4,
+        "avg_speed_kmph": 12.1,
+        "avg_typical_kmph": 29.9,
+        "avg_slowdown_pct": 75,
         "lat": 13.03545,
         "lon": 80.2657
+      },
+      {
+        "id": "chennai:e6219fafee|mtc9437",
+        "from_stop": "Poonamallee Government Hospital",
+        "to_stop": "Poonamallee",
+        "appearances": 3,
+        "avg_speed_kmph": 10.7,
+        "avg_typical_kmph": 16.4,
+        "avg_slowdown_pct": 53,
+        "lat": 13.05081,
+        "lon": 80.09506
       },
       {
         "id": "chennai:a04ba80a8a|19f4e8f7c7",
@@ -203,6 +223,17 @@
         "lon": 80.25574
       },
       {
+        "id": "chennai:00dd9b06f7|2afbce3d89",
+        "from_stop": "Kaviarasu Kannadasan Nagar B.T.",
+        "to_stop": "Manali Road Junction",
+        "appearances": 2,
+        "avg_speed_kmph": 5.2,
+        "avg_typical_kmph": 11.2,
+        "avg_slowdown_pct": 90,
+        "lat": 13.13655,
+        "lon": 80.25542
+      },
+      {
         "id": "chennai:c5684fc00d|4589b17a36",
         "from_stop": "Dwarka Nagar Elementary School",
         "to_stop": "Andarkuppam",
@@ -223,6 +254,17 @@
         "avg_slowdown_pct": 87,
         "lat": 12.9944,
         "lon": 80.24986
+      },
+      {
+        "id": "chennai:3d264e2ef4|10afdd1338",
+        "from_stop": "Kolathur",
+        "to_stop": "Retteri Junction",
+        "appearances": 2,
+        "avg_speed_kmph": 3.5,
+        "avg_typical_kmph": 14.9,
+        "avg_slowdown_pct": 85,
+        "lat": 13.12925,
+        "lon": 80.21504
       },
       {
         "id": "chennai:709ab7ffed|2c33ad1d4f",
@@ -256,39 +298,6 @@
         "avg_slowdown_pct": 83,
         "lat": 13.08605,
         "lon": 80.28084
-      },
-      {
-        "id": "chennai:8a0085aa08|5a67fa0c5f",
-        "from_stop": "Gangai Amman Temple",
-        "to_stop": "Guindy Cipet",
-        "appearances": 2,
-        "avg_speed_kmph": 6.3,
-        "avg_typical_kmph": 18.2,
-        "avg_slowdown_pct": 82,
-        "lat": 13.0168,
-        "lon": 80.20546
-      },
-      {
-        "id": "chennai:03d1b2d465|dc8524d605",
-        "from_stop": "Vadapalani Temple",
-        "to_stop": "Vadapalani Kovil",
-        "appearances": 2,
-        "avg_speed_kmph": 5.7,
-        "avg_typical_kmph": 18.3,
-        "avg_slowdown_pct": 82,
-        "lat": 13.04638,
-        "lon": 80.21234
-      },
-      {
-        "id": "chennai:stn_57f90e67ef|16e4f2cafb",
-        "from_stop": "S.R.P. Tools",
-        "to_stop": "Stop",
-        "appearances": 2,
-        "avg_speed_kmph": 5.1,
-        "avg_typical_kmph": 6.1,
-        "avg_slowdown_pct": 81,
-        "lat": 12.9821,
-        "lon": 80.25255
       }
     ]
   },
@@ -4762,6 +4771,240 @@
           "buses_hr": 3,
           "lat": 13.0521,
           "lon": 80.21214
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-20T09:30Z",
+      "captured_utc": "2026-12-20T09:38:59Z",
+      "captured_ist": "2026-12-20 15:08 IST",
+      "ist_date": "2026-12-20",
+      "ist_hour": 15,
+      "peak_period": "midday",
+      "city_median_kmph": 21.2,
+      "live_buses_total": 2340,
+      "live_buses_on_route": 1759,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:00dd9b06f7|2afbce3d89",
+          "from_stop": "Kaviarasu Kannadasan Nagar B.T.",
+          "to_stop": "Manali Road Junction",
+          "speed_now": 5.3,
+          "speed_typical": 11.2,
+          "congestion": 0.89,
+          "buses_hr": 8,
+          "lat": 13.13655,
+          "lon": 80.25542
+        },
+        {
+          "id": "chennai:3d264e2ef4|10afdd1338",
+          "from_stop": "Kolathur",
+          "to_stop": "Retteri Junction",
+          "speed_now": 3.2,
+          "speed_typical": 14.5,
+          "congestion": 0.86,
+          "buses_hr": 24,
+          "lat": 13.12925,
+          "lon": 80.21504
+        },
+        {
+          "id": "chennai:0f6a2485bf|CHNS06346",
+          "from_stop": "Perambur B.T.",
+          "to_stop": "Perambur Railwaystation",
+          "speed_now": 2.9,
+          "speed_typical": 18.5,
+          "congestion": 0.86,
+          "buses_hr": 3,
+          "lat": 13.10806,
+          "lon": 80.24496
+        },
+        {
+          "id": "chennai:CHNS06227|10afdd1338",
+          "from_stop": "Padma Nagar",
+          "to_stop": "Retteri Junction",
+          "speed_now": 4.0,
+          "speed_typical": 11.9,
+          "congestion": 0.78,
+          "buses_hr": 29,
+          "lat": 13.1294,
+          "lon": 80.21485
+        },
+        {
+          "id": "chennai:17b52d4302|548cd39f0e",
+          "from_stop": "Kodungaiyur Pandian Theatre",
+          "to_stop": "Old Washermanpet R.S.R.M. Hospital",
+          "speed_now": 4.5,
+          "speed_typical": 11.0,
+          "congestion": 0.77,
+          "buses_hr": 21,
+          "lat": 13.11045,
+          "lon": 80.28127
+        },
+        {
+          "id": "chennai:23efb80781|17b52d4302",
+          "from_stop": "Stop",
+          "to_stop": "Kodungaiyur Pandian Theatre",
+          "speed_now": 4.3,
+          "speed_typical": 9.7,
+          "congestion": 0.76,
+          "buses_hr": 39,
+          "lat": 13.11081,
+          "lon": 80.28138
+        },
+        {
+          "id": "chennai:b599f546de|3dda677a70",
+          "from_stop": "Baby Hospital",
+          "to_stop": "Dasaprakash",
+          "speed_now": 6.4,
+          "speed_typical": 13.4,
+          "congestion": 0.75,
+          "buses_hr": 11,
+          "lat": 13.07543,
+          "lon": 80.25828
+        },
+        {
+          "id": "chennai:stn_b4f5a1b5e2|stn_5073b245c0",
+          "from_stop": "Periyar Nagar Agaram",
+          "to_stop": "Peravallur",
+          "speed_now": 5.2,
+          "speed_typical": 20.5,
+          "congestion": 0.75,
+          "buses_hr": 3,
+          "lat": 13.11481,
+          "lon": 80.23146
+        },
+        {
+          "id": "chennai:09b92207b3|CHNS02236",
+          "from_stop": "Ambattur O T Bus Terminus",
+          "to_stop": "Sir Ramaswami Mudaliar High School",
+          "speed_now": 5.5,
+          "speed_typical": 20.9,
+          "congestion": 0.74,
+          "buses_hr": 6,
+          "lat": 13.1192,
+          "lon": 80.14983
+        },
+        {
+          "id": "chennai:cbe08b8401|daba8f3c25",
+          "from_stop": "Periyapalayam Koil",
+          "to_stop": "Periyapalayam",
+          "speed_now": 5.0,
+          "speed_typical": 12.4,
+          "congestion": 0.72,
+          "buses_hr": 6,
+          "lat": 13.30905,
+          "lon": 80.04553
+        },
+        {
+          "id": "chennai:stn_a9bb9ec2cc|c68eba1e8b",
+          "from_stop": "Triplicane N.K.T. Girls High School",
+          "to_stop": "Vivekananda House B.T.",
+          "speed_now": 3.4,
+          "speed_typical": 10.3,
+          "congestion": 0.72,
+          "buses_hr": 3,
+          "lat": 13.05158,
+          "lon": 80.27719
+        },
+        {
+          "id": "chennai:4426a0fbed|stn_42ab325574",
+          "from_stop": "Maduravoyal Market",
+          "to_stop": "Vanagaram",
+          "speed_now": 7.0,
+          "speed_typical": 7.9,
+          "congestion": 0.72,
+          "buses_hr": 38,
+          "lat": 13.06133,
+          "lon": 80.16495
+        },
+        {
+          "id": "chennai:6168dbb690|fb55b232ff",
+          "from_stop": "Mylapore Tank",
+          "to_stop": "Mandaveli",
+          "speed_now": 13.2,
+          "speed_typical": 16.5,
+          "congestion": 0.72,
+          "buses_hr": 5,
+          "lat": 13.03545,
+          "lon": 80.2657
+        },
+        {
+          "id": "chennai:4426a0fbed|42ab325574",
+          "from_stop": "Maduravoyal Market",
+          "to_stop": "Vanagaram",
+          "speed_now": 6.1,
+          "speed_typical": 7.8,
+          "congestion": 0.7,
+          "buses_hr": 35,
+          "lat": 13.06153,
+          "lon": 80.16541
+        },
+        {
+          "id": "chennai:daba8f3c25|0fdd333012",
+          "from_stop": "Periyapalayam",
+          "to_stop": "Avadi Road Junction",
+          "speed_now": 10.4,
+          "speed_typical": 31.9,
+          "congestion": 0.7,
+          "buses_hr": 8,
+          "lat": 13.30241,
+          "lon": 80.04723
+        },
+        {
+          "id": "chennai:10cf3053cc|9173f8d7cb",
+          "from_stop": "Triplicane Queen Marys College",
+          "to_stop": "Vivekananda House Bus Terminus",
+          "speed_now": 10.8,
+          "speed_typical": 24.3,
+          "congestion": 0.67,
+          "buses_hr": 8,
+          "lat": 13.05045,
+          "lon": 80.28075
+        },
+        {
+          "id": "chennai:e6219fafee|mtc9437",
+          "from_stop": "Poonamallee Government Hospital",
+          "to_stop": "Poonamallee",
+          "speed_now": 7.3,
+          "speed_typical": 12.9,
+          "congestion": 0.67,
+          "buses_hr": 92,
+          "lat": 13.05081,
+          "lon": 80.09506
+        },
+        {
+          "id": "chennai:11a58d0bdf|d7c8693fbf",
+          "from_stop": "S.R.P. Colony",
+          "to_stop": "T.V.K. Nagar",
+          "speed_now": 12.0,
+          "speed_typical": null,
+          "congestion": 0.66,
+          "buses_hr": 4,
+          "lat": 13.11632,
+          "lon": 80.2313
+        },
+        {
+          "id": "chennai:stn_1ad6a5bc8c|65bc050850",
+          "from_stop": "Kundrathur Nalu Road",
+          "to_stop": "Kundrathur B.T.",
+          "speed_now": 7.1,
+          "speed_typical": null,
+          "congestion": 0.66,
+          "buses_hr": 3,
+          "lat": 13.0006,
+          "lon": 80.09782
+        },
+        {
+          "id": "chennai:8eefcfa837|stn_a9bb9ec2cc",
+          "from_stop": "Kelet High School",
+          "to_stop": "Triplicane N.K.T. Girls High School",
+          "speed_now": 4.1,
+          "speed_typical": 10.1,
+          "congestion": 0.66,
+          "buses_hr": 15,
+          "lat": 13.05289,
+          "lon": 80.27372
         }
       ]
     }
