@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-21T11:00:04Z",
+  "updated_utc": "2026-12-21T21:13:13Z",
   "summary": {
-    "snapshot_count": 24,
-    "days_covered": 14,
+    "snapshot_count": 25,
+    "days_covered": 15,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-21 16:30 IST",
-    "avg_city_median_kmph": 24.1,
+    "last_ist": "2026-12-22 02:43 IST",
+    "avg_city_median_kmph": 24.7,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 17.4,
-    "weekday_median_kmph": 24.8,
+    "weekday_median_kmph": 25.6,
     "weekend_median_kmph": 23.1,
-    "recurring_bottlenecks_count": 49,
+    "recurring_bottlenecks_count": 52,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -140,6 +140,15 @@
         "am_kmph": null,
         "pm_kmph": 19.1,
         "avg_buses": 2772
+      },
+      {
+        "date": "2026-12-22",
+        "is_weekend": false,
+        "snapshots": 1,
+        "median_kmph": 37.7,
+        "am_kmph": null,
+        "pm_kmph": null,
+        "avg_buses": 153
       }
     ],
     "chronic_bottlenecks": [
@@ -175,6 +184,28 @@
         "avg_slowdown_pct": 75,
         "lat": 13.03545,
         "lon": 80.2657
+      },
+      {
+        "id": "chennai:a04ba80a8a|19f4e8f7c7",
+        "from_stop": "Alanthur Metro",
+        "to_stop": "Guindy Cipet",
+        "appearances": 4,
+        "avg_speed_kmph": 30.2,
+        "avg_typical_kmph": 38.6,
+        "avg_slowdown_pct": 24,
+        "lat": 13.007,
+        "lon": 80.20346
+      },
+      {
+        "id": "chennai:ea5e4636f7|e13d540d50",
+        "from_stop": "Irumbuliyur",
+        "to_stop": "Tambaram West Bus Stand",
+        "appearances": 4,
+        "avg_speed_kmph": 36.2,
+        "avg_typical_kmph": 37.0,
+        "avg_slowdown_pct": 10,
+        "lat": 12.92082,
+        "lon": 80.11176
       },
       {
         "id": "chennai:00dd9b06f7|2afbce3d89",
@@ -221,26 +252,15 @@
         "lon": 80.09506
       },
       {
-        "id": "chennai:a04ba80a8a|19f4e8f7c7",
-        "from_stop": "Alanthur Metro",
-        "to_stop": "Guindy Cipet",
+        "id": "chennai:24adbcc81f|54b5ec378c",
+        "from_stop": "Meeanambakkam Metro",
+        "to_stop": "St. Thomas Mount Post Office",
         "appearances": 3,
-        "avg_speed_kmph": 25.3,
-        "avg_typical_kmph": 34.2,
-        "avg_slowdown_pct": 32,
-        "lat": 13.007,
-        "lon": 80.20346
-      },
-      {
-        "id": "chennai:ea5e4636f7|e13d540d50",
-        "from_stop": "Irumbuliyur",
-        "to_stop": "Tambaram West Bus Stand",
-        "appearances": 3,
-        "avg_speed_kmph": 33.5,
-        "avg_typical_kmph": 35.0,
-        "avg_slowdown_pct": 13,
-        "lat": 12.92082,
-        "lon": 80.11176
+        "avg_speed_kmph": 41.2,
+        "avg_typical_kmph": 45.1,
+        "avg_slowdown_pct": 8,
+        "lat": 12.99274,
+        "lon": 80.18303
       },
       {
         "id": "chennai:6ac1931ad3|dbf31a8f6a",
@@ -296,17 +316,6 @@
         "avg_slowdown_pct": 85,
         "lat": 13.12925,
         "lon": 80.21504
-      },
-      {
-        "id": "chennai:709ab7ffed|2c33ad1d4f",
-        "from_stop": "Sriperumbudur Bypass",
-        "to_stop": "Sriperumbudur Bus Stand",
-        "appearances": 2,
-        "avg_speed_kmph": 3.2,
-        "avg_typical_kmph": 11.2,
-        "avg_slowdown_pct": 85,
-        "lat": 12.96493,
-        "lon": 79.94538
       }
     ]
   },
@@ -5482,6 +5491,240 @@
           "buses_hr": 30,
           "lat": 13.00675,
           "lon": 80.24764
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-21T21:00Z",
+      "captured_utc": "2026-12-21T21:13:13Z",
+      "captured_ist": "2026-12-22 02:43 IST",
+      "ist_date": "2026-12-22",
+      "ist_hour": 2,
+      "peak_period": "off_peak",
+      "city_median_kmph": 37.7,
+      "live_buses_total": 153,
+      "live_buses_on_route": 40,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:21a9e5f000|cf2b8d1cc1",
+          "from_stop": "Medavakkam Colony",
+          "to_stop": "Medavakkam Aakash Institute",
+          "speed_now": 21.7,
+          "speed_typical": 23.3,
+          "congestion": 0.25,
+          "buses_hr": 7,
+          "lat": 12.91712,
+          "lon": 80.19131
+        },
+        {
+          "id": "chennai:447ab4bf50|21a9e5f000",
+          "from_stop": "Medavakkam Asan College",
+          "to_stop": "Medavakkam Colony",
+          "speed_now": 21.7,
+          "speed_typical": 37.3,
+          "congestion": 0.25,
+          "buses_hr": 3,
+          "lat": 12.92051,
+          "lon": 80.19684
+        },
+        {
+          "id": "chennai:stn_4017f5bd9b|62f07370d8",
+          "from_stop": "Balaji Dental College",
+          "to_stop": "Mailai Balaji Nagar",
+          "speed_now": 27.3,
+          "speed_typical": 32.5,
+          "congestion": 0.19,
+          "buses_hr": 4,
+          "lat": 12.95359,
+          "lon": 80.21197
+        },
+        {
+          "id": "chennai:stn_3d4bb044d7|mtc11035",
+          "from_stop": "Pallikaranai",
+          "to_stop": "KP Oil Mill",
+          "speed_now": 26.5,
+          "speed_typical": 30.3,
+          "congestion": 0.13,
+          "buses_hr": 5,
+          "lat": 12.93015,
+          "lon": 80.20287
+        },
+        {
+          "id": "chennai:aa76159cf4|f44c3d4bb3",
+          "from_stop": "Kaiveli",
+          "to_stop": "Mailai Balaji Nagar",
+          "speed_now": 36.2,
+          "speed_typical": 39.4,
+          "congestion": 0.08,
+          "buses_hr": 5,
+          "lat": 12.95389,
+          "lon": 80.21223
+        },
+        {
+          "id": "chennai:mtc11035|stn_4b55cacb72",
+          "from_stop": "KP Oil Mill",
+          "to_stop": "Medavakkam Puliyamaram",
+          "speed_now": 24.9,
+          "speed_typical": 26.5,
+          "congestion": 0.08,
+          "buses_hr": 5,
+          "lat": 12.92778,
+          "lon": 80.19853
+        },
+        {
+          "id": "chennai:cf2b8d1cc1|CHNS03661",
+          "from_stop": "Medavakkam Aakash Institute",
+          "to_stop": "Medavakkam",
+          "speed_now": 30.4,
+          "speed_typical": 33.9,
+          "congestion": 0.0,
+          "buses_hr": 6,
+          "lat": 12.92044,
+          "lon": 80.18556
+        },
+        {
+          "id": "chennai:f44c3d4bb3|7d221ef600",
+          "from_stop": "Mailai Balaji Nagar",
+          "to_stop": "Balaji Dental College",
+          "speed_now": 36.2,
+          "speed_typical": 45.4,
+          "congestion": 0.0,
+          "buses_hr": 5,
+          "lat": 12.94997,
+          "lon": 80.2106
+        },
+        {
+          "id": "chennai:faae6b847e|7f9c554ff2",
+          "from_stop": "Vandalur Zoo",
+          "to_stop": "Vandalur Gate",
+          "speed_now": 47.8,
+          "speed_typical": 50.8,
+          "congestion": 0.0,
+          "buses_hr": 3,
+          "lat": 12.88528,
+          "lon": 80.0824
+        },
+        {
+          "id": "chennai:24adbcc81f|54b5ec378c",
+          "from_stop": "Meeanambakkam Metro",
+          "to_stop": "St. Thomas Mount Post Office",
+          "speed_now": 53.8,
+          "speed_typical": 51.5,
+          "congestion": 0.0,
+          "buses_hr": 3,
+          "lat": 12.99274,
+          "lon": 80.18303
+        },
+        {
+          "id": "chennai:a04ba80a8a|19f4e8f7c7",
+          "from_stop": "Alanthur Metro",
+          "to_stop": "Guindy Cipet",
+          "speed_now": 45.0,
+          "speed_typical": 51.7,
+          "congestion": 0.0,
+          "buses_hr": 4,
+          "lat": 13.007,
+          "lon": 80.20346
+        },
+        {
+          "id": "chennai:CHNS03661|5063583da8",
+          "from_stop": "Medavakkam",
+          "to_stop": "Vijaya Nagaram",
+          "speed_now": 37.7,
+          "speed_typical": 39.8,
+          "congestion": 0.0,
+          "buses_hr": 3,
+          "lat": 12.91914,
+          "lon": 80.17937
+        },
+        {
+          "id": "chennai:3c480e8e50|3ab4807401",
+          "from_stop": "Medavakkam Koot Road",
+          "to_stop": "Medavakkam Junction",
+          "speed_now": 27.1,
+          "speed_typical": 23.2,
+          "congestion": 0.0,
+          "buses_hr": 3,
+          "lat": 12.91795,
+          "lon": 80.18926
+        },
+        {
+          "id": "chennai:b7a53607be|ef39cc51c7",
+          "from_stop": "Santhosapuram",
+          "to_stop": "Sivet",
+          "speed_now": 43.7,
+          "speed_typical": 43.7,
+          "congestion": 0.0,
+          "buses_hr": 3,
+          "lat": 12.92081,
+          "lon": 80.16781
+        },
+        {
+          "id": "chennai:8f7d66c401|stn_3d4bb044d7",
+          "from_stop": "Narayanapuram",
+          "to_stop": "Pallikaranai",
+          "speed_now": 36.2,
+          "speed_typical": 36.2,
+          "congestion": 0.0,
+          "buses_hr": 4,
+          "lat": 12.93579,
+          "lon": 80.20442
+        },
+        {
+          "id": "chennai:7b8ddcaddd|ea5e4636f7",
+          "from_stop": "Stop",
+          "to_stop": "Irumbuliyur",
+          "speed_now": 52.8,
+          "speed_typical": 46.8,
+          "congestion": 0.0,
+          "buses_hr": 5,
+          "lat": 12.91328,
+          "lon": 80.10151
+        },
+        {
+          "id": "chennai:ef39cc51c7|b38c8dbb85",
+          "from_stop": "Sivet",
+          "to_stop": "Sembakkam Prince College",
+          "speed_now": 44.7,
+          "speed_typical": 47.0,
+          "congestion": 0.0,
+          "buses_hr": 3,
+          "lat": 12.92214,
+          "lon": 80.16366
+        },
+        {
+          "id": "chennai:ea5e4636f7|e13d540d50",
+          "from_stop": "Irumbuliyur",
+          "to_stop": "Tambaram West Bus Stand",
+          "speed_now": 44.1,
+          "speed_typical": 43.0,
+          "congestion": 0.0,
+          "buses_hr": 3,
+          "lat": 12.92082,
+          "lon": 80.11176
+        },
+        {
+          "id": "chennai:101ed794f5|b7a53607be",
+          "from_stop": "Vengaivasal Road Junction",
+          "to_stop": "Santhosapuram",
+          "speed_now": 44.2,
+          "speed_typical": 43.7,
+          "congestion": 0.0,
+          "buses_hr": 4,
+          "lat": 12.91972,
+          "lon": 80.17127
+        },
+        {
+          "id": "chennai:7d221ef600|8f7d66c401",
+          "from_stop": "Balaji Dental College",
+          "to_stop": "Narayanapuram",
+          "speed_now": 37.9,
+          "speed_typical": 37.9,
+          "congestion": 0.0,
+          "buses_hr": 3,
+          "lat": 12.94274,
+          "lon": 80.20731
         }
       ]
     }
