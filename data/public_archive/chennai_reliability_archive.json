@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-20T17:27:56Z",
+  "updated_utc": "2026-12-21T11:00:04Z",
   "summary": {
-    "snapshot_count": 23,
-    "days_covered": 13,
+    "snapshot_count": 24,
+    "days_covered": 14,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-20 22:57 IST",
-    "avg_city_median_kmph": 24.4,
+    "last_ist": "2026-12-21 16:30 IST",
+    "avg_city_median_kmph": 24.1,
     "am_peak_median_kmph": 21.3,
-    "pm_peak_median_kmph": 16.9,
-    "weekday_median_kmph": 25.2,
+    "pm_peak_median_kmph": 17.4,
+    "weekday_median_kmph": 24.8,
     "weekend_median_kmph": 23.1,
-    "recurring_bottlenecks_count": 45,
+    "recurring_bottlenecks_count": 49,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -131,6 +131,15 @@
         "am_kmph": null,
         "pm_kmph": null,
         "avg_buses": 1540
+      },
+      {
+        "date": "2026-12-21",
+        "is_weekend": false,
+        "snapshots": 1,
+        "median_kmph": 19.1,
+        "am_kmph": null,
+        "pm_kmph": 19.1,
+        "avg_buses": 2772
       }
     ],
     "chronic_bottlenecks": [
@@ -166,6 +175,17 @@
         "avg_slowdown_pct": 75,
         "lat": 13.03545,
         "lon": 80.2657
+      },
+      {
+        "id": "chennai:00dd9b06f7|2afbce3d89",
+        "from_stop": "Kaviarasu Kannadasan Nagar B.T.",
+        "to_stop": "Manali Road Junction",
+        "appearances": 3,
+        "avg_speed_kmph": 7.2,
+        "avg_typical_kmph": 11.5,
+        "avg_slowdown_pct": 85,
+        "lat": 13.13655,
+        "lon": 80.25542
       },
       {
         "id": "chennai:be90343490|c79c12029e",
@@ -243,17 +263,6 @@
         "avg_slowdown_pct": 92,
         "lat": 12.98723,
         "lon": 80.25574
-      },
-      {
-        "id": "chennai:00dd9b06f7|2afbce3d89",
-        "from_stop": "Kaviarasu Kannadasan Nagar B.T.",
-        "to_stop": "Manali Road Junction",
-        "appearances": 2,
-        "avg_speed_kmph": 5.2,
-        "avg_typical_kmph": 11.2,
-        "avg_slowdown_pct": 90,
-        "lat": 13.13655,
-        "lon": 80.25542
       },
       {
         "id": "chennai:c5684fc00d|4589b17a36",
@@ -5239,6 +5248,240 @@
           "buses_hr": 3,
           "lat": 13.08589,
           "lon": 80.25033
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-21T11:00Z",
+      "captured_utc": "2026-12-21T11:00:04Z",
+      "captured_ist": "2026-12-21 16:30 IST",
+      "ist_date": "2026-12-21",
+      "ist_hour": 16,
+      "peak_period": "pm_peak",
+      "city_median_kmph": 19.1,
+      "live_buses_total": 2772,
+      "live_buses_on_route": 2115,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:CHNS05102|CHNS00337",
+          "from_stop": "Three Aduku",
+          "to_stop": "Thoraipakkam P.T.C. Colony",
+          "speed_now": 2.2,
+          "speed_typical": 14.9,
+          "congestion": 0.86,
+          "buses_hr": 3,
+          "lat": 12.93272,
+          "lon": 80.23734
+        },
+        {
+          "id": "chennai:3c24a019e0|552e465453",
+          "from_stop": "Vadamangalam Road Junction",
+          "to_stop": "Mambakkam",
+          "speed_now": 5.4,
+          "speed_typical": 22.4,
+          "congestion": 0.85,
+          "buses_hr": 26,
+          "lat": 12.94281,
+          "lon": 79.9197
+        },
+        {
+          "id": "chennai:548cd39f0e|1e522b24c5",
+          "from_stop": "Old Washermanpet R.S.R.M. Hospital",
+          "to_stop": "Royapuram Railway Station",
+          "speed_now": 4.5,
+          "speed_typical": 16.5,
+          "congestion": 0.83,
+          "buses_hr": 3,
+          "lat": 13.10767,
+          "lon": 80.29148
+        },
+        {
+          "id": "chennai:7485f4082c|58a0bcc3e8",
+          "from_stop": "Pallavan Salai",
+          "to_stop": "M.G.R. Central R.S.",
+          "speed_now": 3.5,
+          "speed_typical": 9.8,
+          "congestion": 0.83,
+          "buses_hr": 7,
+          "lat": 13.07839,
+          "lon": 80.2753
+        },
+        {
+          "id": "chennai:efee8e69b2|7b6fc11709",
+          "from_stop": "Adyar Gandhi Nagar",
+          "to_stop": "Adyar B.T.",
+          "speed_now": 5.3,
+          "speed_typical": 13.2,
+          "congestion": 0.81,
+          "buses_hr": 19,
+          "lat": 13.00683,
+          "lon": 80.25139
+        },
+        {
+          "id": "chennai:48a339d924|d1c1af48cb",
+          "from_stop": "Elanthanur",
+          "to_stop": "Andarkuppam",
+          "speed_now": 7.0,
+          "speed_typical": 19.4,
+          "congestion": 0.79,
+          "buses_hr": 38,
+          "lat": 13.19232,
+          "lon": 80.26951
+        },
+        {
+          "id": "chennai:0aaa29608a|3381c00298",
+          "from_stop": "Mambakkam",
+          "to_stop": "Mambakkam",
+          "speed_now": 8.5,
+          "speed_typical": 18.8,
+          "congestion": 0.79,
+          "buses_hr": 3,
+          "lat": 12.83254,
+          "lon": 80.15966
+        },
+        {
+          "id": "chennai:811696cc09|a0bbcd4ab1",
+          "from_stop": "Golden Flats",
+          "to_stop": "Mogappair Road Junction",
+          "speed_now": 5.1,
+          "speed_typical": 13.5,
+          "congestion": 0.77,
+          "buses_hr": 3,
+          "lat": 13.08817,
+          "lon": 80.17715
+        },
+        {
+          "id": "chennai:0a3bb369e5|6f1f022c5d",
+          "from_stop": "Ramapuram Nellai Stores",
+          "to_stop": "Nesapakkam MGR Statue",
+          "speed_now": 3.9,
+          "speed_typical": 10.3,
+          "congestion": 0.76,
+          "buses_hr": 6,
+          "lat": 13.03149,
+          "lon": 80.19071
+        },
+        {
+          "id": "chennai:efee8e69b2|6dfd9ea130",
+          "from_stop": "Adyar Gandhi Nagar",
+          "to_stop": "Adyar B.T.",
+          "speed_now": 5.9,
+          "speed_typical": 10.4,
+          "congestion": 0.76,
+          "buses_hr": 14,
+          "lat": 13.00682,
+          "lon": 80.25132
+        },
+        {
+          "id": "chennai:00dd9b06f7|2afbce3d89",
+          "from_stop": "Kaviarasu Kannadasan Nagar B.T.",
+          "to_stop": "Manali Road Junction",
+          "speed_now": 11.3,
+          "speed_typical": 12.2,
+          "congestion": 0.76,
+          "buses_hr": 3,
+          "lat": 13.13655,
+          "lon": 80.25542
+        },
+        {
+          "id": "chennai:4e3d684e9d|5244620ed5",
+          "from_stop": "Periyapalayam",
+          "to_stop": "Periyapalayam Police Station",
+          "speed_now": 3.6,
+          "speed_typical": 4.0,
+          "congestion": 0.75,
+          "buses_hr": 3,
+          "lat": 13.31002,
+          "lon": 80.04671
+        },
+        {
+          "id": "chennai:623d20cf57|138bfd4ec8",
+          "from_stop": "B M Birla Planetarium",
+          "to_stop": "Anna Centenary Library",
+          "speed_now": 7.6,
+          "speed_typical": 22.5,
+          "congestion": 0.75,
+          "buses_hr": 25,
+          "lat": 13.01557,
+          "lon": 80.24053
+        },
+        {
+          "id": "chennai:mtc11406|mtc11407",
+          "from_stop": "Bashikapuram",
+          "to_stop": "Guruvoyal Ponniamman Kovil 1",
+          "speed_now": 4.8,
+          "speed_typical": null,
+          "congestion": 0.75,
+          "buses_hr": 3,
+          "lat": 13.23508,
+          "lon": 80.0602
+        },
+        {
+          "id": "chennai:efee8e69b2|6cbd767e72",
+          "from_stop": "Adyar Gandhi Nagar",
+          "to_stop": "Adyar",
+          "speed_now": 7.4,
+          "speed_typical": 17.1,
+          "congestion": 0.75,
+          "buses_hr": 24,
+          "lat": 13.0073,
+          "lon": 80.25842
+        },
+        {
+          "id": "chennai:f764bb7c75|d7f7701d54",
+          "from_stop": "Poonamallee Terminus",
+          "to_stop": "Poonamallee Government Hospital",
+          "speed_now": 4.8,
+          "speed_typical": 13.8,
+          "congestion": 0.74,
+          "buses_hr": 14,
+          "lat": 13.05179,
+          "lon": 80.09594
+        },
+        {
+          "id": "chennai:3eccc4e891|stn_5b910eea00",
+          "from_stop": "Park Station",
+          "to_stop": "High Court",
+          "speed_now": 7.4,
+          "speed_typical": 9.4,
+          "congestion": 0.74,
+          "buses_hr": 15,
+          "lat": 13.08503,
+          "lon": 80.28365
+        },
+        {
+          "id": "chennai:stn_ddb2878e53|96920bbd36",
+          "from_stop": "Park Town Nurse Quarters",
+          "to_stop": "M.G.R. Central",
+          "speed_now": 5.5,
+          "speed_typical": 12.6,
+          "congestion": 0.72,
+          "buses_hr": 4,
+          "lat": 13.08202,
+          "lon": 80.27823
+        },
+        {
+          "id": "chennai:mtc10942|67bbe6d334",
+          "from_stop": "M G Road",
+          "to_stop": "Arunachalapuram",
+          "speed_now": 6.9,
+          "speed_typical": 17.4,
+          "congestion": 0.72,
+          "buses_hr": 3,
+          "lat": 13.00116,
+          "lon": 80.25651
+        },
+        {
+          "id": "chennai:5654a3ccfa|efee8e69b2",
+          "from_stop": "Madhya Kailash",
+          "to_stop": "Adyar Gandhi Nagar",
+          "speed_now": 8.1,
+          "speed_typical": 15.1,
+          "congestion": 0.72,
+          "buses_hr": 30,
+          "lat": 13.00675,
+          "lon": 80.24764
         }
       ]
     }
