@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-21T21:13:13Z",
+  "updated_utc": "2026-12-22T10:37:32Z",
   "summary": {
-    "snapshot_count": 25,
+    "snapshot_count": 26,
     "days_covered": 15,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-22 02:43 IST",
-    "avg_city_median_kmph": 24.7,
+    "last_ist": "2026-12-22 16:07 IST",
+    "avg_city_median_kmph": 24.5,
     "am_peak_median_kmph": 21.3,
-    "pm_peak_median_kmph": 17.4,
-    "weekday_median_kmph": 25.6,
+    "pm_peak_median_kmph": 17.9,
+    "weekday_median_kmph": 25.2,
     "weekend_median_kmph": 23.1,
-    "recurring_bottlenecks_count": 52,
+    "recurring_bottlenecks_count": 56,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -144,11 +144,11 @@
       {
         "date": "2026-12-22",
         "is_weekend": false,
-        "snapshots": 1,
-        "median_kmph": 37.7,
+        "snapshots": 2,
+        "median_kmph": 28.7,
         "am_kmph": null,
-        "pm_kmph": null,
-        "avg_buses": 153
+        "pm_kmph": 19.7,
+        "avg_buses": 1382
       }
     ],
     "chronic_bottlenecks": [
@@ -219,6 +219,28 @@
         "lon": 80.25542
       },
       {
+        "id": "chennai:3c24a019e0|552e465453",
+        "from_stop": "Vadamangalam Road Junction",
+        "to_stop": "Mambakkam",
+        "appearances": 3,
+        "avg_speed_kmph": 5.7,
+        "avg_typical_kmph": 22.1,
+        "avg_slowdown_pct": 83,
+        "lat": 12.94281,
+        "lon": 79.9197
+      },
+      {
+        "id": "chennai:3d264e2ef4|10afdd1338",
+        "from_stop": "Kolathur",
+        "to_stop": "Retteri Junction",
+        "appearances": 3,
+        "avg_speed_kmph": 4.1,
+        "avg_typical_kmph": 12.6,
+        "avg_slowdown_pct": 82,
+        "lat": 13.12925,
+        "lon": 80.21504
+      },
+      {
         "id": "chennai:be90343490|c79c12029e",
         "from_stop": "12th Main Road",
         "to_stop": "Thirumangalam Metro",
@@ -228,6 +250,17 @@
         "avg_slowdown_pct": 75,
         "lat": 13.08523,
         "lon": 80.20119
+      },
+      {
+        "id": "chennai:3eccc4e891|stn_5b910eea00",
+        "from_stop": "Park Station",
+        "to_stop": "High Court",
+        "appearances": 3,
+        "avg_speed_kmph": 7.9,
+        "avg_typical_kmph": 9.6,
+        "avg_slowdown_pct": 74,
+        "lat": 13.08503,
+        "lon": 80.28365
       },
       {
         "id": "chennai:11a58d0bdf|d7c8693fbf",
@@ -283,39 +316,6 @@
         "avg_slowdown_pct": 92,
         "lat": 12.98723,
         "lon": 80.25574
-      },
-      {
-        "id": "chennai:c5684fc00d|4589b17a36",
-        "from_stop": "Dwarka Nagar Elementary School",
-        "to_stop": "Andarkuppam",
-        "appearances": 2,
-        "avg_speed_kmph": 3.9,
-        "avg_typical_kmph": 11.1,
-        "avg_slowdown_pct": 87,
-        "lat": 13.19202,
-        "lon": 80.26977
-      },
-      {
-        "id": "chennai:30e602ca02|a439f2a5dd",
-        "from_stop": "Women's Polytechnic",
-        "to_stop": "Tidel Park",
-        "appearances": 2,
-        "avg_speed_kmph": 4.8,
-        "avg_typical_kmph": 13.1,
-        "avg_slowdown_pct": 87,
-        "lat": 12.9944,
-        "lon": 80.24986
-      },
-      {
-        "id": "chennai:3d264e2ef4|10afdd1338",
-        "from_stop": "Kolathur",
-        "to_stop": "Retteri Junction",
-        "appearances": 2,
-        "avg_speed_kmph": 3.5,
-        "avg_typical_kmph": 14.9,
-        "avg_slowdown_pct": 85,
-        "lat": 13.12925,
-        "lon": 80.21504
       }
     ]
   },
@@ -5725,6 +5725,240 @@
           "buses_hr": 3,
           "lat": 12.94274,
           "lon": 80.20731
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-22T10:30Z",
+      "captured_utc": "2026-12-22T10:37:32Z",
+      "captured_ist": "2026-12-22 16:07 IST",
+      "ist_date": "2026-12-22",
+      "ist_hour": 16,
+      "peak_period": "pm_peak",
+      "city_median_kmph": 19.7,
+      "live_buses_total": 2610,
+      "live_buses_on_route": 1951,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:9891fe528a|3c24a019e0",
+          "from_stop": "Nokia India Factory",
+          "to_stop": "Vadamangalam Road Junction",
+          "speed_now": 4.2,
+          "speed_typical": 29.5,
+          "congestion": 0.9,
+          "buses_hr": 11,
+          "lat": 12.95106,
+          "lon": 79.92942
+        },
+        {
+          "id": "chennai:c57fb7a033|1ad6a5bc8c",
+          "from_stop": "Kollacheri",
+          "to_stop": "Kundrathur Nalu Road",
+          "speed_now": 3.6,
+          "speed_typical": 23.6,
+          "congestion": 0.86,
+          "buses_hr": 26,
+          "lat": 13.00441,
+          "lon": 80.1001
+        },
+        {
+          "id": "chennai:f344fbf403|f764bb7c75",
+          "from_stop": "Varadaraja Puram",
+          "to_stop": "Poonamallee Terminus",
+          "speed_now": 3.7,
+          "speed_typical": 17.6,
+          "congestion": 0.86,
+          "buses_hr": 7,
+          "lat": 13.05088,
+          "lon": 80.09405
+        },
+        {
+          "id": "chennai:3c6f93cbb2|16e4f2cafb",
+          "from_stop": "Tharamani Ascendas IT Park",
+          "to_stop": "Stop",
+          "speed_now": 3.6,
+          "speed_typical": 11.7,
+          "congestion": 0.83,
+          "buses_hr": 3,
+          "lat": 12.98658,
+          "lon": 80.25166
+        },
+        {
+          "id": "chennai:3c24a019e0|552e465453",
+          "from_stop": "Vadamangalam Road Junction",
+          "to_stop": "Mambakkam",
+          "speed_now": 6.0,
+          "speed_typical": 21.8,
+          "congestion": 0.83,
+          "buses_hr": 14,
+          "lat": 12.94281,
+          "lon": 79.9197
+        },
+        {
+          "id": "chennai:fedfd7b362|daba8f3c25",
+          "from_stop": "Panapakkam MTC Nagar",
+          "to_stop": "Periyapalayam",
+          "speed_now": 5.8,
+          "speed_typical": 30.9,
+          "congestion": 0.81,
+          "buses_hr": 3,
+          "lat": 13.30144,
+          "lon": 80.04752
+        },
+        {
+          "id": "chennai:0a8301409a|38b1f3f429",
+          "from_stop": "Clive Battery",
+          "to_stop": "Beach Station",
+          "speed_now": 4.8,
+          "speed_typical": 14.2,
+          "congestion": 0.8,
+          "buses_hr": 44,
+          "lat": 13.09807,
+          "lon": 80.29361
+        },
+        {
+          "id": "chennai:3eccc4e891|stn_5b910eea00",
+          "from_stop": "Park Station",
+          "to_stop": "High Court",
+          "speed_now": 5.9,
+          "speed_typical": 9.2,
+          "congestion": 0.8,
+          "buses_hr": 12,
+          "lat": 13.08503,
+          "lon": 80.28365
+        },
+        {
+          "id": "chennai:mtc150|stn_ddb2878e53",
+          "from_stop": "Payaigada Evening Bazar",
+          "to_stop": "Park Town Nurse Quarters",
+          "speed_now": 4.0,
+          "speed_typical": null,
+          "congestion": 0.79,
+          "buses_hr": 3,
+          "lat": 13.08227,
+          "lon": 80.27858
+        },
+        {
+          "id": "chennai:8d996a1c07|f7d2c3b2b2",
+          "from_stop": "Minerva",
+          "to_stop": "Lone Square",
+          "speed_now": 4.5,
+          "speed_typical": 6.8,
+          "congestion": 0.78,
+          "buses_hr": 24,
+          "lat": 13.09108,
+          "lon": 80.28572
+        },
+        {
+          "id": "chennai:25b11bec37|744cbf1de3",
+          "from_stop": "DMS",
+          "to_stop": "Thousand Light",
+          "speed_now": 8.2,
+          "speed_typical": 9.8,
+          "congestion": 0.77,
+          "buses_hr": 34,
+          "lat": 13.04962,
+          "lon": 80.24976
+        },
+        {
+          "id": "chennai:3d264e2ef4|10afdd1338",
+          "from_stop": "Kolathur",
+          "to_stop": "Retteri Junction",
+          "speed_now": 5.2,
+          "speed_typical": 7.8,
+          "congestion": 0.77,
+          "buses_hr": 13,
+          "lat": 13.12925,
+          "lon": 80.21504
+        },
+        {
+          "id": "chennai:951ee7e0ab|db6fa0fa33",
+          "from_stop": "Mageshwari Nagar",
+          "to_stop": "Velachery B.T.",
+          "speed_now": 11.2,
+          "speed_typical": 49.0,
+          "congestion": 0.77,
+          "buses_hr": 4,
+          "lat": 12.97779,
+          "lon": 80.22392
+        },
+        {
+          "id": "chennai:f7d2c3b2b2|7387ac3040",
+          "from_stop": "Lone Square",
+          "to_stop": "Broadway",
+          "speed_now": 4.6,
+          "speed_typical": 8.3,
+          "congestion": 0.76,
+          "buses_hr": 3,
+          "lat": 13.0863,
+          "lon": 80.28485
+        },
+        {
+          "id": "chennai:b40094c177|091a896ac5",
+          "from_stop": "Muthiyar Palam",
+          "to_stop": "Parrys Corner",
+          "speed_now": 3.2,
+          "speed_typical": 6.3,
+          "congestion": 0.74,
+          "buses_hr": 3,
+          "lat": 13.08525,
+          "lon": 80.28791
+        },
+        {
+          "id": "chennai:93b2e0f1d8|4052a30852",
+          "from_stop": "Central Dental College",
+          "to_stop": "Stop",
+          "speed_now": 5.1,
+          "speed_typical": 10.8,
+          "congestion": 0.74,
+          "buses_hr": 9,
+          "lat": 13.0855,
+          "lon": 80.28451
+        },
+        {
+          "id": "chennai:c186c6280b|11a4c6d8f0",
+          "from_stop": "Sterling Road",
+          "to_stop": "Chetpet",
+          "speed_now": 8.1,
+          "speed_typical": 18.7,
+          "congestion": 0.74,
+          "buses_hr": 6,
+          "lat": 13.06607,
+          "lon": 80.24345
+        },
+        {
+          "id": "chennai:38428d1ead|aeaff7556a",
+          "from_stop": "Edapalayam",
+          "to_stop": "Alamathi Eswaran Temple",
+          "speed_now": 9.5,
+          "speed_typical": 27.7,
+          "congestion": 0.73,
+          "buses_hr": 3,
+          "lat": 13.20251,
+          "lon": 80.13506
+        },
+        {
+          "id": "chennai:15a57c85ce|fe3e9c9079",
+          "from_stop": "Manavala Nagar Junction",
+          "to_stop": "Ondikuppam",
+          "speed_now": 7.2,
+          "speed_typical": 24.0,
+          "congestion": 0.73,
+          "buses_hr": 4,
+          "lat": 13.11255,
+          "lon": 79.91314
+        },
+        {
+          "id": "chennai:0a8301409a|a5c098dd6d",
+          "from_stop": "Clive Battery",
+          "to_stop": "Chennai Collector Office",
+          "speed_now": 8.1,
+          "speed_typical": 15.3,
+          "congestion": 0.72,
+          "buses_hr": 133,
+          "lat": 13.0943,
+          "lon": 80.29232
         }
       ]
     }
