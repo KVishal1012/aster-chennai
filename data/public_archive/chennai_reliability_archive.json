@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-22T10:37:32Z",
+  "updated_utc": "2026-12-22T19:32:33Z",
   "summary": {
-    "snapshot_count": 26,
-    "days_covered": 15,
+    "snapshot_count": 27,
+    "days_covered": 16,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-22 16:07 IST",
-    "avg_city_median_kmph": 24.5,
+    "last_ist": "2026-12-23 01:02 IST",
+    "avg_city_median_kmph": 24.8,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 17.9,
-    "weekday_median_kmph": 25.2,
+    "weekday_median_kmph": 25.7,
     "weekend_median_kmph": 23.1,
-    "recurring_bottlenecks_count": 56,
+    "recurring_bottlenecks_count": 60,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -149,6 +149,15 @@
         "am_kmph": null,
         "pm_kmph": 19.7,
         "avg_buses": 1382
+      },
+      {
+        "date": "2026-12-23",
+        "is_weekend": false,
+        "snapshots": 1,
+        "median_kmph": 32.8,
+        "am_kmph": null,
+        "pm_kmph": null,
+        "avg_buses": 238
       }
     ],
     "chronic_bottlenecks": [
@@ -5959,6 +5968,240 @@
           "buses_hr": 133,
           "lat": 13.0943,
           "lon": 80.29232
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-22T19:30Z",
+      "captured_utc": "2026-12-22T19:32:33Z",
+      "captured_ist": "2026-12-23 01:02 IST",
+      "ist_date": "2026-12-23",
+      "ist_hour": 1,
+      "peak_period": "off_peak",
+      "city_median_kmph": 32.8,
+      "live_buses_total": 238,
+      "live_buses_on_route": 38,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:7f8d5b61de|933fbabef2",
+          "from_stop": "Stop",
+          "to_stop": "Okkiyampet",
+          "speed_now": 4.1,
+          "speed_typical": null,
+          "congestion": 0.87,
+          "buses_hr": 3,
+          "lat": 12.92956,
+          "lon": 80.23158
+        },
+        {
+          "id": "chennai:4c4d9e4da7|157832ae75",
+          "from_stop": "Tambaram Sanatorium Bus Stand",
+          "to_stop": "Tambaram West Bus Stand",
+          "speed_now": 34.5,
+          "speed_typical": null,
+          "congestion": 0.38,
+          "buses_hr": 3,
+          "lat": 12.93599,
+          "lon": 80.12709
+        },
+        {
+          "id": "chennai:9e3c3a3dd1|7fc7310b22",
+          "from_stop": "Adyar Gate",
+          "to_stop": "Billroth Hospital",
+          "speed_now": 13.3,
+          "speed_typical": null,
+          "congestion": 0.36,
+          "buses_hr": 3,
+          "lat": 13.02919,
+          "lon": 80.2477
+        },
+        {
+          "id": "chennai:500c72d249|d6f2b10c61",
+          "from_stop": "Vandalur Gate",
+          "to_stop": "New Perungalathur Sriram Gate",
+          "speed_now": 32.5,
+          "speed_typical": null,
+          "congestion": 0.27,
+          "buses_hr": 3,
+          "lat": 12.90114,
+          "lon": 80.09224
+        },
+        {
+          "id": "chennai:bc35ebedae|CHNS05999",
+          "from_stop": "Pallavaram",
+          "to_stop": "Pallavaram Bus Stand",
+          "speed_now": 28.4,
+          "speed_typical": 40.3,
+          "congestion": 0.27,
+          "buses_hr": 6,
+          "lat": 12.97183,
+          "lon": 80.15134
+        },
+        {
+          "id": "chennai:e55e97f4db|e533a5ba9c",
+          "from_stop": "Karapakkam",
+          "to_stop": "Karapakkam KCG College",
+          "speed_now": 24.5,
+          "speed_typical": null,
+          "congestion": 0.25,
+          "buses_hr": 4,
+          "lat": 12.91857,
+          "lon": 80.22984
+        },
+        {
+          "id": "chennai:cb206493a5|19a0c67aaa",
+          "from_stop": "Sholinganallur HCL Company",
+          "to_stop": "P U Office Sholinganallur",
+          "speed_now": 20.3,
+          "speed_typical": null,
+          "congestion": 0.22,
+          "buses_hr": 3,
+          "lat": 12.9011,
+          "lon": 80.22385
+        },
+        {
+          "id": "chennai:5a67fa0c5f|7cc1da4e43",
+          "from_stop": "Guindy Cipet",
+          "to_stop": "Alanthur Metro",
+          "speed_now": 27.9,
+          "speed_typical": 35.5,
+          "congestion": 0.17,
+          "buses_hr": 3,
+          "lat": 13.00719,
+          "lon": 80.2037
+        },
+        {
+          "id": "chennai:e31608de2c|bc35ebedae",
+          "from_stop": "Tirusulam Airport",
+          "to_stop": "Pallavaram",
+          "speed_now": 34.8,
+          "speed_typical": 51.3,
+          "congestion": 0.17,
+          "buses_hr": 4,
+          "lat": 12.97558,
+          "lon": 80.15649
+        },
+        {
+          "id": "chennai:d6f2b10c61|92028cfb47",
+          "from_stop": "New Perungalathur Sriram Gate",
+          "to_stop": "Stop",
+          "speed_now": 31.1,
+          "speed_typical": null,
+          "congestion": 0.17,
+          "buses_hr": 4,
+          "lat": 12.9064,
+          "lon": 80.09628
+        },
+        {
+          "id": "chennai:e533a5ba9c|7893e619d0",
+          "from_stop": "Karapakkam KCG College",
+          "to_stop": "Okkiyampet",
+          "speed_now": 26.9,
+          "speed_typical": null,
+          "congestion": 0.17,
+          "buses_hr": 4,
+          "lat": 12.92295,
+          "lon": 80.2304
+        },
+        {
+          "id": "chennai:4c4d9e4da7|e5ac0b00d3",
+          "from_stop": "Tambaram Sanatorium Bus Stand",
+          "to_stop": "Kadaperi",
+          "speed_now": 26.7,
+          "speed_typical": null,
+          "congestion": 0.16,
+          "buses_hr": 3,
+          "lat": 12.93464,
+          "lon": 80.12589
+        },
+        {
+          "id": "chennai:c6161c29a8|d1f1a1f2eb",
+          "from_stop": "Maduravoyal Ration Shop",
+          "to_stop": "Maduravoyal Market",
+          "speed_now": 21.9,
+          "speed_typical": null,
+          "congestion": 0.14,
+          "buses_hr": 3,
+          "lat": 13.06442,
+          "lon": 80.17165
+        },
+        {
+          "id": "chennai:ca0c9b36d4|cd72f83b7e",
+          "from_stop": "Padavattamman Kovil",
+          "to_stop": "Race Courese Road Junction",
+          "speed_now": 32.8,
+          "speed_typical": null,
+          "congestion": 0.11,
+          "buses_hr": 4,
+          "lat": 13.00257,
+          "lon": 80.21208
+        },
+        {
+          "id": "chennai:2332ccf055|4c4d9e4da7",
+          "from_stop": "Chromepet",
+          "to_stop": "Tambaram Sanatorium Bus Stand",
+          "speed_now": 31.3,
+          "speed_typical": 52.3,
+          "congestion": 0.1,
+          "buses_hr": 5,
+          "lat": 12.94427,
+          "lon": 80.13483
+        },
+        {
+          "id": "chennai:7fe21d1f7c|efc1fb1518",
+          "from_stop": "Perungalathur",
+          "to_stop": "New Perungalathur Sriram Gate",
+          "speed_now": 34.9,
+          "speed_typical": 50.4,
+          "congestion": 0.09,
+          "buses_hr": 5,
+          "lat": 12.90269,
+          "lon": 80.09357
+        },
+        {
+          "id": "chennai:3f08cadc67|15c00fcea9",
+          "from_stop": "Vadapalani Thiru Nagar",
+          "to_stop": "MMDA Colony Road Junction",
+          "speed_now": 28.2,
+          "speed_typical": 27.8,
+          "congestion": 0.09,
+          "buses_hr": 4,
+          "lat": 13.06379,
+          "lon": 80.21153
+        },
+        {
+          "id": "chennai:15c00fcea9|1c197836d6",
+          "from_stop": "MMDA Colony Road Junction",
+          "to_stop": "CMBT Koyembedu Bus Depot",
+          "speed_now": 18.8,
+          "speed_typical": null,
+          "congestion": 0.07,
+          "buses_hr": 4,
+          "lat": 13.06754,
+          "lon": 80.20859
+        },
+        {
+          "id": "chennai:904264b5c2|5a60248a1f",
+          "from_stop": "Jaffarkhanpet",
+          "to_stop": "Kalaimagal Nagar",
+          "speed_now": 25.0,
+          "speed_typical": 31.9,
+          "congestion": 0.07,
+          "buses_hr": 5,
+          "lat": 13.02773,
+          "lon": 80.20835
+        },
+        {
+          "id": "chennai:fd6d231f1e|4b4ce67c96",
+          "from_stop": "Kamatchiammam Nagar Gangai Amman Temple",
+          "to_stop": "Mangadu",
+          "speed_now": 29.6,
+          "speed_typical": null,
+          "congestion": 0.07,
+          "buses_hr": 3,
+          "lat": 13.03329,
+          "lon": 80.11148
         }
       ]
     }
