@@ -1240,6 +1240,109 @@ html[lang="ta"] .commute-mode-filters button {
 [data-theme="light"] .trip-long-walk-note { color: #b45309; }
 [data-theme="light"] .trip-saved-chip { color: #047857; }
 
+/* V2.3: Hub Interchange Guides & Background Web Push Card */
+.interchange-card {
+  border-radius: 10px;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: rgba(14, 165, 233, 0.1);
+  padding: 7px 10px;
+  font-size: 11.5px;
+  flex-shrink: 0;
+}
+
+.interchange-card summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.interchange-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.interchange-body {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(56, 189, 248, 0.2);
+  color: var(--text, #e2e8f0);
+  line-height: 1.45;
+}
+
+.interchange-body p {
+  margin: 0 0 4px;
+}
+
+.interchange-acc {
+  font-size: 11px;
+  color: var(--muted, #94a3b8);
+}
+
+.interchange-inline {
+  margin: 3px 0 4px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(14, 165, 233, 0.12);
+  border-left: 3px solid #38bdf8;
+  font-size: 11px;
+}
+
+.interchange-inline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+
+.interchange-tip {
+  margin: 0;
+  color: var(--muted, #cbd5e1);
+  line-height: 1.4;
+}
+
+.interchange-time-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.2);
+  color: #38bdf8;
+  white-space: nowrap;
+}
+
+.push-alerts-card {
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
+.push-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.push-controls-row select {
+  flex: 1 1 auto;
+  font-size: 11.5px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.25));
+  background: var(--card, rgba(30, 41, 59, 0.8));
+  color: var(--text, #f8fafc);
+  min-height: 36px;
+}
+
+.push-controls-row .brief-btn {
+  min-height: 36px;
+  white-space: nowrap;
+}
+
+[data-theme="light"] .interchange-time-pill { color: #0284c7; }
+[data-theme="light"] .interchange-tip { color: #334155; }
+
 .commute-search {
   flex: 1 1 auto;
   font-size: 12px;

@@ -2193,6 +2193,20 @@ def build_public_dist(
         encoding="utf-8",
     )
 
+    hub_guides_src = city_config_path.parent / "hub_interchanges.json"
+    if hub_guides_src.is_file():
+        hub_guides_payload = json.loads(hub_guides_src.read_text(encoding="utf-8"))
+    else:
+        hub_guides_payload = {
+            "schema_version": "arugil-hub-interchanges/v1",
+            "city_id": cfg.city_id,
+            "hubs": [],
+        }
+    (dist_dir / "data-public" / "hub_interchanges.json").write_text(
+        json.dumps(hub_guides_payload, ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8",
+    )
+
     archive_src = ROOT / "data" / "public_archive" / "chennai_reliability_archive.json"
     archive_dst = dist_dir / "data-public" / "reliability_archive.json"
     if archive_src.is_file():
@@ -2528,6 +2542,7 @@ def build_public_dist(
         "./data-public/localities.json",
         "./data-public/receipts.json",
         "./data-public/transfer_graph.json",
+        "./data-public/hub_interchanges.json",
     ]
     if has_metro_bodies:
         precache_urls.append("./data-public/metro_local_bodies.json")

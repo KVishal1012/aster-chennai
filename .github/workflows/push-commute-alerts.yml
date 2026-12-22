@@ -1,0 +1,26 @@
+name: Dispatch Arugil Peak Commute Alerts
+
+on:
+  schedule:
+    # 08:00 IST (02:30 UTC) and 17:30 IST (12:00 UTC), Monday-Friday
+    - cron: "30 2 * * 1-5"
+    - cron: "0 12 * * 1-5"
+  workflow_dispatch:
+
+jobs:
+  dispatch-push-alerts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Vercel /api/push dispatch if configured
+        env:
+          ARUGIL_CRON_SECRET: ${{ secrets.ARUGIL_CRON_SECRET }}
+          ARUGIL_PUBLIC_URL: https://arugil-chennai.vercel.app
+        run: |
+          if [ -z "$ARUGIL_CRON_SECRET" ]; then
+            echo "ARUGIL_CRON_SECRET secret is not set; skipping push dispatch."
+            exit 0
+          fi
+          curl -fsS -X POST "$ARUGIL_PUBLIC_URL/api/push" \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $ARUGIL_CRON_SECRET" \
+            -d '{"action":"dispatch"}'

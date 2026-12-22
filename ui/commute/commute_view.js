@@ -24,6 +24,15 @@ import {
   planMultiModalTrip,
 } from "./trip_planner.js";
 import {
+  findInterchangeNear,
+  renderInterchangeGuideHtml,
+} from "./interchange_guide.js";
+import {
+  getPushSupportStatus,
+  subscribeToCommuteAlerts,
+  unsubscribeFromCommuteAlerts,
+} from "./push_client.js";
+import {
   buildRouteStripModel,
   renderRouteStripHtml,
 } from "./route_strip.js";
@@ -154,6 +163,10 @@ export function initCommuteMode(bridge) {
     catalog: null,
     catalogIndex: null,
     transferGraph: null,
+    hubGuides: [],
+    pushStatus: null,
+    pushPeakWindow: "both",
+    pushToast: "",
     liveFetchedAt: "",
     liveAvailable: true,
     collapsed: false,
@@ -455,6 +468,13 @@ export function initCommuteMode(bridge) {
           .then((r) => (r.ok ? r.json() : null))
           .catch(() => null);
       }
+      let hubGuides = s.hubGuides;
+      if (!Array.isArray(hubGuides) || !hubGuides.length) {
+        const hgRes = await fetch("./data-public/hub_interchanges.json")
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+        hubGuides = Array.isArray(hgRes?.hubs) ? hgRes.hubs : [];
+      }
       let liveCache = getLiveOpsCache ? getLiveOpsCache() : null;
       if (forceRefresh || !liveCache || !liveCache.fetchedAt) {
         try {
@@ -468,6 +488,7 @@ export function initCommuteMode(bridge) {
         catalog,
         catalogIndex,
         transferGraph,
+        hubGuides,
         liveFetchedAt: liveCache?.fetchedAt || "",
         liveAvailable: Boolean(liveCache && Array.isArray(liveCache.buses) && liveCache.buses.length > 0),
         loading: false,
@@ -958,6 +979,14 @@ export function initCommuteMode(bridge) {
                 const fareHtml = leg.fareInr?.label
                   ? `<span class="trip-fare-pill" title="${escapeHtml(leg.fareInr.note || "")}">${escapeHtml(leg.fareInr.label)}</span>`
                   : "";
+                const txHubGuide =
+                  legIdx === 0 && it.transferWalk
+                    ? findInterchangeNear({
+                        lat: it.transferWalk.fromLat,
+                        lon: it.transferWalk.fromLon,
+                        hubGuides: s.hubGuides,
+                      })
+                    : null;
                 const txNote = legIdx === 0 && it.transferWalk
                   ? `<div class="trip-tx-hint">⇄ ${escapeHtml(
                       tCommute(l, "tripTransferHint", {
@@ -965,7 +994,7 @@ export function initCommuteMode(bridge) {
                         fromStop: it.transferWalk.fromStopName,
                         toStop: it.transferWalk.toStopName,
                       })
-                    )}</div>`
+                    )}</div>${txHubGuide ? renderInterchangeGuideHtml(txHubGuide, l, true) : ""}`
                   : "";
                 const legWarningsHtml = Array.isArray(leg.warnings) && leg.warnings.length
                   ? `<div class="trip-warnings" aria-label="${escapeHtml(tCommute(l, "tripWarningsTitle"))}">${leg.warnings
@@ -1226,10 +1255,49 @@ export function initCommuteMode(bridge) {
             )}</p></div>`
           : "";
 
+      if (!s.pushStatus) {
+        getPushSupportStatus().then((st) => {
+          store.setState({ pushStatus: st });
+        });
+      }
+      const ps = s.pushStatus;
+      const pushControlsHtml = !ps
+        ? ""
+        : !ps.supported || ps.offline || !ps.enabled
+          ? `<p class="item-sub" style="margin:6px 0 0;">${escapeHtml(tCommute(l, "pushUnavailableNote"))}</p>`
+          : `<div class="push-controls-row">
+              <select id="pushWindowSelect" aria-label="Alert window">
+                <option value="both"${s.pushPeakWindow === "both" ? " selected" : ""}>${escapeHtml(tCommute(l, "pushWindowBoth"))}</option>
+                <option value="am"${s.pushPeakWindow === "am" ? " selected" : ""}>${escapeHtml(tCommute(l, "pushWindowAm"))}</option>
+                <option value="pm"${s.pushPeakWindow === "pm" ? " selected" : ""}>${escapeHtml(tCommute(l, "pushWindowPm"))}</option>
+              </select>
+              ${
+                ps.subscribed
+                  ? `<button type="button" class="brief-btn" id="pushUnsubBtn">${escapeHtml(tCommute(l, "pushDisableBtn"))}</button>`
+                  : `<button type="button" class="brief-btn primary" id="pushSubBtn">${escapeHtml(tCommute(l, "pushEnableBtn"))}</button>`
+              }
+            </div>
+            ${
+              ps.subscribed
+                ? `<p class="item-sub" style="margin:5px 0 0;color:#34d399;">${escapeHtml(
+                    tCommute(l, "pushEnabledNote", { count: saved.stops.length })
+                  )}</p>`
+                : ""
+            }`;
+      const pushCardHtml = `<article class="stop-card push-alerts-card">
+        <div class="stop-card-head">
+          <strong>🔔 ${escapeHtml(tCommute(l, "pushCardTitle"))}</strong>
+        </div>
+        <p class="item-sub" style="margin:0;">${escapeHtml(tCommute(l, "pushCardDesc"))}</p>
+        ${s.pushToast ? `<div class="signal-toast" style="margin-top:6px;">${escapeHtml(s.pushToast)}</div>` : ""}
+        ${pushControlsHtml}
+      </article>`;
+
       bodyHtml = `
         ${smartSearchBarHtml}
         ${watchBannerHtml}
         <div class="commute-stops-list">
+          ${pushCardHtml}
           ${emptySavedHtml}
           ${savedTripsHtml}
           ${savedStopsHtml}
@@ -1346,6 +1414,14 @@ export function initCommuteMode(bridge) {
         (h) => Math.abs(s.anchorLat - h.lat) < 0.002 && Math.abs(s.anchorLon - h.lon) < 0.002
       );
       const displayAnchor = activeHubObj ? (l === "ta" ? activeHubObj.labelTa : activeHubObj.label) : s.anchorLabel;
+      const nearInterchange = findInterchangeNear({
+        lat: s.anchorLat,
+        lon: s.anchorLon,
+        hubGuides: s.hubGuides,
+      });
+      const nearInterchangeHtml = nearInterchange
+        ? renderInterchangeGuideHtml(nearInterchange, l, false)
+        : "";
       bodyHtml = `
         ${smartSearchBarHtml}
         ${watchBannerHtml}
@@ -1373,6 +1449,7 @@ export function initCommuteMode(bridge) {
           <span>${escapeHtml(tCommute(l, "anchorLabel"))} <strong>${escapeHtml(displayAnchor)}</strong></span>
           ${feedMeta}
         </div>
+        ${nearInterchangeHtml}
         <div class="commute-stops-list">${stopsHtml}</div>
         <p class="commute-footnote">${escapeHtml(tCommute(l, "provenanceNote"))} ${escapeHtml(tCommute(l, "straightLineNote"))} ${escapeHtml(tCommute(l, "tapMapHint"))}</p>
       `;
@@ -1589,6 +1666,53 @@ export function initCommuteMode(bridge) {
       dismissWatchBtn.onclick = () => {
         syncWatchPoller(null);
         store.setState({ activeWatch: null });
+      };
+    }
+
+    // Background Web Push controls (My Commute)
+    const pushWinSel = drawerEl.querySelector("#pushWindowSelect");
+    if (pushWinSel) {
+      pushWinSel.onchange = (e) => store.setState({ pushPeakWindow: e.target.value || "both" });
+    }
+    const pushSubBtn = drawerEl.querySelector("#pushSubBtn");
+    if (pushSubBtn) {
+      pushSubBtn.onclick = async () => {
+        const st = store.getState();
+        const savedData = st.saved || { stops: [], routes: [] };
+        const corridors = (savedData.stops || []).map((x) => ({ name: x.name, lat: x.lat, lon: x.lon }));
+        const routes = (savedData.routes || []).map((r) => r.shortName || r.routeId);
+        const res = await subscribeToCommuteAlerts({
+          vapidPublicKey: st.pushStatus?.vapidPublicKey,
+          routes,
+          corridors,
+          peakWindow: st.pushPeakWindow || "both",
+          lang: lang(),
+        });
+        if (res.ok) {
+          store.setState({
+            pushStatus: { ...(st.pushStatus || {}), subscribed: true },
+            pushToast: tCommute(lang(), "pushStatusSaved"),
+          });
+        } else {
+          store.setState({ pushToast: res.error || tCommute(lang(), "pushStatusError") });
+        }
+        setTimeout(() => store.setState({ pushToast: "" }), 3400);
+      };
+    }
+    const pushUnsubBtn = drawerEl.querySelector("#pushUnsubBtn");
+    if (pushUnsubBtn) {
+      pushUnsubBtn.onclick = async () => {
+        const st = store.getState();
+        const res = await unsubscribeFromCommuteAlerts();
+        if (res.ok) {
+          store.setState({
+            pushStatus: { ...(st.pushStatus || {}), subscribed: false },
+            pushToast: tCommute(lang(), "pushStatusDisabled"),
+          });
+        } else {
+          store.setState({ pushToast: res.error || tCommute(lang(), "pushStatusError") });
+        }
+        setTimeout(() => store.setState({ pushToast: "" }), 3400);
       };
     }
 

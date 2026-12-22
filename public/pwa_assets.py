@@ -542,4 +542,49 @@ self.addEventListener("fetch", (event) => {{
     );
   }}
 }});
+
+self.addEventListener("push", (event) => {{
+  let data = {{ title: "Arugil · Chennai Transit", body: "Commute corridor update", url: "/" }};
+  try {{
+    if (event.data) {{
+      const parsed = event.data.json();
+      if (parsed && typeof parsed === "object") {{
+        data = {{ ...data, ...parsed }};
+      }}
+    }}
+  }} catch (_) {{
+    try {{
+      const txt = event.data ? event.data.text() : "";
+      if (txt) data.body = txt;
+    }} catch (_) {{}}
+  }}
+  event.waitUntil(
+    self.registration.showNotification(String(data.title || "Arugil"), {{
+      body: String(data.body || ""),
+      icon: "./assets/icon-192.png",
+      badge: "./assets/icon-192.png",
+      tag: data.tag ? String(data.tag) : "arugil-commute",
+      data: {{ url: String(data.url || "/") }},
+    }})
+  );
+}});
+
+self.addEventListener("notificationclick", (event) => {{
+  event.notification.close();
+  const targetUrl = (event.notification && event.notification.data && event.notification.data.url) || "/";
+  event.waitUntil(
+    self.clients.matchAll({{ type: "window", includeUncontrolled: true }}).then((clients) => {{
+      for (const client of clients) {{
+        if ("focus" in client) {{
+          if ("navigate" in client && targetUrl) {{
+            client.navigate(targetUrl).catch(() => null);
+          }}
+          return client.focus();
+        }}
+      }}
+      if (self.clients.openWindow) return self.clients.openWindow(targetUrl);
+      return null;
+    }})
+  );
+}});
 """
