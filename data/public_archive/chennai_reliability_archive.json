@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-23T10:38:43Z",
+  "updated_utc": "2026-12-23T19:13:11Z",
   "summary": {
-    "snapshot_count": 28,
-    "days_covered": 16,
+    "snapshot_count": 29,
+    "days_covered": 17,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-23 16:08 IST",
-    "avg_city_median_kmph": 24.6,
+    "last_ist": "2026-12-24 00:43 IST",
+    "avg_city_median_kmph": 24.7,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 18.0,
-    "weekday_median_kmph": 25.3,
+    "weekday_median_kmph": 25.5,
     "weekend_median_kmph": 23.1,
-    "recurring_bottlenecks_count": 65,
+    "recurring_bottlenecks_count": 70,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -158,6 +158,15 @@
         "am_kmph": null,
         "pm_kmph": 18.4,
         "avg_buses": 1394
+      },
+      {
+        "date": "2026-12-24",
+        "is_weekend": false,
+        "snapshots": 1,
+        "median_kmph": 29.3,
+        "am_kmph": null,
+        "pm_kmph": null,
+        "avg_buses": 252
       }
     ],
     "chronic_bottlenecks": [
@@ -165,10 +174,10 @@
         "id": "chennai:4426a0fbed|42ab325574",
         "from_stop": "Maduravoyal Market",
         "to_stop": "Vanagaram",
-        "appearances": 8,
-        "avg_speed_kmph": 5.8,
+        "appearances": 9,
+        "avg_speed_kmph": 6.1,
         "avg_typical_kmph": 11.2,
-        "avg_slowdown_pct": 76,
+        "avg_slowdown_pct": 72,
         "lat": 13.06153,
         "lon": 80.16541
       },
@@ -217,6 +226,17 @@
         "lon": 80.20346
       },
       {
+        "id": "chennai:24adbcc81f|54b5ec378c",
+        "from_stop": "Meeanambakkam Metro",
+        "to_stop": "St. Thomas Mount Post Office",
+        "appearances": 4,
+        "avg_speed_kmph": 37.4,
+        "avg_typical_kmph": 43.9,
+        "avg_slowdown_pct": 16,
+        "lat": 12.99274,
+        "lon": 80.18303
+      },
+      {
         "id": "chennai:ea5e4636f7|e13d540d50",
         "from_stop": "Irumbuliyur",
         "to_stop": "Tambaram West Bus Stand",
@@ -250,6 +270,17 @@
         "lon": 79.9197
       },
       {
+        "id": "chennai:stn_6083c8f1d1|f70baa891c",
+        "from_stop": "Anna Nagar C.P.W.D. Quarters",
+        "to_stop": "Thirumangalam",
+        "appearances": 3,
+        "avg_speed_kmph": 5.6,
+        "avg_typical_kmph": 25.3,
+        "avg_slowdown_pct": 79,
+        "lat": 13.08724,
+        "lon": 80.19856
+      },
+      {
         "id": "chennai:CHNS06227|10afdd1338",
         "from_stop": "Padma Nagar",
         "to_stop": "Retteri Junction",
@@ -259,6 +290,17 @@
         "avg_slowdown_pct": 78,
         "lat": 13.1294,
         "lon": 80.21485
+      },
+      {
+        "id": "chennai:f70baa891c|2489b11ddc",
+        "from_stop": "Thirumangalam",
+        "to_stop": "Anna Nagar West",
+        "appearances": 3,
+        "avg_speed_kmph": 4.9,
+        "avg_typical_kmph": 16.5,
+        "avg_slowdown_pct": 78,
+        "lat": 13.09302,
+        "lon": 80.1985
       },
       {
         "id": "chennai:25b11bec37|744cbf1de3",
@@ -292,39 +334,6 @@
         "avg_slowdown_pct": 74,
         "lat": 13.08503,
         "lon": 80.28365
-      },
-      {
-        "id": "chennai:11a58d0bdf|d7c8693fbf",
-        "from_stop": "S.R.P. Colony",
-        "to_stop": "T.V.K. Nagar",
-        "appearances": 3,
-        "avg_speed_kmph": 10.8,
-        "avg_typical_kmph": 32.8,
-        "avg_slowdown_pct": 68,
-        "lat": 13.11632,
-        "lon": 80.2313
-      },
-      {
-        "id": "chennai:e6219fafee|mtc9437",
-        "from_stop": "Poonamallee Government Hospital",
-        "to_stop": "Poonamallee",
-        "appearances": 3,
-        "avg_speed_kmph": 10.7,
-        "avg_typical_kmph": 16.4,
-        "avg_slowdown_pct": 53,
-        "lat": 13.05081,
-        "lon": 80.09506
-      },
-      {
-        "id": "chennai:24adbcc81f|54b5ec378c",
-        "from_stop": "Meeanambakkam Metro",
-        "to_stop": "St. Thomas Mount Post Office",
-        "appearances": 3,
-        "avg_speed_kmph": 41.2,
-        "avg_typical_kmph": 45.1,
-        "avg_slowdown_pct": 8,
-        "lat": 12.99274,
-        "lon": 80.18303
       }
     ]
   },
@@ -6436,6 +6445,240 @@
           "buses_hr": 17,
           "lat": 13.08195,
           "lon": 80.27597
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-23T19:00Z",
+      "captured_utc": "2026-12-23T19:13:11Z",
+      "captured_ist": "2026-12-24 00:43 IST",
+      "ist_date": "2026-12-24",
+      "ist_hour": 0,
+      "peak_period": "off_peak",
+      "city_median_kmph": 29.3,
+      "live_buses_total": 252,
+      "live_buses_on_route": 27,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:stn_6083c8f1d1|f70baa891c",
+          "from_stop": "Anna Nagar C.P.W.D. Quarters",
+          "to_stop": "Thirumangalam",
+          "speed_now": 3.8,
+          "speed_typical": 18.6,
+          "congestion": 0.88,
+          "buses_hr": 17,
+          "lat": 13.08724,
+          "lon": 80.19856
+        },
+        {
+          "id": "chennai:f70baa891c|2489b11ddc",
+          "from_stop": "Thirumangalam",
+          "to_stop": "Anna Nagar West",
+          "speed_now": 3.9,
+          "speed_typical": 14.4,
+          "congestion": 0.84,
+          "buses_hr": 19,
+          "lat": 13.09302,
+          "lon": 80.1985
+        },
+        {
+          "id": "chennai:2489b11ddc|050690fb38",
+          "from_stop": "Anna Nagar West",
+          "to_stop": "Padi Lucas T.V.S.",
+          "speed_now": 6.5,
+          "speed_typical": null,
+          "congestion": 0.74,
+          "buses_hr": 3,
+          "lat": 13.0993,
+          "lon": 80.19523
+        },
+        {
+          "id": "chennai:afb43c2d78|d88b8df9b6",
+          "from_stop": "Ezhilagam",
+          "to_stop": "Anna Square",
+          "speed_now": 9.6,
+          "speed_typical": 28.2,
+          "congestion": 0.67,
+          "buses_hr": 4,
+          "lat": 13.06437,
+          "lon": 80.28343
+        },
+        {
+          "id": "chennai:2c6e169b67|ec441d5149",
+          "from_stop": "Guduvancheri EB Office",
+          "to_stop": "Guduvancheri Bus Terminus",
+          "speed_now": 8.2,
+          "speed_typical": null,
+          "congestion": 0.66,
+          "buses_hr": 5,
+          "lat": 12.84619,
+          "lon": 80.06211
+        },
+        {
+          "id": "chennai:d1f1a1f2eb|4426a0fbed",
+          "from_stop": "Maduravoyal Market",
+          "to_stop": "Maduravoyal Market",
+          "speed_now": 6.6,
+          "speed_typical": null,
+          "congestion": 0.64,
+          "buses_hr": 8,
+          "lat": 13.06405,
+          "lon": 80.16846
+        },
+        {
+          "id": "chennai:039e8621c2|f70baa891c",
+          "from_stop": "Thirumangalam EB Office",
+          "to_stop": "Thirumangalam",
+          "speed_now": 12.2,
+          "speed_typical": 21.2,
+          "congestion": 0.56,
+          "buses_hr": 4,
+          "lat": 13.08996,
+          "lon": 80.19848
+        },
+        {
+          "id": "chennai:2489b11ddc|stn_da61d978e1",
+          "from_stop": "Anna Nagar West",
+          "to_stop": "Kovarthanagiri",
+          "speed_now": 12.4,
+          "speed_typical": 18.6,
+          "congestion": 0.55,
+          "buses_hr": 6,
+          "lat": 13.09765,
+          "lon": 80.1984
+        },
+        {
+          "id": "chennai:9b962c9ae9|78d8ca19e2",
+          "from_stop": "Pallavaram",
+          "to_stop": "Pallavaram",
+          "speed_now": 15.5,
+          "speed_typical": 27.7,
+          "congestion": 0.55,
+          "buses_hr": 3,
+          "lat": 12.97215,
+          "lon": 80.15131
+        },
+        {
+          "id": "chennai:stn_da61d978e1|fdf2cbbd40",
+          "from_stop": "Kovarthanagiri",
+          "to_stop": "Wheels India Road Junction",
+          "speed_now": 14.7,
+          "speed_typical": 15.8,
+          "congestion": 0.54,
+          "buses_hr": 4,
+          "lat": 13.09967,
+          "lon": 80.19501
+        },
+        {
+          "id": "chennai:fdf2cbbd40|f8264bc878",
+          "from_stop": "Wheels India Road Junction",
+          "to_stop": "Thathankuppam",
+          "speed_now": 16.9,
+          "speed_typical": 19.6,
+          "congestion": 0.54,
+          "buses_hr": 5,
+          "lat": 13.10999,
+          "lon": 80.19678
+        },
+        {
+          "id": "chennai:98a60c3ac9|8f6177d8bd",
+          "from_stop": "Maduravoyal Market",
+          "to_stop": "Maduravoyal Post Office",
+          "speed_now": 12.9,
+          "speed_typical": 17.9,
+          "congestion": 0.48,
+          "buses_hr": 4,
+          "lat": 13.06428,
+          "lon": 80.17079
+        },
+        {
+          "id": "chennai:284ed7bbd3|CHNS02849",
+          "from_stop": "Meersahibpet Market",
+          "to_stop": "Vivekananda House",
+          "speed_now": 7.8,
+          "speed_typical": null,
+          "congestion": 0.47,
+          "buses_hr": 4,
+          "lat": 13.05327,
+          "lon": 80.27108
+        },
+        {
+          "id": "chennai:4426a0fbed|42ab325574",
+          "from_stop": "Maduravoyal Market",
+          "to_stop": "Vanagaram",
+          "speed_now": 8.4,
+          "speed_typical": null,
+          "congestion": 0.46,
+          "buses_hr": 8,
+          "lat": 13.06153,
+          "lon": 80.16541
+        },
+        {
+          "id": "chennai:157832ae75|ac6ce1f281",
+          "from_stop": "Tambaram West Bus Stand",
+          "to_stop": "Irumbuliyur",
+          "speed_now": 23.2,
+          "speed_typical": 39.7,
+          "congestion": 0.42,
+          "buses_hr": 6,
+          "lat": 12.91903,
+          "lon": 80.10989
+        },
+        {
+          "id": "chennai:2332ccf055|4c4d9e4da7",
+          "from_stop": "Chromepet",
+          "to_stop": "Tambaram Sanatorium Bus Stand",
+          "speed_now": 20.5,
+          "speed_typical": 34.9,
+          "congestion": 0.41,
+          "buses_hr": 3,
+          "lat": 12.94427,
+          "lon": 80.13483
+        },
+        {
+          "id": "chennai:24adbcc81f|54b5ec378c",
+          "from_stop": "Meeanambakkam Metro",
+          "to_stop": "St. Thomas Mount Post Office",
+          "speed_now": 25.8,
+          "speed_typical": 40.2,
+          "congestion": 0.4,
+          "buses_hr": 7,
+          "lat": 12.99274,
+          "lon": 80.18303
+        },
+        {
+          "id": "chennai:stn_cb7299daf6|mtc8785",
+          "from_stop": "Cement Road Alandur",
+          "to_stop": "Meenambakkam International Airport",
+          "speed_now": 28.9,
+          "speed_typical": 31.2,
+          "congestion": 0.38,
+          "buses_hr": 9,
+          "lat": 12.99179,
+          "lon": 80.18187
+        },
+        {
+          "id": "chennai:4c4d9e4da7|prm_8c01859a45",
+          "from_stop": "Tambaram Sanatorium Bus Stand",
+          "to_stop": "Chromepet",
+          "speed_now": 27.3,
+          "speed_typical": 41.3,
+          "congestion": 0.34,
+          "buses_hr": 3,
+          "lat": 12.94731,
+          "lon": 80.13705
+        },
+        {
+          "id": "chennai:28def2d86f|770782cdbc",
+          "from_stop": "CMBT Koyembedu Bus Depot",
+          "to_stop": "M.G.R. Koyambedu",
+          "speed_now": 14.1,
+          "speed_typical": 23.6,
+          "congestion": 0.31,
+          "buses_hr": 3,
+          "lat": 13.06856,
+          "lon": 80.20483
         }
       ]
     }
