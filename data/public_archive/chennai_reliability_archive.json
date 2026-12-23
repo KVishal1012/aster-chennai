@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-22T19:32:33Z",
+  "updated_utc": "2026-12-23T10:38:43Z",
   "summary": {
-    "snapshot_count": 27,
+    "snapshot_count": 28,
     "days_covered": 16,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-23 01:02 IST",
-    "avg_city_median_kmph": 24.8,
+    "last_ist": "2026-12-23 16:08 IST",
+    "avg_city_median_kmph": 24.6,
     "am_peak_median_kmph": 21.3,
-    "pm_peak_median_kmph": 17.9,
-    "weekday_median_kmph": 25.7,
+    "pm_peak_median_kmph": 18.0,
+    "weekday_median_kmph": 25.3,
     "weekend_median_kmph": 23.1,
-    "recurring_bottlenecks_count": 60,
+    "recurring_bottlenecks_count": 65,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -153,11 +153,11 @@
       {
         "date": "2026-12-23",
         "is_weekend": false,
-        "snapshots": 1,
-        "median_kmph": 32.8,
+        "snapshots": 2,
+        "median_kmph": 25.6,
         "am_kmph": null,
-        "pm_kmph": null,
-        "avg_buses": 238
+        "pm_kmph": 18.4,
+        "avg_buses": 1394
       }
     ],
     "chronic_bottlenecks": [
@@ -182,6 +182,17 @@
         "avg_slowdown_pct": 73,
         "lat": 13.06133,
         "lon": 80.16495
+      },
+      {
+        "id": "chennai:3d264e2ef4|10afdd1338",
+        "from_stop": "Kolathur",
+        "to_stop": "Retteri Junction",
+        "appearances": 4,
+        "avg_speed_kmph": 4.1,
+        "avg_typical_kmph": 11.0,
+        "avg_slowdown_pct": 82,
+        "lat": 13.12925,
+        "lon": 80.21504
       },
       {
         "id": "chennai:6168dbb690|fb55b232ff",
@@ -239,15 +250,26 @@
         "lon": 79.9197
       },
       {
-        "id": "chennai:3d264e2ef4|10afdd1338",
-        "from_stop": "Kolathur",
+        "id": "chennai:CHNS06227|10afdd1338",
+        "from_stop": "Padma Nagar",
         "to_stop": "Retteri Junction",
         "appearances": 3,
-        "avg_speed_kmph": 4.1,
-        "avg_typical_kmph": 12.6,
-        "avg_slowdown_pct": 82,
-        "lat": 13.12925,
-        "lon": 80.21504
+        "avg_speed_kmph": 3.9,
+        "avg_typical_kmph": 10.2,
+        "avg_slowdown_pct": 78,
+        "lat": 13.1294,
+        "lon": 80.21485
+      },
+      {
+        "id": "chennai:25b11bec37|744cbf1de3",
+        "from_stop": "DMS",
+        "to_stop": "Thousand Light",
+        "appearances": 3,
+        "avg_speed_kmph": 8.5,
+        "avg_typical_kmph": 13.1,
+        "avg_slowdown_pct": 76,
+        "lat": 13.04962,
+        "lon": 80.24976
       },
       {
         "id": "chennai:be90343490|c79c12029e",
@@ -303,28 +325,6 @@
         "avg_slowdown_pct": 8,
         "lat": 12.99274,
         "lon": 80.18303
-      },
-      {
-        "id": "chennai:6ac1931ad3|dbf31a8f6a",
-        "from_stop": "Udhyam Theatre",
-        "to_stop": "Ashok Nagar Canara Bank",
-        "appearances": 3,
-        "avg_speed_kmph": 30.6,
-        "avg_typical_kmph": 30.9,
-        "avg_slowdown_pct": 2,
-        "lat": 13.0377,
-        "lon": 80.21226
-      },
-      {
-        "id": "chennai:40e61f3ec0|815e949573",
-        "from_stop": "Women's Polytechnic",
-        "to_stop": "Thiruvanmiyur Railway Station",
-        "appearances": 2,
-        "avg_speed_kmph": 4.8,
-        "avg_typical_kmph": 26.6,
-        "avg_slowdown_pct": 92,
-        "lat": 12.98723,
-        "lon": 80.25574
       }
     ]
   },
@@ -6202,6 +6202,240 @@
           "buses_hr": 3,
           "lat": 13.03329,
           "lon": 80.11148
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-23T10:30Z",
+      "captured_utc": "2026-12-23T10:38:43Z",
+      "captured_ist": "2026-12-23 16:08 IST",
+      "ist_date": "2026-12-23",
+      "ist_hour": 16,
+      "peak_period": "pm_peak",
+      "city_median_kmph": 18.4,
+      "live_buses_total": 2549,
+      "live_buses_on_route": 1947,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:3b66fa4e11|6f72a539f2",
+          "from_stop": "Gopala Krishna Theatre",
+          "to_stop": "Porur",
+          "speed_now": 3.1,
+          "speed_typical": 15.3,
+          "congestion": 0.85,
+          "buses_hr": 5,
+          "lat": 13.03435,
+          "lon": 80.15821
+        },
+        {
+          "id": "chennai:0b8f020700|32ee272795",
+          "from_stop": "Butt Road TMP",
+          "to_stop": "Stop",
+          "speed_now": 4.0,
+          "speed_typical": 18.3,
+          "congestion": 0.85,
+          "buses_hr": 11,
+          "lat": 13.00866,
+          "lon": 80.20098
+        },
+        {
+          "id": "chennai:CHNS06227|10afdd1338",
+          "from_stop": "Padma Nagar",
+          "to_stop": "Retteri Junction",
+          "speed_now": 2.9,
+          "speed_typical": 5.2,
+          "congestion": 0.84,
+          "buses_hr": 17,
+          "lat": 13.1294,
+          "lon": 80.21485
+        },
+        {
+          "id": "chennai:75fa7284d2|stn_cbad16dff7",
+          "from_stop": "Mylapore New Woodlands",
+          "to_stop": "Stop",
+          "speed_now": 3.6,
+          "speed_typical": 12.1,
+          "congestion": 0.84,
+          "buses_hr": 3,
+          "lat": 13.0435,
+          "lon": 80.25962
+        },
+        {
+          "id": "chennai:3d264e2ef4|10afdd1338",
+          "from_stop": "Kolathur",
+          "to_stop": "Retteri Junction",
+          "speed_now": 4.3,
+          "speed_typical": 6.2,
+          "congestion": 0.81,
+          "buses_hr": 13,
+          "lat": 13.12925,
+          "lon": 80.21504
+        },
+        {
+          "id": "chennai:c58b988b80|a03a815486",
+          "from_stop": "George Town Thirupalli Street",
+          "to_stop": "Vallalar Nagar Bus Depot",
+          "speed_now": 4.7,
+          "speed_typical": 16.9,
+          "congestion": 0.8,
+          "buses_hr": 3,
+          "lat": 13.10402,
+          "lon": 80.27349
+        },
+        {
+          "id": "chennai:0715256ab6|57f90e67ef",
+          "from_stop": "I G P",
+          "to_stop": "S.R.P. Tools",
+          "speed_now": 5.4,
+          "speed_typical": 13.1,
+          "congestion": 0.8,
+          "buses_hr": 17,
+          "lat": 12.97742,
+          "lon": 80.25141
+        },
+        {
+          "id": "chennai:stn_cd439e2f9a|02867514fc",
+          "from_stop": "Teynampet Metro Railway Station",
+          "to_stop": "Defence Quarters",
+          "speed_now": 4.6,
+          "speed_typical": 8.5,
+          "congestion": 0.8,
+          "buses_hr": 3,
+          "lat": 13.03707,
+          "lon": 80.24655
+        },
+        {
+          "id": "chennai:d96d8c7b8f|mtc64",
+          "from_stop": "Express Avenue",
+          "to_stop": "LIC - GP Road",
+          "speed_now": 5.3,
+          "speed_typical": 11.9,
+          "congestion": 0.79,
+          "buses_hr": 18,
+          "lat": 13.06126,
+          "lon": 80.26532
+        },
+        {
+          "id": "chennai:6d8f2e6dc2|6f72a539f2",
+          "from_stop": "Karambakkam",
+          "to_stop": "Porur",
+          "speed_now": 3.9,
+          "speed_typical": 13.7,
+          "congestion": 0.79,
+          "buses_hr": 4,
+          "lat": 13.03577,
+          "lon": 80.15675
+        },
+        {
+          "id": "chennai:8d996a1c07|f7d2c3b2b2",
+          "from_stop": "Minerva",
+          "to_stop": "Lone Square",
+          "speed_now": 4.3,
+          "speed_typical": 5.9,
+          "congestion": 0.79,
+          "buses_hr": 18,
+          "lat": 13.09108,
+          "lon": 80.28572
+        },
+        {
+          "id": "chennai:f7d2c3b2b2|4052a30852",
+          "from_stop": "Lone Square",
+          "to_stop": "Stop",
+          "speed_now": 3.8,
+          "speed_typical": 7.4,
+          "congestion": 0.79,
+          "buses_hr": 4,
+          "lat": 13.08848,
+          "lon": 80.28529
+        },
+        {
+          "id": "chennai:25b11bec37|744cbf1de3",
+          "from_stop": "DMS",
+          "to_stop": "Thousand Light",
+          "speed_now": 7.5,
+          "speed_typical": 10.2,
+          "congestion": 0.79,
+          "buses_hr": 41,
+          "lat": 13.04962,
+          "lon": 80.24976
+        },
+        {
+          "id": "chennai:6d8f2e6dc2|8728d1357a",
+          "from_stop": "Karambakkam",
+          "to_stop": "Stop",
+          "speed_now": 4.3,
+          "speed_typical": 9.7,
+          "congestion": 0.78,
+          "buses_hr": 11,
+          "lat": 13.03655,
+          "lon": 80.15746
+        },
+        {
+          "id": "chennai:b4401b16f0|ea51a446fe",
+          "from_stop": "Pallavaram Market",
+          "to_stop": "Pallavaram",
+          "speed_now": 3.9,
+          "speed_typical": 9.4,
+          "congestion": 0.78,
+          "buses_hr": 11,
+          "lat": 12.96766,
+          "lon": 80.14895
+        },
+        {
+          "id": "chennai:afb43c2d78|358b7a0c8d",
+          "from_stop": "Ezhilagam",
+          "to_stop": "War Memorial",
+          "speed_now": 7.2,
+          "speed_typical": 27.8,
+          "congestion": 0.78,
+          "buses_hr": 3,
+          "lat": 13.06721,
+          "lon": 80.28409
+        },
+        {
+          "id": "chennai:bfd8e85b7b|cdf6575ab4",
+          "from_stop": "Thiruvallur Collector Office",
+          "to_stop": "Theradi",
+          "speed_now": 6.0,
+          "speed_typical": 10.8,
+          "congestion": 0.77,
+          "buses_hr": 6,
+          "lat": 13.13958,
+          "lon": 79.9073
+        },
+        {
+          "id": "chennai:CHNS06227|stn_5ce0077ef4",
+          "from_stop": "Padma Nagar",
+          "to_stop": "Retteri Junction",
+          "speed_now": 4.8,
+          "speed_typical": null,
+          "congestion": 0.77,
+          "buses_hr": 10,
+          "lat": 13.13011,
+          "lon": 80.21402
+        },
+        {
+          "id": "chennai:mtc8636|stn_57f90e67ef",
+          "from_stop": "I G P",
+          "to_stop": "S.R.P. Tools",
+          "speed_now": 6.4,
+          "speed_typical": 11.8,
+          "congestion": 0.77,
+          "buses_hr": 139,
+          "lat": 12.97742,
+          "lon": 80.25141
+        },
+        {
+          "id": "chennai:stn_04324b913f|7bcfdbd69c",
+          "from_stop": "M.G.R. Central R.S.",
+          "to_stop": "Central Wall Tax Road",
+          "speed_now": 4.3,
+          "speed_typical": 10.4,
+          "congestion": 0.77,
+          "buses_hr": 17,
+          "lat": 13.08195,
+          "lon": 80.27597
         }
       ]
     }
