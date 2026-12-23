@@ -1,7 +1,7 @@
 """Export receipt-bound Chennai Metro Region outer local bodies and extended 1 km^2 grid.
 
 Computes scheduled GTFS walk-access metrics (all calendars + active only) and
-modelled WorldPop 2025 population coverage across the 11 OSM admin_level=6
+modelled WorldPop 2025 population coverage across the 12 OSM admin_level=6
 outer local bodies and the extended 1 km^2 metric grid covering Outer CMA and
 extended MTC / Suburban Rail corridors.
 """
@@ -177,7 +177,7 @@ def export_metro_region_public(
     bodies_out_path: Path = DEFAULT_BODIES_OUT,
     grid_out_path: Path = DEFAULT_GRID_OUT,
 ) -> dict[str, Any]:
-    """Screen 11 outer local bodies + extended 1 km^2 grid and write compact public JSON."""
+    """Screen 12 outer local bodies + extended 1 km^2 grid and write compact public JSON."""
     cfg = load_city_config(city_config_path)
     bodies_fc = json.loads((qualified_dir / "metro_local_bodies.geojson").read_text(encoding="utf-8"))
     lb_receipt = json.loads((qualified_dir / "metro_local_bodies_receipt.json").read_text(encoding="utf-8"))
@@ -228,7 +228,7 @@ def export_metro_region_public(
         supplement_departures_paths=supplements or None,
     )
 
-    # 1. Screen 11 outer local bodies
+    # 1. Screen 12 outer local bodies
     lb_screen_all = run_spatial_screening(
         cfg=cfg,
         stops=stops,
@@ -458,7 +458,7 @@ def export_metro_region_public(
             "area_km2": area_km2,
             "pop": round(float(upop)) if upop is not None else None,
             "m": flat_m,
-            "g": _simplify_geom(geom, tolerance=0.0004, digits=4),
+            "g": _simplify_geom(geom, tolerance=0.0008, digits=4),
         }
         if props.get("local_body_id"):
             cell_obj["lb"] = props["local_body_id"]

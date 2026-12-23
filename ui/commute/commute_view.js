@@ -88,6 +88,49 @@ export const CHENNAI_QUICK_HUBS = [
   { id: "chengalpattu", label: "Chengalpattu", labelTa: "செங்கல்பட்டு", lat: 12.6970, lon: 79.9770 },
 ];
 
+const ICONS = {
+  search: `<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="6"/><path d="M13.5 13.5L17 17"/></svg>`,
+  gps: `<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="3.2"/><path d="M10 2.5v2.3M10 15.2v2.3M2.5 10h2.3M15.2 10h2.3"/><circle cx="10" cy="10" r="6.2" stroke-opacity="0.45"/></svg>`,
+  refresh: `<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.2 8.2A6.5 6.5 0 0 0 5.1 5.6L3.5 7.2M3.8 11.8a6.5 6.5 0 0 0 11.1 2.6l1.6-1.6"/><path d="M3.5 3.8v3.4h3.4M16.5 16.2v-3.4h-3.4"/></svg>`,
+  nearMe: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="2.3"/><circle cx="10" cy="10" r="6.5" stroke-dasharray="2.5 2.5"/></svg>`,
+  trip: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="14.5" r="2.2"/><circle cx="15" cy="5.5" r="2.2"/><path d="M7.2 14.5h2.3a3 3 0 0 0 3-3V8.8a3 3 0 0 1 .3-1.1"/></svg>`,
+  saved: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.2l2.1 4.3 4.7.7-3.4 3.3.8 4.7L10 14l-4.2 2.2.8-4.7-3.4-3.3 4.7-.7z"/></svg>`,
+  walk: `<svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="4.2" r="1.5"/><path d="M8.2 17l1.6-4.8 2.2 1.8v3M7.5 11.2l1.8-3.4 3.2 1.2 1.8 2"/></svg>`,
+  swap: `<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.8 4v12M6.8 4L4.2 6.6M6.8 4l2.6 2.6M13.2 16V4M13.2 16l-2.6-2.6M13.2 16l2.6-2.6"/></svg>`,
+  pinMap: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17s5-4.4 5-8.5a5 5 0 1 0-10 0C5 12.6 10 17 10 17z"/><circle cx="10" cy="8.5" r="1.7"/></svg>`,
+};
+
+function renderJourneyBarHtml(it) {
+  if (!it || !Array.isArray(it.legs)) return "";
+  const segs = [];
+  if (it.walkToBoard && it.walkToBoard.walkMin > 0) {
+    segs.push({ cls: "walk", min: Math.max(1, it.walkToBoard.walkMin), label: `${it.walkToBoard.walkMin}m` });
+  }
+  it.legs.forEach((leg, legIdx) => {
+    const modeCls = leg.operator === "CMRL_P1" ? "metro" : leg.operator === "SRR" ? "rail" : "mtc";
+    segs.push({
+      cls: modeCls,
+      min: Math.max(2, leg.rideMin || 5),
+      label: leg.routeShortName || "",
+    });
+    if (legIdx === 0 && it.transferWalk && it.transferWalk.walkMin > 0) {
+      segs.push({ cls: "transfer", min: Math.max(1, it.transferWalk.walkMin), label: `${it.transferWalk.walkMin}m` });
+    }
+  });
+  if (it.walkFromAlight && it.walkFromAlight.walkMin > 0) {
+    segs.push({ cls: "walk", min: Math.max(1, it.walkFromAlight.walkMin), label: `${it.walkFromAlight.walkMin}m` });
+  }
+  if (!segs.length) return "";
+  return `<div class="trip-journey-bar" aria-hidden="true">${segs
+    .map(
+      (seg) =>
+        `<span class="journey-seg ${seg.cls}" style="flex-grow:${seg.min}" title="${escapeHtml(seg.label)}">${
+          seg.cls === "walk" || seg.cls === "transfer" ? "" : `<span class="journey-seg-lbl">${escapeHtml(seg.label)}</span>`
+        }</span>`
+    )
+    .join("")}</div>`;
+}
+
 export function initCommuteMode(bridge) {
   const {
     getMap,
@@ -776,13 +819,24 @@ export function initCommuteMode(bridge) {
 
     const smartSearchBarHtml = `
       <div class="smart-search-wrap">
-        <input id="commuteSmartSearch" class="commute-search" type="search" value="${escapeHtml(s.smartQuery)}" placeholder="${escapeHtml(tCommute(l, "smartSearchPh"))}" autocomplete="off" />
+        <div class="search-pill-bar">
+          <span class="search-leading-icon">${ICONS.search}</span>
+          <input id="commuteSmartSearch" class="commute-search" type="search" value="${escapeHtml(s.smartQuery)}" placeholder="${escapeHtml(tCommute(l, "smartSearchPh"))}" autocomplete="off" />
+          ${
+            s.subView === "near_me"
+              ? `<div class="search-pill-actions">
+                  <button type="button" class="search-icon-btn${s.locating ? " is-busy" : ""}" id="commuteLocateBtn" title="${escapeHtml(tCommute(l, "useMyLocation"))}" aria-label="${escapeHtml(s.locating ? tCommute(l, "locating") : tCommute(l, "useMyLocation"))}">${ICONS.gps}</button>
+                  <button type="button" class="search-icon-btn" id="commuteRefreshBtn" title="${escapeHtml(tCommute(l, "refreshBtn"))}" aria-label="${escapeHtml(tCommute(l, "refreshBtn"))}">${ICONS.refresh}</button>
+                </div>`
+              : ""
+          }
+        </div>
         ${smartResultsHtml}
       </div>
       <div class="commute-subtabs" role="tablist">
-        <button type="button" data-commute-subtab="near_me" aria-pressed="${s.subView === "near_me"}">${escapeHtml(tCommute(l, "tabNearMe"))}</button>
-        <button type="button" data-commute-subtab="trip" aria-pressed="${s.subView === "trip"}">${escapeHtml(tCommute(l, "tabTrip"))}</button>
-        <button type="button" data-commute-subtab="saved" aria-pressed="${s.subView === "saved"}">${escapeHtml(tCommute(l, "tabSaved"))}${savedTotal ? ` (${savedTotal})` : ""}</button>
+        <button type="button" data-commute-subtab="near_me" aria-pressed="${s.subView === "near_me"}">${ICONS.nearMe}<span>${escapeHtml(tCommute(l, "tabNearMe"))}</span></button>
+        <button type="button" data-commute-subtab="trip" aria-pressed="${s.subView === "trip"}">${ICONS.trip}<span>${escapeHtml(tCommute(l, "tabTrip"))}</span></button>
+        <button type="button" data-commute-subtab="saved" aria-pressed="${s.subView === "saved"}">${ICONS.saved}<span>${escapeHtml(tCommute(l, "tabSaved"))}${savedTotal ? ` (${savedTotal})` : ""}</span></button>
       </div>
     `;
 
@@ -1019,11 +1073,13 @@ export function initCommuteMode(bridge) {
                       .filter(Boolean)
                       .join("")}</div>`
                   : "";
+                const legModeCls = leg.operator === "CMRL_P1" ? "metro" : leg.operator === "SRR" ? "rail" : "mtc";
+                const legProv = `<span class="prov-badge ${isLive ? "live" : "sched"}">${isLive ? `<span class="live-dot" aria-hidden="true"></span>` : ""}${escapeHtml(tCommute(l, isLive ? "liveBadge" : "scheduledBadge"))}</span>`;
                 return `<div class="trip-leg">
                   <div class="trip-leg-head">
+                    <span class="route-shield ${legModeCls}">${escapeHtml(leg.routeShortName)}</span>
                     ${modeBadgeForOp(leg.operator)}
-                    <strong class="dep-route-code">${escapeHtml(leg.routeShortName)}</strong>
-                    ${prov}
+                    ${legProv}
                     ${fareHtml}
                     <button type="button" class="brief-btn trip-strip-btn" data-open-route="${escapeHtml(leg.routeId)}">${escapeHtml(tCommute(l, "tripOpenStrip"))}</button>
                   </div>
@@ -1035,10 +1091,10 @@ export function initCommuteMode(bridge) {
               .join("");
 
             const walkFirst = it.walkToBoard
-              ? `<div class="trip-walk-line">🚶 ${escapeHtml(tCommute(l, "tripWalkMin", { min: it.walkToBoard.walkMin, dist: formatDistanceM(it.walkToBoard.distanceM, l) }))}${it.disclosures?.longWalkStart ? ` <span class="trip-long-walk-note">${escapeHtml(tCommute(l, "tripWarnLongWalk"))}</span>` : ""}</div>`
+              ? `<div class="trip-walk-line">${ICONS.walk}<span>${escapeHtml(tCommute(l, "tripWalkMin", { min: it.walkToBoard.walkMin, dist: formatDistanceM(it.walkToBoard.distanceM, l) }))}${it.disclosures?.longWalkStart ? ` <span class="trip-long-walk-note">${escapeHtml(tCommute(l, "tripWarnLongWalk"))}</span>` : ""}</span></div>`
               : "";
             const walkLast = it.walkFromAlight
-              ? `<div class="trip-walk-line">🚶 ${escapeHtml(tCommute(l, "tripWalkMin", { min: it.walkFromAlight.walkMin, dist: formatDistanceM(it.walkFromAlight.distanceM, l) }))}${it.disclosures?.longWalkEnd ? ` <span class="trip-long-walk-note">${escapeHtml(tCommute(l, "tripWarnLongWalk"))}</span>` : ""}</div>`
+              ? `<div class="trip-walk-line">${ICONS.walk}<span>${escapeHtml(tCommute(l, "tripWalkMin", { min: it.walkFromAlight.walkMin, dist: formatDistanceM(it.walkFromAlight.distanceM, l) }))}${it.disclosures?.longWalkEnd ? ` <span class="trip-long-walk-note">${escapeHtml(tCommute(l, "tripWarnLongWalk"))}</span>` : ""}</span></div>`
               : "";
             const totalFareHtml = it.estFareInr?.label
               ? `<span class="trip-fare-total" title="${escapeHtml(tCommute(l, "tripFareEst"))}">${escapeHtml(it.estFareInr.label)}</span>`
@@ -1049,6 +1105,7 @@ export function initCommuteMode(bridge) {
                 <div class="trip-card-modes">${badges} ${txTag}</div>
                 <div class="trip-card-summary">${totalFareHtml}<strong class="trip-total-min">~${it.estTotalMin} ${l === "ta" ? "நிமி" : "min"}</strong></div>
               </div>
+              ${renderJourneyBarHtml(it)}
               ${walkFirst}
               ${legsHtml}
               ${walkLast}
@@ -1071,22 +1128,29 @@ export function initCommuteMode(bridge) {
 
       bodyHtml = `
         <div class="commute-subtabs" role="tablist">
-          <button type="button" data-commute-subtab="near_me" aria-pressed="false">${escapeHtml(tCommute(l, "tabNearMe"))}</button>
-          <button type="button" data-commute-subtab="trip" aria-pressed="true">${escapeHtml(tCommute(l, "tabTrip"))}</button>
-          <button type="button" data-commute-subtab="saved" aria-pressed="false">${escapeHtml(tCommute(l, "tabSaved"))}${savedTotal ? ` (${savedTotal})` : ""}</button>
+          <button type="button" data-commute-subtab="near_me" aria-pressed="false">${ICONS.nearMe}<span>${escapeHtml(tCommute(l, "tabNearMe"))}</span></button>
+          <button type="button" data-commute-subtab="trip" aria-pressed="true">${ICONS.trip}<span>${escapeHtml(tCommute(l, "tabTrip"))}</span></button>
+          <button type="button" data-commute-subtab="saved" aria-pressed="false">${ICONS.saved}<span>${escapeHtml(tCommute(l, "tabSaved"))}${savedTotal ? ` (${savedTotal})` : ""}</span></button>
         </div>
-        <div class="trip-form">
-          <div class="trip-input-row">
-            <span class="trip-dot from">A</span>
-            <input id="tripFromInput" class="commute-search" type="search" value="${escapeHtml(fromText)}" placeholder="${escapeHtml(tCommute(l, "tripFromPh"))}" autocomplete="off" />
-            <button type="button" class="brief-btn trip-pick-btn${s.tripMapPickField === "from" ? " primary" : ""}" data-trip-map-pick="from" title="${escapeHtml(tCommute(l, "tripPickA"))}" aria-pressed="${s.tripMapPickField === "from"}">🗺</button>
-            <button type="button" class="brief-btn trip-gps-btn" id="tripUseGpsBtn" title="${escapeHtml(tCommute(l, "tripUseGps"))}" aria-label="${escapeHtml(tCommute(l, "tripUseGps"))}">📍</button>
-          </div>
-          <div class="trip-input-row">
-            <span class="trip-dot to">B</span>
-            <input id="tripToInput" class="commute-search" type="search" value="${escapeHtml(toText)}" placeholder="${escapeHtml(tCommute(l, "tripToPh"))}" autocomplete="off" />
-            <button type="button" class="brief-btn trip-pick-btn${s.tripMapPickField === "to" ? " primary" : ""}" data-trip-map-pick="to" title="${escapeHtml(tCommute(l, "tripPickB"))}" aria-pressed="${s.tripMapPickField === "to"}">🗺</button>
-            <button type="button" class="brief-btn trip-swap-btn" id="tripSwapBtn" title="${escapeHtml(tCommute(l, "tripSwap"))}" aria-label="${escapeHtml(tCommute(l, "tripSwap"))}">⇅</button>
+        <div class="trip-od-card">
+          <div class="trip-od-grid">
+            <div class="trip-od-rail" aria-hidden="true">
+              <span class="trip-rail-dot from"></span>
+              <span class="trip-rail-line"></span>
+              <span class="trip-rail-dot to"></span>
+            </div>
+            <div class="trip-od-fields">
+              <div class="trip-input-row">
+                <input id="tripFromInput" class="commute-search" type="search" value="${escapeHtml(fromText)}" placeholder="${escapeHtml(tCommute(l, "tripFromPh"))}" autocomplete="off" />
+                <button type="button" class="brief-btn trip-pick-btn${s.tripMapPickField === "from" ? " primary" : ""}" data-trip-map-pick="from" title="${escapeHtml(tCommute(l, "tripPickA"))}" aria-pressed="${s.tripMapPickField === "from"}">${ICONS.pinMap}</button>
+                <button type="button" class="brief-btn trip-gps-btn" id="tripUseGpsBtn" title="${escapeHtml(tCommute(l, "tripUseGps"))}" aria-label="${escapeHtml(tCommute(l, "tripUseGps"))}">${ICONS.gps}</button>
+              </div>
+              <div class="trip-input-row">
+                <input id="tripToInput" class="commute-search" type="search" value="${escapeHtml(toText)}" placeholder="${escapeHtml(tCommute(l, "tripToPh"))}" autocomplete="off" />
+                <button type="button" class="brief-btn trip-pick-btn${s.tripMapPickField === "to" ? " primary" : ""}" data-trip-map-pick="to" title="${escapeHtml(tCommute(l, "tripPickB"))}" aria-pressed="${s.tripMapPickField === "to"}">${ICONS.pinMap}</button>
+                <button type="button" class="brief-btn trip-swap-btn" id="tripSwapBtn" title="${escapeHtml(tCommute(l, "tripSwap"))}" aria-label="${escapeHtml(tCommute(l, "tripSwap"))}">${ICONS.swap}</button>
+              </div>
+            </div>
           </div>
           ${pickBannerHtml}
           ${tripSuggestHtml}
@@ -1211,14 +1275,15 @@ export function initCommuteMode(bridge) {
                 : null;
               const liveCnt = strip ? strip.matchedBuses.length : 0;
               const bunchedCnt = strip ? strip.bunchingPairs.length : 0;
+              const rtModeCls = fullRoute?.operator === "CMRL_P1" ? "metro" : fullRoute?.operator === "SRR" ? "rail" : "mtc";
               return `<div class="saved-route-card">
                 <button type="button" class="dep-row dep-row-btn" data-open-route="${escapeHtml(rt.routeId)}">
                   <div class="dep-left">
-                    <span class="dep-route-code">${escapeHtml(rt.shortName)}</span>
+                    <span class="route-shield ${rtModeCls}">${escapeHtml(rt.shortName)}</span>
                     <span class="dep-route-sub">${escapeHtml(formatRouteDisplayName(rt.name))}</span>
                   </div>
                   <div class="dep-right">
-                    <span class="prov-badge ${liveCnt > 0 ? "live" : "sched"}">${liveCnt} live</span>
+                    <span class="prov-badge ${liveCnt > 0 ? "live" : "sched"}">${liveCnt > 0 ? `<span class="live-dot" aria-hidden="true"></span>` : ""}${liveCnt} live</span>
                     ${bunchedCnt ? `<span class="strip-bunched-tag">⚠</span>` : ""}
                     <span class="dep-chevron">›</span>
                   </div>
@@ -1344,29 +1409,31 @@ export function initCommuteMode(bridge) {
                 const depsHtml = item.departures.length
                   ? item.departures
                       .map((dep) => {
+                        const depModeCls =
+                          (dep.operator || item.stop.operator) === "CMRL_P1"
+                            ? "metro"
+                            : (dep.operator || item.stop.operator) === "SRR"
+                              ? "rail"
+                              : "mtc";
                         const isLive = dep.provenance === "LIVE_GPS";
-                        const badgeHtml = isLive
-                          ? `<span class="prov-badge live">${escapeHtml(tCommute(l, "liveBadge"))}</span>`
-                          : `<span class="prov-badge sched">${escapeHtml(tCommute(l, "scheduledBadge"))}</span>`;
-                        const etaHtml = isLive
-                          ? `<strong class="dep-eta live">${escapeHtml(
-                              dep.etaMin === 0
-                                ? tCommute(l, "stripDueNow")
-                                : tCommute(l, "stripEtaMin", { min: dep.etaMin })
-                            )}</strong>`
-                          : `<span class="dep-eta sched">${escapeHtml(
-                              dep.headwayMin
-                                ? tCommute(l, "stripEveryMin", { min: dep.headwayMin })
-                                : tCommute(l, "noDeparturesYet")
-                            )}</span>`;
+                        const provLabel = tCommute(l, isLive ? "liveBadge" : "scheduledBadge");
+                        const etaValTxt = isLive
+                          ? dep.etaMin === 0
+                            ? tCommute(l, "stripDueNow")
+                            : tCommute(l, "stripEtaMin", { min: dep.etaMin })
+                          : dep.headwayMin
+                            ? tCommute(l, "stripEveryMin", { min: dep.headwayMin })
+                            : tCommute(l, "noDeparturesYet");
                         return `<button type="button" class="dep-row dep-row-btn" data-open-route="${escapeHtml(dep.routeId)}" aria-label="${escapeHtml(dep.routeShortName)} ${escapeHtml(tCommute(l, "trackRoute"))}">
                           <div class="dep-left">
-                            <span class="dep-route-code">${escapeHtml(dep.routeShortName)}</span>
-                            ${badgeHtml}
+                            <span class="route-shield ${depModeCls}">${escapeHtml(dep.routeShortName)}</span>
                             <span class="dep-route-sub">${escapeHtml(dep.corridor || formatRouteDisplayName(dep.routeName))}</span>
                           </div>
                           <div class="dep-right">
-                            ${etaHtml}
+                            <div class="dep-eta-stack ${isLive ? "live" : "sched"}">
+                              <span class="dep-eta-val">${isLive ? `<span class="live-dot" aria-hidden="true"></span>` : ""}${escapeHtml(etaValTxt)}</span>
+                              <span class="dep-prov-micro">${escapeHtml(provLabel)}</span>
+                            </div>
                             <span class="dep-chevron" aria-hidden="true">›</span>
                           </div>
                         </button>`;
@@ -1426,24 +1493,20 @@ export function initCommuteMode(bridge) {
         ${smartSearchBarHtml}
         ${watchBannerHtml}
         ${s.signalToast ? `<div class="signal-toast" role="status">${escapeHtml(s.signalToast)}</div>` : ""}
-        <div class="commute-anchor-bar">
-          <button type="button" class="brief-btn primary" id="commuteLocateBtn">${escapeHtml(
-            s.locating ? tCommute(l, "locating") : tCommute(l, "useMyLocation")
-          )}</button>
+        ${s.statusNote ? `<p class="commute-status-note">${escapeHtml(s.statusNote)}</p>` : ""}
+        <div class="commute-hubs" aria-label="${escapeHtml(tCommute(l, "hubPresetsLabel"))}">${hubsHtml}</div>
+        <div class="commute-filter-strip">
+          <div class="commute-mode-filters" role="group">
+            <button type="button" data-commute-mode="" aria-pressed="${s.modeFilter === ""}">${escapeHtml(tCommute(l, "modeAll"))}</button>
+            <button type="button" data-commute-mode="MTC" aria-pressed="${s.modeFilter === "MTC"}">${escapeHtml(tCommute(l, "modeMtc"))}</button>
+            <button type="button" data-commute-mode="CMRL_P1" aria-pressed="${s.modeFilter === "CMRL_P1"}">${escapeHtml(tCommute(l, "modeMetro"))}</button>
+            <button type="button" data-commute-mode="SRR" aria-pressed="${s.modeFilter === "SRR"}">${escapeHtml(tCommute(l, "modeRail"))}</button>
+          </div>
           <select id="commuteRadiusSelect" aria-label="Walk radius">
             <option value="400"${s.radiusM === 400 ? " selected" : ""}>${escapeHtml(tCommute(l, "radius400"))}</option>
             <option value="800"${s.radiusM === 800 ? " selected" : ""}>${escapeHtml(tCommute(l, "radius800"))}</option>
             <option value="1200"${s.radiusM === 1200 ? " selected" : ""}>${escapeHtml(tCommute(l, "radius1200"))}</option>
           </select>
-          <button type="button" class="brief-btn" id="commuteRefreshBtn">${escapeHtml(tCommute(l, "refreshBtn"))}</button>
-        </div>
-        ${s.statusNote ? `<p class="commute-status-note">${escapeHtml(s.statusNote)}</p>` : ""}
-        <div class="commute-hubs" aria-label="${escapeHtml(tCommute(l, "hubPresetsLabel"))}">${hubsHtml}</div>
-        <div class="commute-mode-filters" role="group">
-          <button type="button" data-commute-mode="" aria-pressed="${s.modeFilter === ""}">${escapeHtml(tCommute(l, "modeAll"))}</button>
-          <button type="button" data-commute-mode="MTC" aria-pressed="${s.modeFilter === "MTC"}">${escapeHtml(tCommute(l, "modeMtc"))}</button>
-          <button type="button" data-commute-mode="CMRL_P1" aria-pressed="${s.modeFilter === "CMRL_P1"}">${escapeHtml(tCommute(l, "modeMetro"))}</button>
-          <button type="button" data-commute-mode="SRR" aria-pressed="${s.modeFilter === "SRR"}">${escapeHtml(tCommute(l, "modeRail"))}</button>
         </div>
         <div class="commute-meta-strip">
           <span>${escapeHtml(tCommute(l, "anchorLabel"))} <strong>${escapeHtml(displayAnchor)}</strong></span>
@@ -1501,7 +1564,7 @@ export function initCommuteMode(bridge) {
           )}</p>
         </div>
         <div class="commute-head-actions">
-          <button type="button" class="brief-btn mobile-refresh-btn" id="commuteHeadRefreshBtn" aria-label="Refresh live feed">↻</button>
+          <button type="button" class="brief-btn mobile-refresh-btn" id="commuteHeadRefreshBtn" aria-label="Refresh live feed">${ICONS.refresh}</button>
           <button type="button" class="brief-btn desktop-collapse-btn" id="commuteCollapseBtn" aria-label="Toggle commute panel">${s.collapsed ? "▲" : "▼"}</button>
         </div>
       </div>

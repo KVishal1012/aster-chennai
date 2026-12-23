@@ -1,7 +1,7 @@
 """Acquire & qualify Chennai Metro Region outer local bodies, WorldPop clip, and 1 km^2 grid.
 
-Expands ASTER/Arugil screening beyond the 200 GCC wards across 11 OSM
-``admin_level=6`` sub-districts/corporations (Tambaram, Pallavaram, Avadi,
+Expands ASTER/Arugil screening beyond the 200 GCC wards across 12 OSM
+``admin_level=6`` sub-districts/corporations (Tambaram, Pallavaram, Vandalur, Avadi,
 Poonamallee, Kundrathur, Thiruporur, Chengalpattu, Sriperumbudur, Thiruvallur,
 Ponneri, Gummidipoondi) plus a gap-free 1 km^2 metric grid covering Outer CMA
 and extended MTC/Suburban Rail corridors.
@@ -61,8 +61,18 @@ OUTER_LOCAL_BODY_SPECS: tuple[dict[str, Any], ...] = (
         "name_local": "தாம்பரம்",
         "ring": "outer_cma",
         "jurisdiction_id": "in-tn-tambaram",
-        "localities": ["Tambaram", "East Tambaram", "West Tambaram", "Perungalathur", "Medavakkam", "Vandalur"],
-        "localities_local": ["தாம்பரம்", "பெருங்களத்தூர்", "மேடவாக்கம்", "வண்டலூர்"],
+        "localities": ["Tambaram", "East Tambaram", "West Tambaram", "Perungalathur", "Medavakkam"],
+        "localities_local": ["தாம்பரம்", "பெருங்களத்தூர்", "மேடவாக்கம்"],
+    },
+    {
+        "id": "vandalur",
+        "osm_id": 21568767,
+        "name": "Vandalur · Kilambakkam",
+        "name_local": "வண்டலூர் · கிளாம்பாக்கம்",
+        "ring": "outer_cma",
+        "jurisdiction_id": "in-tn-cma-other",
+        "localities": ["Vandalur", "Kilambakkam KCBT", "Urapakkam", "Guduvanchery", "Kolapakkam", "Kandigai"],
+        "localities_local": ["வண்டலூர்", "கிளாம்பாக்கம்", "ஊரப்பாக்கம்", "கூடுவாஞ்சேரி", "கொளப்பாக்கம்"],
     },
     {
         "id": "pallavaram",
@@ -122,8 +132,8 @@ OUTER_LOCAL_BODY_SPECS: tuple[dict[str, Any], ...] = (
         "name_local": "செங்கல்பட்டு · GST",
         "ring": "extended_metro",
         "jurisdiction_id": "in-tn-metro-outer",
-        "localities": ["Kilambakkam KCBT", "Urapakkam", "Guduvanchery", "Maraimalai Nagar", "Singaperumal Koil", "Chengalpattu"],
-        "localities_local": ["கிளாம்பாக்கம்", "ஊரப்பாக்கம்", "கூடுவாஞ்சேரி", "மறைமலை நகர்", "செங்கல்பட்டு"],
+        "localities": ["Maraimalai Nagar", "Singaperumal Koil", "Chengalpattu", "Mahindra World City"],
+        "localities_local": ["மறைமலை நகர்", "சிங்கப்பெருமாள் கோவில்", "செங்கல்பட்டு"],
     },
     {
         "id": "sriperumbudur",
@@ -202,7 +212,7 @@ def _repair_polygonal(geom: BaseGeometry, min_part_area_m2: float = 0.0) -> Base
 
 
 def fetch_osm_metro_boundaries(raw_out_path: Path, force: bool = False) -> Path:
-    """Fetch the 11 OSM admin_level=6 boundary polygons via Nominatim /lookup."""
+    """Fetch the 12 OSM admin_level=6 boundary polygons via Nominatim /lookup."""
     if raw_out_path.exists() and not force:
         return raw_out_path
 

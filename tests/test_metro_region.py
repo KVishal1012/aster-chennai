@@ -39,11 +39,12 @@ class MetroRegionTests(unittest.TestCase):
         self.assertEqual(bodies_doc["source_key"], "osm_chennai_metro_boundaries")
 
         bodies = bodies_doc.get("bodies") or []
-        self.assertEqual(len(bodies), 11)
+        self.assertEqual(len(bodies), 12)
         rings = {b["ring"] for b in bodies}
         self.assertEqual(rings, {"outer_cma", "extended_metro"})
-        self.assertEqual(sum(1 for b in bodies if b["ring"] == "outer_cma"), 5)
+        self.assertEqual(sum(1 for b in bodies if b["ring"] == "outer_cma"), 6)
         self.assertEqual(sum(1 for b in bodies if b["ring"] == "extended_metro"), 6)
+        self.assertIn("vandalur", {b["id"] for b in bodies})
 
         for b in bodies:
             self.assertGreater(b["area_km2"], 10.0)

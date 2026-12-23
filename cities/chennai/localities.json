@@ -272,8 +272,8 @@
       "name_local": "வண்டலூர்",
       "kind": "transit_hub",
       "center_wgs84": [80.0863, 12.8935],
-      "jurisdiction_id": "in-tn-tambaram",
-      "local_body_id": "tambaram"
+      "jurisdiction_id": "in-tn-cma-other",
+      "local_body_id": "vandalur"
     },
     {
       "locality_id": "kilambakkam",
@@ -281,8 +281,8 @@
       "name_local": "கிளாம்பாக்கம்",
       "kind": "transit_hub",
       "center_wgs84": [80.0795, 12.8731],
-      "jurisdiction_id": "in-tn-metro-outer",
-      "local_body_id": "chengalpattu"
+      "jurisdiction_id": "in-tn-cma-other",
+      "local_body_id": "vandalur"
     },
     {
       "locality_id": "guduvanchery",
@@ -290,8 +290,8 @@
       "name_local": "கூடுவாஞ்சேரி",
       "kind": "transit_hub",
       "center_wgs84": [80.0678, 12.8456],
-      "jurisdiction_id": "in-tn-metro-outer",
-      "local_body_id": "chengalpattu"
+      "jurisdiction_id": "in-tn-cma-other",
+      "local_body_id": "vandalur"
     },
     {
       "locality_id": "maraimalai-nagar",

@@ -246,10 +246,10 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="Arugil (அருகில்) — Explore walk-access scores, live MTC bus positions, traffic bottlenecks, and multi-modal trip planning across Chennai Metro Region (200 GCC wards + 11 outer municipalities). Powered by ASTER." />
+  <meta name="description" content="Arugil (அருகில்) — Explore walk-access scores, live MTC bus positions, traffic bottlenecks, and multi-modal trip planning across Chennai Metro Region (200 GCC wards + 12 outer municipalities). Powered by ASTER." />
   <meta name="theme-color" content="#0f172a" />
   <meta property="og:title" content="Arugil (அருகில்) · {display_name} ({display_name_local}) Transit Nearby" />
-  <meta property="og:description" content="Chennai Metro Region (200 GCC wards + 11 outer municipalities) walk-access audit, live road-calibrated MTC buses, and multi-modal trip explorer. Powered by ASTER." />
+  <meta property="og:description" content="Chennai Metro Region (200 GCC wards + 12 outer municipalities) walk-access audit, live road-calibrated MTC buses, and multi-modal trip explorer. Powered by ASTER." />
   <meta property="og:type" content="website" />
   <meta property="og:image" content="__OG_IMAGE_URL__" />
   <meta property="og:image:width" content="1200" />
@@ -265,6 +265,9 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
   <meta name="aster-hub3d-src" content="./assets/hub3d.js" />
   <title>Arugil (அருகில்) · {display_name} ({display_name_local})</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Tamil:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" onerror="this.onerror=null;this.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';s.integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';s.crossOrigin='';document.head.appendChild(s);"></script>
   <script>
@@ -553,6 +556,17 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
 <body>
   <header class="app-header">
     <h1>
+      <svg class="brand-emblem" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <defs>
+          <linearGradient id="arugilGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#10b981"/>
+          </linearGradient>
+        </defs>
+        <path d="M12 2.2c-4.3 0-7.8 3.45-7.8 7.75 0 5.3 6.55 11.15 7.25 11.75.31.27.79.27 1.1 0 .7-.6 7.25-6.45 7.25-11.75C19.8 5.65 16.3 2.2 12 2.2z" fill="url(#arugilGrad)"/>
+        <path d="M8.8 11.6L12 7.2l3.2 4.4M10 10h4" stroke="#081120" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <circle cx="12" cy="14.2" r="1.4" fill="#081120"/>
+      </svg>
       <span>Arugil · அருகில்<span class="brand-city"> · {display_name}</span></span>
       <span class="badge">Explore transit access across Chennai.</span>
     </h1>
@@ -603,7 +617,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       <div class="segmented region-scope-switch" role="group" aria-label="Region Scope">
         <button type="button" data-region-scope="metro" aria-pressed="true">Full Metro</button>
         <button type="button" data-region-scope="gcc" aria-pressed="false">GCC (200)</button>
-        <button type="button" data-region-scope="outer" aria-pressed="false">Outer (11)</button>
+        <button type="button" data-region-scope="outer" aria-pressed="false">Outer (12)</button>
       </div>
       <div class="phase2-sim-control">
         <button type="button" id="phase2SimPill" class="phase2-sim-pill" aria-pressed="false">🚧 Simulate Phase 2 Opening (Projected)</button>
@@ -644,7 +658,7 @@ def _render_index_html(display_name: str, display_name_local: str) -> str:
       </div>
       <details class="purpose-card">
         <summary>How to use for civic work</summary>
-        <p>Audit walk-access to frequent buses, Metro, Suburban Rail, and MRTS across Chennai Metro Region (200 GCC wards + 11 outer municipalities):</p>
+        <p>Audit walk-access to frequent buses, Metro, Suburban Rail, and MRTS across Chennai Metro Region (200 GCC wards + 12 outer municipalities):</p>
         <ul>
           <li><strong>Audit an area:</strong> Search any ward, town, or locality (English / தமிழ்) for exact access gaps and nearby live traffic.</li>
           <li><strong>Export evidence:</strong> Print a 1-page <strong>Area Brief</strong>, copy a ready-to-send <strong>MTC/CUMTA memo</strong>, or download CSV/GeoJSON in <strong>Area Table</strong>.</li>
@@ -2113,7 +2127,7 @@ def build_public_dist(
     pwa_manifest = {
         "name": f"Arugil (அருகில்) · {cfg.display_name} ({display_name_local})",
         "short_name": "Arugil",
-        "description": "Arugil (அருகில்) — Walk-access scores, live road-calibrated MTC buses, and multi-modal trip explorer across Chennai Metro Region (200 GCC wards + 11 outer municipalities). Powered by ASTER.",
+        "description": "Arugil (அருகில்) — Walk-access scores, live road-calibrated MTC buses, and multi-modal trip explorer across Chennai Metro Region (200 GCC wards + 12 outer municipalities). Powered by ASTER.",
         "start_url": "/",
         "scope": "/",
         "display": "standalone",

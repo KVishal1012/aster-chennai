@@ -145,7 +145,7 @@ console.log("NODE_V22_OK");
         self.assertIs(doc["exclude_from_operating_metrics"], True)
         self.assertEqual(doc["stations_simulated"], 34)
         self.assertEqual(len(doc["wards"]), 200)
-        self.assertEqual(len(doc["outer_bodies"]), 11)
+        self.assertEqual(len(doc["outer_bodies"]), 12)
 
         # Validate monotonic non-negative deltas across all units and substantial Metro uplift
         for coll_name in ("wards", "outer_bodies"):
@@ -191,7 +191,7 @@ console.log("NODE_V22_OK");
             self.assertFalse((dist_dir / "data-public" / "phase2_impact.json").exists())
             index_html = (dist_dir / "index.html").read_text(encoding="utf-8")
             self.assertNotIn("200 Greater Chennai Corporation wards", index_html)
-            self.assertIn("200 GCC wards + 11 outer municipalities", index_html)
+            self.assertIn("200 GCC wards + 12 outer municipalities", index_html)
             self.assertNotIn("cmrl_phase2_planned", index_html)
 
 

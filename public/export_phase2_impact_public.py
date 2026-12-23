@@ -1,7 +1,7 @@
 """Export receipt-bound CMRL Phase 2 "What-If" Projected Impact Simulator archive.
 
 Computes exact Before vs. After scheduled walk-access coverage in EPSG:32644
-across all 200 GCC wards and 11 outer metro local bodies by simulating the 34
+across all 200 GCC wards and 12 outer metro local bodies by simulating the 34
 under-construction CMRL Phase 2 stations (Corridors C3, C4, C5) as frequent
 rapid transit (>=4 departures/hr).
 
