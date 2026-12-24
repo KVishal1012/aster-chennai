@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-23T19:13:11Z",
+  "updated_utc": "2026-12-24T10:47:20Z",
   "summary": {
-    "snapshot_count": 29,
+    "snapshot_count": 30,
     "days_covered": 17,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-24 00:43 IST",
-    "avg_city_median_kmph": 24.7,
+    "last_ist": "2026-12-24 16:17 IST",
+    "avg_city_median_kmph": 24.5,
     "am_peak_median_kmph": 21.3,
-    "pm_peak_median_kmph": 18.0,
-    "weekday_median_kmph": 25.5,
+    "pm_peak_median_kmph": 18.1,
+    "weekday_median_kmph": 25.2,
     "weekend_median_kmph": 23.1,
-    "recurring_bottlenecks_count": 70,
+    "recurring_bottlenecks_count": 73,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -162,11 +162,11 @@
       {
         "date": "2026-12-24",
         "is_weekend": false,
-        "snapshots": 1,
-        "median_kmph": 29.3,
+        "snapshots": 2,
+        "median_kmph": 24.2,
         "am_kmph": null,
-        "pm_kmph": null,
-        "avg_buses": 252
+        "pm_kmph": 19.2,
+        "avg_buses": 1426
       }
     ],
     "chronic_bottlenecks": [
@@ -193,6 +193,17 @@
         "lon": 80.16495
       },
       {
+        "id": "chennai:00dd9b06f7|2afbce3d89",
+        "from_stop": "Kaviarasu Kannadasan Nagar B.T.",
+        "to_stop": "Manali Road Junction",
+        "appearances": 4,
+        "avg_speed_kmph": 6.3,
+        "avg_typical_kmph": 11.1,
+        "avg_slowdown_pct": 87,
+        "lat": 13.13655,
+        "lon": 80.25542
+      },
+      {
         "id": "chennai:3d264e2ef4|10afdd1338",
         "from_stop": "Kolathur",
         "to_stop": "Retteri Junction",
@@ -213,6 +224,17 @@
         "avg_slowdown_pct": 75,
         "lat": 13.03545,
         "lon": 80.2657
+      },
+      {
+        "id": "chennai:3eccc4e891|stn_5b910eea00",
+        "from_stop": "Park Station",
+        "to_stop": "High Court",
+        "appearances": 4,
+        "avg_speed_kmph": 7.8,
+        "avg_typical_kmph": 9.2,
+        "avg_slowdown_pct": 74,
+        "lat": 13.08503,
+        "lon": 80.28365
       },
       {
         "id": "chennai:a04ba80a8a|19f4e8f7c7",
@@ -248,17 +270,6 @@
         "lon": 80.11176
       },
       {
-        "id": "chennai:00dd9b06f7|2afbce3d89",
-        "from_stop": "Kaviarasu Kannadasan Nagar B.T.",
-        "to_stop": "Manali Road Junction",
-        "appearances": 3,
-        "avg_speed_kmph": 7.2,
-        "avg_typical_kmph": 11.5,
-        "avg_slowdown_pct": 85,
-        "lat": 13.13655,
-        "lon": 80.25542
-      },
-      {
         "id": "chennai:3c24a019e0|552e465453",
         "from_stop": "Vadamangalam Road Junction",
         "to_stop": "Mambakkam",
@@ -268,6 +279,17 @@
         "avg_slowdown_pct": 83,
         "lat": 12.94281,
         "lon": 79.9197
+      },
+      {
+        "id": "chennai:a7c0854a13|a234fff133",
+        "from_stop": "Payaigada Evening Bazzar Road",
+        "to_stop": "Broadway Flower Bazzar",
+        "appearances": 3,
+        "avg_speed_kmph": 3.8,
+        "avg_typical_kmph": 7.1,
+        "avg_slowdown_pct": 81,
+        "lat": 13.08605,
+        "lon": 80.28084
       },
       {
         "id": "chennai:stn_6083c8f1d1|f70baa891c",
@@ -312,28 +334,6 @@
         "avg_slowdown_pct": 76,
         "lat": 13.04962,
         "lon": 80.24976
-      },
-      {
-        "id": "chennai:be90343490|c79c12029e",
-        "from_stop": "12th Main Road",
-        "to_stop": "Thirumangalam Metro",
-        "appearances": 3,
-        "avg_speed_kmph": 4.8,
-        "avg_typical_kmph": 9.5,
-        "avg_slowdown_pct": 75,
-        "lat": 13.08523,
-        "lon": 80.20119
-      },
-      {
-        "id": "chennai:3eccc4e891|stn_5b910eea00",
-        "from_stop": "Park Station",
-        "to_stop": "High Court",
-        "appearances": 3,
-        "avg_speed_kmph": 7.9,
-        "avg_typical_kmph": 9.6,
-        "avg_slowdown_pct": 74,
-        "lat": 13.08503,
-        "lon": 80.28365
       }
     ]
   },
@@ -6679,6 +6679,240 @@
           "buses_hr": 3,
           "lat": 13.06856,
           "lon": 80.20483
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-24T10:45Z",
+      "captured_utc": "2026-12-24T10:47:20Z",
+      "captured_ist": "2026-12-24 16:17 IST",
+      "ist_date": "2026-12-24",
+      "ist_hour": 16,
+      "peak_period": "pm_peak",
+      "city_median_kmph": 19.2,
+      "live_buses_total": 2600,
+      "live_buses_on_route": 1981,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:f7d2a4a3f3|db6fa0fa33",
+          "from_stop": "Velachery",
+          "to_stop": "Velachery B.T.",
+          "speed_now": 3.2,
+          "speed_typical": null,
+          "congestion": 0.94,
+          "buses_hr": 3,
+          "lat": 12.97831,
+          "lon": 80.22511
+        },
+        {
+          "id": "chennai:00dd9b06f7|2afbce3d89",
+          "from_stop": "Kaviarasu Kannadasan Nagar B.T.",
+          "to_stop": "Manali Road Junction",
+          "speed_now": 3.4,
+          "speed_typical": 9.9,
+          "congestion": 0.93,
+          "buses_hr": 6,
+          "lat": 13.13655,
+          "lon": 80.25542
+        },
+        {
+          "id": "chennai:1cd7fe0a71|29db2391b0",
+          "from_stop": "Thandalam Road Junction",
+          "to_stop": "Thiruporur Thandalam",
+          "speed_now": 3.5,
+          "speed_typical": 32.1,
+          "congestion": 0.9,
+          "buses_hr": 13,
+          "lat": 13.01566,
+          "lon": 80.00494
+        },
+        {
+          "id": "chennai:678fd7351b|0a67ac96ef",
+          "from_stop": "Queensland",
+          "to_stop": "Chettipedu",
+          "speed_now": 4.5,
+          "speed_typical": 36.4,
+          "congestion": 0.88,
+          "buses_hr": 66,
+          "lat": 13.02621,
+          "lon": 80.02685
+        },
+        {
+          "id": "chennai:10f0539874|00b3d58422",
+          "from_stop": "Sunguvarchattram Thirumangalam",
+          "to_stop": "Mambakkam SIPCOT",
+          "speed_now": 4.5,
+          "speed_typical": 29.9,
+          "congestion": 0.87,
+          "buses_hr": 3,
+          "lat": 12.93163,
+          "lon": 79.89724
+        },
+        {
+          "id": "chennai:0a67ac96ef|5d9bfc10fe",
+          "from_stop": "Chettipedu",
+          "to_stop": "Kuthambakkam Saveetha Medical College",
+          "speed_now": 4.7,
+          "speed_typical": 33.0,
+          "congestion": 0.87,
+          "buses_hr": 36,
+          "lat": 13.02252,
+          "lon": 80.01951
+        },
+        {
+          "id": "chennai:0bd66d8aec|9e309d5ec7",
+          "from_stop": "SIPCOT",
+          "to_stop": "Thiruporur Thandalam",
+          "speed_now": 6.0,
+          "speed_typical": 29.5,
+          "congestion": 0.86,
+          "buses_hr": 35,
+          "lat": 13.01205,
+          "lon": 79.99925
+        },
+        {
+          "id": "chennai:baf59f3e13|stn_678fd7351b",
+          "from_stop": "Irulapalayam Road Junction",
+          "to_stop": "Queensland",
+          "speed_now": 5.4,
+          "speed_typical": 33.0,
+          "congestion": 0.86,
+          "buses_hr": 7,
+          "lat": 13.03032,
+          "lon": 80.03364
+        },
+        {
+          "id": "chennai:53a377a749|678fd7351b",
+          "from_stop": "Pappanchatram",
+          "to_stop": "Queensland",
+          "speed_now": 6.1,
+          "speed_typical": 37.6,
+          "congestion": 0.85,
+          "buses_hr": 34,
+          "lat": 13.03041,
+          "lon": 80.03359
+        },
+        {
+          "id": "chennai:5d9bfc10fe|1cd7fe0a71",
+          "from_stop": "Kuthambakkam Saveetha Medical College",
+          "to_stop": "Thandalam Road Junction",
+          "speed_now": 5.7,
+          "speed_typical": 32.8,
+          "congestion": 0.84,
+          "buses_hr": 12,
+          "lat": 13.01953,
+          "lon": 80.01273
+        },
+        {
+          "id": "chennai:e0ec9d0b62|4dd0d158a7",
+          "from_stop": "Kosapalayam",
+          "to_stop": "Royapettah Music Academy",
+          "speed_now": 4.2,
+          "speed_typical": 13.2,
+          "congestion": 0.81,
+          "buses_hr": 3,
+          "lat": 13.04757,
+          "lon": 80.26125
+        },
+        {
+          "id": "chennai:1a1b8d8f49|283be793c3",
+          "from_stop": "Thandalam Road Junction",
+          "to_stop": "Kuthambakkam Saveetha Medical College",
+          "speed_now": 7.2,
+          "speed_typical": 26.0,
+          "congestion": 0.8,
+          "buses_hr": 21,
+          "lat": 13.0217,
+          "lon": 80.01568
+        },
+        {
+          "id": "chennai:6fb65134bc|0ca97440ff",
+          "from_stop": "Salt Office",
+          "to_stop": "Kovalam Kelambakam Road Junction",
+          "speed_now": 7.8,
+          "speed_typical": 12.2,
+          "congestion": 0.78,
+          "buses_hr": 17,
+          "lat": 12.78375,
+          "lon": 80.23695
+        },
+        {
+          "id": "chennai:6d8f2e6dc2|6f72a539f2",
+          "from_stop": "Karambakkam",
+          "to_stop": "Porur",
+          "speed_now": 4.0,
+          "speed_typical": 11.6,
+          "congestion": 0.78,
+          "buses_hr": 5,
+          "lat": 13.03577,
+          "lon": 80.15675
+        },
+        {
+          "id": "chennai:a7c0854a13|a234fff133",
+          "from_stop": "Payaigada Evening Bazzar Road",
+          "to_stop": "Broadway Flower Bazzar",
+          "speed_now": 4.6,
+          "speed_typical": 6.5,
+          "congestion": 0.76,
+          "buses_hr": 16,
+          "lat": 13.08605,
+          "lon": 80.28084
+        },
+        {
+          "id": "chennai:dabdeedf34|52f53f5c64",
+          "from_stop": "Kovalam Bus Stand",
+          "to_stop": "Kovalam",
+          "speed_now": 4.0,
+          "speed_typical": 15.0,
+          "congestion": 0.76,
+          "buses_hr": 5,
+          "lat": 12.78598,
+          "lon": 80.24564
+        },
+        {
+          "id": "chennai:stn_678fd7351b|ad3c1307ce",
+          "from_stop": "Queensland",
+          "to_stop": "Chettipedu",
+          "speed_now": 10.2,
+          "speed_typical": 36.8,
+          "congestion": 0.76,
+          "buses_hr": 11,
+          "lat": 13.02621,
+          "lon": 80.02685
+        },
+        {
+          "id": "chennai:e959d4e3d1|c51b1331b5",
+          "from_stop": "Arumbakkam",
+          "to_stop": "Arumbakkam",
+          "speed_now": 8.2,
+          "speed_typical": 17.3,
+          "congestion": 0.75,
+          "buses_hr": 30,
+          "lat": 13.07714,
+          "lon": 80.20689
+        },
+        {
+          "id": "chennai:3eccc4e891|stn_5b910eea00",
+          "from_stop": "Park Station",
+          "to_stop": "High Court",
+          "speed_now": 7.5,
+          "speed_typical": 7.9,
+          "congestion": 0.75,
+          "buses_hr": 13,
+          "lat": 13.08503,
+          "lon": 80.28365
+        },
+        {
+          "id": "chennai:9e309d5ec7|1a1b8d8f49",
+          "from_stop": "Thiruporur Thandalam",
+          "to_stop": "Thandalam Road Junction",
+          "speed_now": 9.4,
+          "speed_typical": 24.6,
+          "congestion": 0.74,
+          "buses_hr": 16,
+          "lat": 13.0159,
+          "lon": 80.00514
         }
       ]
     }
