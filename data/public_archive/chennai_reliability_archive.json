@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-24T19:04:46Z",
+  "updated_utc": "2026-12-25T10:56:20Z",
   "summary": {
-    "snapshot_count": 31,
+    "snapshot_count": 32,
     "days_covered": 18,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-25 00:34 IST",
-    "avg_city_median_kmph": 24.6,
+    "last_ist": "2026-12-25 16:26 IST",
+    "avg_city_median_kmph": 24.5,
     "am_peak_median_kmph": 21.3,
-    "pm_peak_median_kmph": 18.1,
-    "weekday_median_kmph": 25.3,
+    "pm_peak_median_kmph": 18.6,
+    "weekday_median_kmph": 25.1,
     "weekend_median_kmph": 23.1,
-    "recurring_bottlenecks_count": 79,
+    "recurring_bottlenecks_count": 83,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -171,11 +171,11 @@
       {
         "date": "2026-12-25",
         "is_weekend": false,
-        "snapshots": 1,
-        "median_kmph": 27.1,
+        "snapshots": 2,
+        "median_kmph": 24.2,
         "am_kmph": null,
-        "pm_kmph": null,
-        "avg_buses": 306
+        "pm_kmph": 21.4,
+        "avg_buses": 1302
       }
     ],
     "chronic_bottlenecks": [
@@ -7156,6 +7156,240 @@
           "buses_hr": 12,
           "lat": 13.002,
           "lon": 80.19996
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-25T10:45Z",
+      "captured_utc": "2026-12-25T10:56:20Z",
+      "captured_ist": "2026-12-25 16:26 IST",
+      "ist_date": "2026-12-25",
+      "ist_hour": 16,
+      "peak_period": "pm_peak",
+      "city_median_kmph": 21.4,
+      "live_buses_total": 2299,
+      "live_buses_on_route": 1722,
+      "active_alerts_count": 2,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:fcc9dbde90|0e60c530e2",
+          "from_stop": "Velachery Gandhi Road",
+          "to_stop": "Stop",
+          "speed_now": 4.2,
+          "speed_typical": 13.6,
+          "congestion": 0.87,
+          "buses_hr": 9,
+          "lat": 12.98833,
+          "lon": 80.22271
+        },
+        {
+          "id": "chennai:0eb4091f7d|36e1b2bb2b",
+          "from_stop": "Mannivakkam Road Junction",
+          "to_stop": "Mannivakkam School",
+          "speed_now": 5.1,
+          "speed_typical": 28.6,
+          "congestion": 0.86,
+          "buses_hr": 5,
+          "lat": 12.8917,
+          "lon": 80.06887
+        },
+        {
+          "id": "chennai:f9e3ebcd4d|0159fffda1",
+          "from_stop": "Mamallapuram E C R",
+          "to_stop": "Mandapam Market",
+          "speed_now": 3.8,
+          "speed_typical": 9.8,
+          "congestion": 0.85,
+          "buses_hr": 20,
+          "lat": 12.625,
+          "lon": 80.19418
+        },
+        {
+          "id": "chennai:6fb65134bc|0ca97440ff",
+          "from_stop": "Salt Office",
+          "to_stop": "Kovalam Kelambakam Road Junction",
+          "speed_now": 6.0,
+          "speed_typical": 10.3,
+          "congestion": 0.83,
+          "buses_hr": 34,
+          "lat": 12.78375,
+          "lon": 80.23695
+        },
+        {
+          "id": "chennai:e45cd69acc|prm_9ea2e4c833",
+          "from_stop": "D B Jain College",
+          "to_stop": "Seevaram",
+          "speed_now": 4.9,
+          "speed_typical": 25.0,
+          "congestion": 0.82,
+          "buses_hr": 15,
+          "lat": 12.94887,
+          "lon": 80.2405
+        },
+        {
+          "id": "chennai:New273|3fa87d8b8e",
+          "from_stop": "Pattinambakkam Kuil Thoppu",
+          "to_stop": "Santhome Church",
+          "speed_now": 5.2,
+          "speed_typical": 14.7,
+          "congestion": 0.81,
+          "buses_hr": 5,
+          "lat": 13.03149,
+          "lon": 80.27753
+        },
+        {
+          "id": "chennai:054da9087e|68b905a01b",
+          "from_stop": "Semilivaram Chengaliamman Temple",
+          "to_stop": "Sholavaram",
+          "speed_now": 5.8,
+          "speed_typical": 29.7,
+          "congestion": 0.81,
+          "buses_hr": 3,
+          "lat": 13.23766,
+          "lon": 80.16142
+        },
+        {
+          "id": "chennai:0cf73b14f4|stn_3fa87d8b8e",
+          "from_stop": "Employment Office",
+          "to_stop": "Santhome Church",
+          "speed_now": 5.9,
+          "speed_typical": 16.4,
+          "congestion": 0.8,
+          "buses_hr": 35,
+          "lat": 13.03149,
+          "lon": 80.27753
+        },
+        {
+          "id": "chennai:4aeab1205b|8f6177d8bd",
+          "from_stop": "Vanagaram",
+          "to_stop": "Maduravoyal Post Office",
+          "speed_now": 5.2,
+          "speed_typical": 13.3,
+          "congestion": 0.78,
+          "buses_hr": 5,
+          "lat": 13.06418,
+          "lon": 80.1684
+        },
+        {
+          "id": "chennai:0a8301409a|a5c098dd6d",
+          "from_stop": "Clive Battery",
+          "to_stop": "Chennai Collector Office",
+          "speed_now": 6.2,
+          "speed_typical": 9.0,
+          "congestion": 0.78,
+          "buses_hr": 122,
+          "lat": 13.0943,
+          "lon": 80.29232
+        },
+        {
+          "id": "chennai:66ce8d2fb5|039e8621c2",
+          "from_stop": "M.G.R. Koyambedu",
+          "to_stop": "Thirumangalam EB Office",
+          "speed_now": 6.4,
+          "speed_typical": 15.9,
+          "congestion": 0.78,
+          "buses_hr": 12,
+          "lat": 13.08055,
+          "lon": 80.19852
+        },
+        {
+          "id": "chennai:afb43c2d78|906e0e787a",
+          "from_stop": "Ezhilagam",
+          "to_stop": "Madras University",
+          "speed_now": 7.1,
+          "speed_typical": 23.4,
+          "congestion": 0.78,
+          "buses_hr": 5,
+          "lat": 13.06678,
+          "lon": 80.28399
+        },
+        {
+          "id": "chennai:0331ceeaa9|737eb1ea8f",
+          "from_stop": "Government School / Hospital",
+          "to_stop": "Mamallapuram Mandapam",
+          "speed_now": 7.2,
+          "speed_typical": 27.3,
+          "congestion": 0.76,
+          "buses_hr": 26,
+          "lat": 12.61981,
+          "lon": 80.18668
+        },
+        {
+          "id": "chennai:cb201de349|d96d8c7b8f",
+          "from_stop": "Royapettah Hospital",
+          "to_stop": "Express Avenue",
+          "speed_now": 5.4,
+          "speed_typical": 9.7,
+          "congestion": 0.75,
+          "buses_hr": 3,
+          "lat": 13.05828,
+          "lon": 80.26539
+        },
+        {
+          "id": "chennai:7f9c554ff2|5d6fa1a3ca",
+          "from_stop": "Vandalur Gate",
+          "to_stop": "Stop",
+          "speed_now": 9.3,
+          "speed_typical": 20.3,
+          "congestion": 0.75,
+          "buses_hr": 17,
+          "lat": 12.88449,
+          "lon": 80.08231
+        },
+        {
+          "id": "chennai:New273|0cf73b14f4",
+          "from_stop": "Pattinambakkam Kuil Thoppu",
+          "to_stop": "Employment Office",
+          "speed_now": 7.5,
+          "speed_typical": 12.2,
+          "congestion": 0.74,
+          "buses_hr": 25,
+          "lat": 13.03043,
+          "lon": 80.27693
+        },
+        {
+          "id": "chennai:7b6845c663|3852e5486d",
+          "from_stop": "Velachery Erikarai",
+          "to_stop": "Padavattamman School",
+          "speed_now": 6.2,
+          "speed_typical": 10.6,
+          "congestion": 0.74,
+          "buses_hr": 6,
+          "lat": 12.99537,
+          "lon": 80.21679
+        },
+        {
+          "id": "chennai:acff59f49a|8412acbff4",
+          "from_stop": "Blue Star",
+          "to_stop": "Central Wall Tax Road",
+          "speed_now": 4.7,
+          "speed_typical": 3.8,
+          "congestion": 0.73,
+          "buses_hr": 6,
+          "lat": 13.07794,
+          "lon": 80.24441
+        },
+        {
+          "id": "chennai:e54fc73dc3|f9fd75ad4f",
+          "from_stop": "Dhandeeswaran Nagar",
+          "to_stop": "Guru Nanak College",
+          "speed_now": 6.3,
+          "speed_typical": 9.3,
+          "congestion": 0.73,
+          "buses_hr": 9,
+          "lat": 12.98779,
+          "lon": 80.22306
+        },
+        {
+          "id": "chennai:CHNS06703|stn_3fa87d8b8e",
+          "from_stop": "Employment Office",
+          "to_stop": "Santhome Church",
+          "speed_now": 6.5,
+          "speed_typical": 16.7,
+          "congestion": 0.73,
+          "buses_hr": 20,
+          "lat": 13.0317,
+          "lon": 80.27755
         }
       ]
     }
