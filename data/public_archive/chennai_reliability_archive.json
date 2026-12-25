@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-25T10:56:20Z",
+  "updated_utc": "2026-12-25T18:54:39Z",
   "summary": {
-    "snapshot_count": 32,
-    "days_covered": 18,
+    "snapshot_count": 33,
+    "days_covered": 19,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-25 16:26 IST",
-    "avg_city_median_kmph": 24.5,
+    "last_ist": "2026-12-26 00:24 IST",
+    "avg_city_median_kmph": 24.6,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 18.6,
     "weekday_median_kmph": 25.1,
-    "weekend_median_kmph": 23.1,
-    "recurring_bottlenecks_count": 83,
+    "weekend_median_kmph": 23.4,
+    "recurring_bottlenecks_count": 93,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -176,6 +176,15 @@
         "am_kmph": null,
         "pm_kmph": 21.4,
         "avg_buses": 1302
+      },
+      {
+        "date": "2026-12-26",
+        "is_weekend": true,
+        "snapshots": 1,
+        "median_kmph": 26.4,
+        "am_kmph": null,
+        "pm_kmph": null,
+        "avg_buses": 301
       }
     ],
     "chronic_bottlenecks": [
@@ -200,6 +209,28 @@
         "avg_slowdown_pct": 73,
         "lat": 13.06133,
         "lon": 80.16495
+      },
+      {
+        "id": "chennai:stn_6083c8f1d1|f70baa891c",
+        "from_stop": "Anna Nagar C.P.W.D. Quarters",
+        "to_stop": "Thirumangalam",
+        "appearances": 5,
+        "avg_speed_kmph": 7.7,
+        "avg_typical_kmph": 22.8,
+        "avg_slowdown_pct": 75,
+        "lat": 13.08724,
+        "lon": 80.19856
+      },
+      {
+        "id": "chennai:f70baa891c|2489b11ddc",
+        "from_stop": "Thirumangalam",
+        "to_stop": "Anna Nagar West",
+        "appearances": 5,
+        "avg_speed_kmph": 6.4,
+        "avg_typical_kmph": 15.8,
+        "avg_slowdown_pct": 73,
+        "lat": 13.09302,
+        "lon": 80.1985
       },
       {
         "id": "chennai:24adbcc81f|54b5ec378c",
@@ -235,17 +266,6 @@
         "lon": 80.21504
       },
       {
-        "id": "chennai:stn_6083c8f1d1|f70baa891c",
-        "from_stop": "Anna Nagar C.P.W.D. Quarters",
-        "to_stop": "Thirumangalam",
-        "appearances": 4,
-        "avg_speed_kmph": 6.5,
-        "avg_typical_kmph": 23.5,
-        "avg_slowdown_pct": 78,
-        "lat": 13.08724,
-        "lon": 80.19856
-      },
-      {
         "id": "chennai:6168dbb690|fb55b232ff",
         "from_stop": "Mylapore Tank",
         "to_stop": "Mandaveli",
@@ -266,17 +286,6 @@
         "avg_slowdown_pct": 74,
         "lat": 13.08503,
         "lon": 80.28365
-      },
-      {
-        "id": "chennai:f70baa891c|2489b11ddc",
-        "from_stop": "Thirumangalam",
-        "to_stop": "Anna Nagar West",
-        "appearances": 4,
-        "avg_speed_kmph": 7.0,
-        "avg_typical_kmph": 16.4,
-        "avg_slowdown_pct": 70,
-        "lat": 13.09302,
-        "lon": 80.1985
       },
       {
         "id": "chennai:a04ba80a8a|19f4e8f7c7",
@@ -7390,6 +7399,240 @@
           "buses_hr": 20,
           "lat": 13.0317,
           "lon": 80.27755
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-25T18:45Z",
+      "captured_utc": "2026-12-25T18:54:39Z",
+      "captured_ist": "2026-12-26 00:24 IST",
+      "ist_date": "2026-12-26",
+      "ist_hour": 0,
+      "peak_period": "off_peak",
+      "city_median_kmph": 26.4,
+      "live_buses_total": 301,
+      "live_buses_on_route": 65,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:a9e8f8c8b8|040f56c5fc",
+          "from_stop": "Nerkundram",
+          "to_stop": "Rohini Theatre",
+          "speed_now": 3.7,
+          "speed_typical": 3.7,
+          "congestion": 0.87,
+          "buses_hr": 4,
+          "lat": 13.07435,
+          "lon": 80.1915
+        },
+        {
+          "id": "chennai:4b733023b8|f70baa891c",
+          "from_stop": "Anna Nagar C.P.W.D. Quarters",
+          "to_stop": "Thirumangalam",
+          "speed_now": 4.0,
+          "speed_typical": null,
+          "congestion": 0.86,
+          "buses_hr": 8,
+          "lat": 13.0871,
+          "lon": 80.19856
+        },
+        {
+          "id": "chennai:f70baa891c|2489b11ddc",
+          "from_stop": "Thirumangalam",
+          "to_stop": "Anna Nagar West",
+          "speed_now": 3.7,
+          "speed_typical": 13.3,
+          "congestion": 0.85,
+          "buses_hr": 22,
+          "lat": 13.09302,
+          "lon": 80.1985
+        },
+        {
+          "id": "chennai:f70baa891c|71eb8041ea",
+          "from_stop": "Thirumangalam",
+          "to_stop": "Anna Nagar West",
+          "speed_now": 4.5,
+          "speed_typical": 9.7,
+          "congestion": 0.81,
+          "buses_hr": 4,
+          "lat": 13.09302,
+          "lon": 80.1985
+        },
+        {
+          "id": "chennai:63e30886eb|ab433cd553",
+          "from_stop": "Thazhambur Road Junction",
+          "to_stop": "Siruseri I.T. Park",
+          "speed_now": 6.5,
+          "speed_typical": null,
+          "congestion": 0.77,
+          "buses_hr": 3,
+          "lat": 12.83671,
+          "lon": 80.20134
+        },
+        {
+          "id": "chennai:950f66cdd4|de6c5e5b79",
+          "from_stop": "Ashok Nagar Canara Bank",
+          "to_stop": "Ashok Nagar Metro R.S.",
+          "speed_now": 6.5,
+          "speed_typical": 33.4,
+          "congestion": 0.75,
+          "buses_hr": 4,
+          "lat": 13.0348,
+          "lon": 80.21224
+        },
+        {
+          "id": "chennai:stn_82d02661fa|040f56c5fc",
+          "from_stop": "Mettukulam",
+          "to_stop": "Rohini Theatre",
+          "speed_now": 8.8,
+          "speed_typical": 8.8,
+          "congestion": 0.65,
+          "buses_hr": 5,
+          "lat": 13.07451,
+          "lon": 80.19442
+        },
+        {
+          "id": "chennai:stn_6083c8f1d1|f70baa891c",
+          "from_stop": "Anna Nagar C.P.W.D. Quarters",
+          "to_stop": "Thirumangalam",
+          "speed_now": 12.6,
+          "speed_typical": 19.9,
+          "congestion": 0.63,
+          "buses_hr": 20,
+          "lat": 13.08724,
+          "lon": 80.19856
+        },
+        {
+          "id": "chennai:214c7e589a|19f4e8f7c7",
+          "from_stop": "Guindy M K N Salai",
+          "to_stop": "Guindy Cipet",
+          "speed_now": 15.1,
+          "speed_typical": 32.3,
+          "congestion": 0.5,
+          "buses_hr": 3,
+          "lat": 13.00657,
+          "lon": 80.20291
+        },
+        {
+          "id": "chennai:stn_cf5633658d|3a226e9ee2",
+          "from_stop": "KMC Hospital",
+          "to_stop": "Taylors Road",
+          "speed_now": 14.6,
+          "speed_typical": 29.4,
+          "congestion": 0.47,
+          "buses_hr": 3,
+          "lat": 13.07713,
+          "lon": 80.24019
+        },
+        {
+          "id": "chennai:02c7165a16|3c9c523a86",
+          "from_stop": "VGP",
+          "to_stop": "Akkarai",
+          "speed_now": 19.2,
+          "speed_typical": null,
+          "congestion": 0.44,
+          "buses_hr": 4,
+          "lat": 12.90032,
+          "lon": 80.24836
+        },
+        {
+          "id": "chennai:d406dd732f|66135df587",
+          "from_stop": "Sholinganallur P.U. Office",
+          "to_stop": "Sholinganallur HCL Company",
+          "speed_now": 17.7,
+          "speed_typical": null,
+          "congestion": 0.44,
+          "buses_hr": 3,
+          "lat": 12.90103,
+          "lon": 80.22707
+        },
+        {
+          "id": "chennai:41ab05020b|617d6490cc",
+          "from_stop": "Chromepet",
+          "to_stop": "Chromepet MIT Gate",
+          "speed_now": 18.8,
+          "speed_typical": 35.6,
+          "congestion": 0.43,
+          "buses_hr": 3,
+          "lat": 12.94911,
+          "lon": 80.13839
+        },
+        {
+          "id": "chennai:4c4d9e4da7|157832ae75",
+          "from_stop": "Tambaram Sanatorium Bus Stand",
+          "to_stop": "Tambaram West Bus Stand",
+          "speed_now": 32.0,
+          "speed_typical": 35.3,
+          "congestion": 0.41,
+          "buses_hr": 3,
+          "lat": 12.93599,
+          "lon": 80.12709
+        },
+        {
+          "id": "chennai:3a226e9ee2|b9ce92393d",
+          "from_stop": "Taylors Road",
+          "to_stop": "Pachaiyappas College",
+          "speed_now": 15.1,
+          "speed_typical": 29.4,
+          "congestion": 0.39,
+          "buses_hr": 3,
+          "lat": 13.07597,
+          "lon": 80.23493
+        },
+        {
+          "id": "chennai:ea5e4636f7|c96809f948",
+          "from_stop": "Irumbuliyur",
+          "to_stop": "Tambaram East B.T.",
+          "speed_now": 24.9,
+          "speed_typical": 52.4,
+          "congestion": 0.37,
+          "buses_hr": 6,
+          "lat": 12.92448,
+          "lon": 80.11549
+        },
+        {
+          "id": "chennai:stn_729c95824a|782ab908d2",
+          "from_stop": "Stop",
+          "to_stop": "Pallavaram",
+          "speed_now": 24.9,
+          "speed_typical": 39.4,
+          "congestion": 0.36,
+          "buses_hr": 6,
+          "lat": 12.963,
+          "lon": 80.14676
+        },
+        {
+          "id": "chennai:stn_78d8ca19e2|mtc8729",
+          "from_stop": "Pallavaram",
+          "to_stop": "Meenambakkam Airport",
+          "speed_now": 20.8,
+          "speed_typical": 30.0,
+          "congestion": 0.32,
+          "buses_hr": 6,
+          "lat": 12.97968,
+          "lon": 80.16217
+        },
+        {
+          "id": "chennai:f89a57bb6c|d2640a1fdf",
+          "from_stop": "Chikkarayapuram",
+          "to_stop": "Chembarambakkam",
+          "speed_now": 29.8,
+          "speed_typical": null,
+          "congestion": 0.3,
+          "buses_hr": 4,
+          "lat": 13.01097,
+          "lon": 80.09299
+        },
+        {
+          "id": "chennai:2489b11ddc|stn_da61d978e1",
+          "from_stop": "Anna Nagar West",
+          "to_stop": "Kovarthanagiri",
+          "speed_now": 18.7,
+          "speed_typical": 18.6,
+          "congestion": 0.28,
+          "buses_hr": 3,
+          "lat": 13.09765,
+          "lon": 80.1984
         }
       ]
     }
