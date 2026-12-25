@@ -55,6 +55,8 @@ def build_transit_catalog(qualified_dir: Path) -> dict[str, Any]:
     associations: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
     trips: dict[str, set[str]] = defaultdict(set)
     trip_stops: dict[str, dict[str, list[tuple[float, int, str]]]] = defaultdict(lambda: defaultdict(list))
+    min_dep_sec: dict[str, float] = {}
+    max_dep_sec: dict[str, float] = {}
     with (qualified_dir / 'gtfs_stop_departures.csv').open(encoding='utf-8', newline='') as handle:
         for row_idx, row in enumerate(csv.DictReader(handle)):
             if row['lifecycle'] != 'operating' or row['route_id'] not in known_routes or row['stop_id'] not in known_stops:
@@ -66,10 +68,32 @@ def build_transit_catalog(qualified_dir: Path) -> dict[str, Any]:
             trips[rid].add(tid)
             dep_raw = row.get('departure_seconds', '')
             try:
-                dep_sec = float(dep_raw) if dep_raw != '' and dep_raw is not None else 0.0
+                dep_sec = float(dep_raw) if dep_raw != '' and dep_raw is not None else -1.0
             except (TypeError, ValueError):
-                dep_sec = 0.0
-            trip_stops[rid][tid].append((dep_sec, row_idx, sid))
+                dep_sec = -1.0
+            if dep_sec >= 0:
+                if rid not in min_dep_sec or dep_sec < min_dep_sec[rid]:
+                    min_dep_sec[rid] = dep_sec
+                if rid not in max_dep_sec or dep_sec > max_dep_sec[rid]:
+                    max_dep_sec[rid] = dep_sec
+            trip_stops[rid][tid].append((dep_sec if dep_sec >= 0 else 0.0, row_idx, sid))
+    cmrl_official_hours: tuple[int, int] | None = None
+    cmrl_dep_path = qualified_dir / 'cmrl_official_departures.csv'
+    if cmrl_dep_path.is_file():
+        c_min: float | None = None
+        c_max: float | None = None
+        with cmrl_dep_path.open(encoding='utf-8', newline='') as handle:
+            for row in csv.DictReader(handle):
+                try:
+                    ds = float(row.get('departure_seconds', ''))
+                except (TypeError, ValueError):
+                    continue
+                if ds < 0:
+                    continue
+                c_min = ds if c_min is None or ds < c_min else c_min
+                c_max = ds if c_max is None or ds > c_max else c_max
+        if c_min is not None and c_max is not None:
+            cmrl_official_hours = (min(300, int(c_min // 60)), max(1380, int(c_max // 60)))
     exported_routes = []
     for route in routes:
         rid = route['route_id']
@@ -86,14 +110,29 @@ def build_transit_catalog(qualified_dir: Path) -> dict[str, Any]:
             for _, _, stop_id in seq:
                 if not best_ordered or best_ordered[-1] != stop_id:
                     best_ordered.append(stop_id)
-        exported_routes.append({
+        service_hours: list[int] | None = None
+        if rid in min_dep_sec and rid in max_dep_sec:
+            first_m = int(min_dep_sec[rid] // 60)
+            last_m = int(max_dep_sec[rid] // 60)
+            if route.get('operator_id') == 'CMRL_P1':
+                c_first, c_last = cmrl_official_hours or (300, 1380)
+                first_m = min(first_m, c_first)
+                last_m = max(last_m, c_last)
+            service_hours = [first_m, last_m]
+        elif route.get('operator_id') == 'CMRL_P1':
+            c_first, c_last = cmrl_official_hours or (300, 1380)
+            service_hours = [c_first, c_last]
+        route_entry: dict[str, Any] = {
             'id': rid, 'short_name': route.get('route_short_name', ''),
             'name': route.get('route_long_name', ''), 'operator': route['operator_id'],
             'corridor': corridor_name(route),
             'services': {sid: sorted(ids) for sid, ids in sorted(associations[rid].items())},
             'ordered_stops': best_ordered,
             'scheduled_trips': len(trips[rid]),
-        })
+        }
+        if service_hours is not None:
+            route_entry['service_hours'] = service_hours
+        exported_routes.append(route_entry)
     used = {sid for groups in associations.values() for ids in groups.values() for sid in ids}
     return {
         'schema_version': 'aster-public-transit/v1',
@@ -147,7 +186,7 @@ def compact_transit_catalog(catalog: dict[str, Any]) -> dict[str, Any]:
                 svc_packed[str(svc_id)] = None
             else:
                 svc_packed[str(svc_id)] = svc_indices
-        packed_routes.append({
+        packed_route: dict[str, Any] = {
             'id': route['id'],
             'short_name': route.get('short_name', ''),
             'name': route.get('name', ''),
@@ -156,7 +195,11 @@ def compact_transit_catalog(catalog: dict[str, Any]) -> dict[str, Any]:
             'scheduled_trips': route.get('scheduled_trips', 0),
             'o': ord_indices,
             's': svc_packed,
-        })
+        }
+        sh = route.get('service_hours')
+        if isinstance(sh, (list, tuple)) and len(sh) == 2:
+            packed_route['h'] = [int(sh[0]), int(sh[1])]
+        packed_routes.append(packed_route)
 
     return {
         'schema_version': 'aster-public-transit/v2',
@@ -203,7 +246,7 @@ def expand_transit_catalog(compact: dict[str, Any]) -> dict[str, Any]:
                 services_out[svc_id] = list(ord_unique)
             else:
                 services_out[svc_id] = [stop_ids_by_idx[i] for i in idxs if 0 <= i < len(stop_ids_by_idx)]
-        routes_out.append({
+        route_out: dict[str, Any] = {
             'id': r['id'],
             'short_name': r.get('short_name', ''),
             'name': r.get('name', ''),
@@ -212,7 +255,11 @@ def expand_transit_catalog(compact: dict[str, Any]) -> dict[str, Any]:
             'services': services_out,
             'ordered_stops': ord_ids,
             'scheduled_trips': r.get('scheduled_trips', 0),
-        })
+        }
+        h = r.get('h')
+        if isinstance(h, (list, tuple)) and len(h) == 2:
+            route_out['service_hours'] = [int(h[0]), int(h[1])]
+        routes_out.append(route_out)
 
     return {
         'schema_version': 'aster-public-transit/v1',

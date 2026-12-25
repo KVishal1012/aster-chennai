@@ -151,6 +151,7 @@ function hydrateTransitCatalog(raw) {
       services,
       ordered_stops: ordIds,
       scheduled_trips: r.scheduled_trips || 0,
+      service_hours: Array.isArray(r.h) && r.h.length === 2 ? [Number(r.h[0]), Number(r.h[1])] : null,
     };
   });
   return {

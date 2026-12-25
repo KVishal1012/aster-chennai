@@ -20,6 +20,12 @@ import {
   computeNearbyDepartures,
 } from "./departures.js";
 import {
+  formatStopDirectionLabel,
+  isNightClockIst,
+  loadVetriPayanamPref,
+  saveVetriPayanamPref,
+} from "./commuter_helpers.js";
+import {
   POPULAR_CHENNAI_TRIPS,
   planMultiModalTrip,
 } from "./trip_planner.js";
@@ -225,6 +231,8 @@ export function initCommuteMode(bridge) {
     tripShareCopied: false,
     tripResult: null,
     selectedItineraryIdx: 0,
+    vetriPayanam: loadVetriPayanamPref(),
+    nightOnly: false,
   });
 
   let watchIntervalId = null;
@@ -686,6 +694,7 @@ export function initCommuteMode(bridge) {
       transferGraph: next.transferGraph || null,
       modeFilter: next.tripModeFilter || "",
       departureWindow: next.tripWindow || "now",
+      vetriPayanam: Boolean(next.vetriPayanam),
     });
     store.setState({
       ...patch,
@@ -728,6 +737,7 @@ export function initCommuteMode(bridge) {
           transferGraph: cur.transferGraph || null,
           modeFilter: cur.tripModeFilter || "",
           departureWindow: cur.tripWindow || "now",
+          vetriPayanam: Boolean(cur.vetriPayanam),
         });
         store.setState({
           liveSignals: merged,
@@ -1065,6 +1075,12 @@ export function initCommuteMode(bridge) {
                         if (w.type === "metro_closed") {
                           return `<span class="trip-warn-pill danger">${escapeHtml(tCommute(l, "tripWarnMetroClosed"))}</span>`;
                         }
+                        if (w.type === "ending_soon") {
+                          return `<span class="trip-warn-pill warn">${escapeHtml(tCommute(l, "lastServiceWarn", { time: w.lastTimeLabel || "" }))}</span>`;
+                        }
+                        if (w.type === "service_closed") {
+                          return `<span class="trip-warn-pill danger">${escapeHtml(tCommute(l, "serviceEndedWarn"))}</span>`;
+                        }
                         if (w.type === "rider_signal") {
                           return `<span class="trip-warn-pill rider"><span class="prov-badge rider">RIDER</span> ${escapeHtml(formatConsensusText(w, l))}</span>`;
                         }
@@ -1074,11 +1090,16 @@ export function initCommuteMode(bridge) {
                       .join("")}</div>`
                   : "";
                 const legModeCls = leg.operator === "CMRL_P1" ? "metro" : leg.operator === "SRR" ? "rail" : "mtc";
+                const legBusClassHtml =
+                  leg.busClass && leg.busClass.showBadge
+                    ? `<span class="bus-class-tag ${escapeHtml(leg.busClass.code)}">${escapeHtml(tCommute(l, leg.busClass.badgeKey))}</span>`
+                    : "";
                 const legProv = `<span class="prov-badge ${isLive ? "live" : "sched"}">${isLive ? `<span class="live-dot" aria-hidden="true"></span>` : ""}${escapeHtml(tCommute(l, isLive ? "liveBadge" : "scheduledBadge"))}</span>`;
                 return `<div class="trip-leg">
                   <div class="trip-leg-head">
                     <span class="route-shield ${legModeCls}">${escapeHtml(leg.routeShortName)}</span>
                     ${modeBadgeForOp(leg.operator)}
+                    ${legBusClassHtml}
                     ${legProv}
                     ${fareHtml}
                     <button type="button" class="brief-btn trip-strip-btn" data-open-route="${escapeHtml(leg.routeId)}">${escapeHtml(tCommute(l, "tripOpenStrip"))}</button>
@@ -1163,13 +1184,18 @@ export function initCommuteMode(bridge) {
             <button type="button" data-trip-mode="CMRL_P1" aria-pressed="${s.tripModeFilter === "CMRL_P1"}">${escapeHtml(tCommute(l, "modeMetro"))}</button>
             <button type="button" data-trip-mode="SRR" aria-pressed="${s.tripModeFilter === "SRR"}">${escapeHtml(tCommute(l, "modeRail"))}</button>
           </div>
-          <select id="tripWindowSelect" class="trip-window-select" aria-label="Departure time window">
-            <option value="now"${s.tripWindow === "now" ? " selected" : ""}>${escapeHtml(tCommute(l, "tripWinNow"))}</option>
-            <option value="weekday_am"${s.tripWindow === "weekday_am" ? " selected" : ""}>${escapeHtml(tCommute(l, "tripWinAm"))}</option>
-            <option value="weekday_pm"${s.tripWindow === "weekday_pm" ? " selected" : ""}>${escapeHtml(tCommute(l, "tripWinPm"))}</option>
-            <option value="saturday_midday"${s.tripWindow === "saturday_midday" ? " selected" : ""}>${escapeHtml(tCommute(l, "tripWinSat"))}</option>
-            <option value="late_evening"${s.tripWindow === "late_evening" ? " selected" : ""}>${escapeHtml(tCommute(l, "tripWinEve"))}</option>
-          </select>
+          <div class="trip-win-vetri-row">
+            <select id="tripWindowSelect" class="trip-window-select" aria-label="Departure time window">
+              <option value="now"${s.tripWindow === "now" ? " selected" : ""}>${escapeHtml(tCommute(l, "tripWinNow"))}</option>
+              <option value="weekday_am"${s.tripWindow === "weekday_am" ? " selected" : ""}>${escapeHtml(tCommute(l, "tripWinAm"))}</option>
+              <option value="weekday_pm"${s.tripWindow === "weekday_pm" ? " selected" : ""}>${escapeHtml(tCommute(l, "tripWinPm"))}</option>
+              <option value="saturday_midday"${s.tripWindow === "saturday_midday" ? " selected" : ""}>${escapeHtml(tCommute(l, "tripWinSat"))}</option>
+              <option value="late_evening"${s.tripWindow === "late_evening" ? " selected" : ""}>${escapeHtml(tCommute(l, "tripWinEve"))}</option>
+              <option value="night"${s.tripWindow === "night" ? " selected" : ""}>${escapeHtml(tCommute(l, "tripWinNight"))}</option>
+            </select>
+            <button type="button" class="vetri-toggle-btn" id="tripVetriToggle" aria-pressed="${Boolean(s.vetriPayanam)}">${escapeHtml(tCommute(l, "vetriToggleLabel"))}</button>
+          </div>
+          ${s.vetriPayanam ? `<p class="vetri-disclosure-note">${escapeHtml(tCommute(l, "vetriDisclosure"))}</p>` : ""}
         </div>
         ${tripActionsHtml}
         <div class="commute-stops-list">${resultsHtml}</div>
@@ -1358,10 +1384,19 @@ export function initCommuteMode(bridge) {
         ${pushControlsHtml}
       </article>`;
 
+      const vetriCardHtml = `<article class="stop-card vetri-prefs-card">
+        <div class="stop-card-head">
+          <strong>${escapeHtml(tCommute(l, "vetriPrefsHeading"))}</strong>
+          <button type="button" class="vetri-toggle-btn" id="savedVetriToggle" aria-pressed="${Boolean(s.vetriPayanam)}">${escapeHtml(tCommute(l, "vetriToggleLabel"))}</button>
+        </div>
+        <p class="item-sub" style="margin:0;">${escapeHtml(tCommute(l, "vetriPrefsDesc"))}</p>
+      </article>`;
+
       bodyHtml = `
         ${smartSearchBarHtml}
         ${watchBannerHtml}
         <div class="commute-stops-list">
+          ${vetriCardHtml}
           ${pushCardHtml}
           ${emptySavedHtml}
           ${savedTripsHtml}
@@ -1377,6 +1412,7 @@ export function initCommuteMode(bridge) {
             lon: s.anchorLon,
             radiusM: s.radiusM,
             modeFilter: s.modeFilter,
+            nightOnly: Boolean(s.nightOnly),
             catalog: s.catalog,
             catalogIndex: s.catalogIndex,
             liveBuses,
@@ -1424,10 +1460,22 @@ export function initCommuteMode(bridge) {
                           : dep.headwayMin
                             ? tCommute(l, "stripEveryMin", { min: dep.headwayMin })
                             : tCommute(l, "noDeparturesYet");
+                        const depClassHtml =
+                          dep.busClass && dep.busClass.showBadge
+                            ? `<span class="bus-class-tag ${escapeHtml(dep.busClass.code)}">${escapeHtml(tCommute(l, dep.busClass.badgeKey))}</span>`
+                            : "";
+                        const cutoffHtml =
+                          dep.serviceStatus?.status === "ending_soon"
+                            ? `<span class="dep-cutoff-tag warn">${escapeHtml(tCommute(l, "lastServiceWarn", { time: dep.serviceStatus.lastTimeLabel || "" }))}</span>`
+                            : dep.serviceStatus?.status === "closed"
+                              ? `<span class="dep-cutoff-tag danger">${escapeHtml(tCommute(l, "serviceEndedWarn"))}</span>`
+                              : "";
                         return `<button type="button" class="dep-row dep-row-btn" data-open-route="${escapeHtml(dep.routeId)}" aria-label="${escapeHtml(dep.routeShortName)} ${escapeHtml(tCommute(l, "trackRoute"))}">
                           <div class="dep-left">
                             <span class="route-shield ${depModeCls}">${escapeHtml(dep.routeShortName)}</span>
                             <span class="dep-route-sub">${escapeHtml(dep.corridor || formatRouteDisplayName(dep.routeName))}</span>
+                            ${depClassHtml}
+                            ${cutoffHtml}
                           </div>
                           <div class="dep-right">
                             <div class="dep-eta-stack ${isLive ? "live" : "sched"}">
@@ -1449,12 +1497,19 @@ export function initCommuteMode(bridge) {
                         `<button type="button" class="signal-pill-btn" data-sig-type="stop" data-sig-target="${escapeHtml(item.stop.id)}" data-sig-stop="${escapeHtml(item.stop.id)}" data-sig-lat="${item.stop.lat}" data-sig-lon="${item.stop.lon}" data-sig-id="${sig.id}">${sig.icon} ${escapeHtml(l === "ta" ? sig.ta : sig.en)}</button>`
                     ).join("")}</div></details>`
                   : "";
+                const dirText =
+                  item.directionInfo?.isPaired || item.directionInfo?.destinations?.length
+                    ? formatStopDirectionLabel(item.directionInfo, l, tCommute)
+                    : "";
                 return `<article class="stop-card">
                   <div class="stop-card-head">
-                    <button type="button" class="stop-title-btn" data-focus-lat="${item.stop.lat}" data-focus-lon="${item.stop.lon}">
-                      <span class="mode-pill ${opClass}">${escapeHtml(opLabel)}</span>
-                      <strong>${escapeHtml(item.stop.name)}</strong>
-                    </button>
+                    <div class="stop-title-wrap">
+                      <button type="button" class="stop-title-btn" data-focus-lat="${item.stop.lat}" data-focus-lon="${item.stop.lon}">
+                        <span class="mode-pill ${opClass}">${escapeHtml(opLabel)}</span>
+                        <strong>${escapeHtml(item.stop.name)}</strong>
+                      </button>
+                      ${dirText ? `<span class="stop-dir-sub">${escapeHtml(dirText)}</span>` : ""}
+                    </div>
                     <div class="stop-head-right">
                       <span class="stop-dist">${escapeHtml(formatDistanceM(item.distanceM, l))} · ${escapeHtml(
                   tCommute(l, "walkEst", { min: item.walkMin })
@@ -1510,6 +1565,11 @@ export function initCommuteMode(bridge) {
         </div>
         <div class="commute-meta-strip">
           <span>${escapeHtml(tCommute(l, "anchorLabel"))} <strong>${escapeHtml(displayAnchor)}</strong></span>
+          ${
+            isNightClockIst() || s.nightOnly
+              ? `<button type="button" class="night-chip-btn" id="commuteNightToggle" aria-pressed="${Boolean(s.nightOnly)}">${escapeHtml(tCommute(l, "nightFilterChip"))}</button>`
+              : ""
+          }
           ${feedMeta}
         </div>
         ${nearInterchangeHtml}
@@ -1990,6 +2050,23 @@ export function initCommuteMode(bridge) {
     const tripWinSel = drawerEl.querySelector("#tripWindowSelect");
     if (tripWinSel) {
       tripWinSel.onchange = (e) => recomputeTrip({ tripWindow: e.target.value || "now" });
+    }
+    const handleVetriToggle = () => {
+      const nextVal = !store.getState().vetriPayanam;
+      saveVetriPayanamPref(nextVal);
+      if (store.getState().tripTo) {
+        recomputeTrip({ vetriPayanam: nextVal }, false);
+      } else {
+        store.setState({ vetriPayanam: nextVal });
+      }
+    };
+    const tripVetriBtn = drawerEl.querySelector("#tripVetriToggle");
+    if (tripVetriBtn) tripVetriBtn.onclick = handleVetriToggle;
+    const savedVetriBtn = drawerEl.querySelector("#savedVetriToggle");
+    if (savedVetriBtn) savedVetriBtn.onclick = handleVetriToggle;
+    const nightToggleBtn = drawerEl.querySelector("#commuteNightToggle");
+    if (nightToggleBtn) {
+      nightToggleBtn.onclick = () => store.setState((prev) => ({ nightOnly: !prev.nightOnly }));
     }
     drawerEl.querySelectorAll("[data-trip-map-pick]").forEach((btn) => {
       btn.onclick = () => {

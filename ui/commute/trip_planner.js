@@ -17,6 +17,10 @@ import {
   getCmrlScheduledHeadwayMin,
   normalizeRouteKey,
 } from "./departures.js";
+import {
+  classifyMtcBusRoute,
+  evaluateServiceHoursStatus,
+} from "./commuter_helpers.js";
 
 export const POPULAR_CHENNAI_TRIPS = [
   {
@@ -106,12 +110,14 @@ function windowModifiers(departureWindow = "now") {
       return { useLive: false, metroHw: 8, railHw: 18, mtcHwMult: 1.15, busSpeedMult: 1.05 };
     case "late_evening":
       return { useLive: false, metroHw: 10, railHw: 25, mtcHwMult: 1.5, busSpeedMult: 1.15 };
+    case "night":
+      return { useLive: false, metroHw: null, railHw: 35, mtcHwMult: 2.0, busSpeedMult: 1.2 };
     default:
       return { useLive: true, metroHw: null, railHw: null, mtcHwMult: 1, busSpeedMult: 1 };
   }
 }
 
-export function estimateLegFareInr(leg) {
+export function estimateLegFareInr(leg, { vetriPayanam = false } = {}) {
   const op = leg?.operator || "MTC";
   const km = Math.max(0.2, Number(leg?.distanceM || 0) / 1000);
   if (op === "CMRL_P1") {
@@ -133,6 +139,17 @@ export function estimateLegFareInr(leg) {
       currency: "INR",
       label: `₹${base}`,
       note: "Suburban / MRTS II-Class",
+    };
+  }
+  const busClass = leg?.busClass || classifyMtcBusRoute(leg);
+  if (vetriPayanam && busClass?.vetriEligible !== false) {
+    return {
+      min: 0,
+      max: 0,
+      currency: "INR",
+      label: "₹0",
+      vetriPayanam: true,
+      note: "Vetri Payanam (Ordinary/Express/LSS/Deluxe MTC; AC excluded)",
     };
   }
   let min = 15;
@@ -309,6 +326,23 @@ export function assessLegReliability({
     }
   }
 
+  const svcStatus = evaluateServiceHoursStatus(leg, nowMs, departureWindow);
+  if (svcStatus.status === "ending_soon") {
+    warnings.push({
+      type: "ending_soon",
+      severity: "warn",
+      lastTimeLabel: svcStatus.lastTimeLabel,
+      minsUntilLast: svcStatus.minsUntilLast,
+    });
+  } else if (svcStatus.status === "closed" && !(metroClosed && leg.operator === "CMRL_P1")) {
+    warnings.push({
+      type: "service_closed",
+      severity: "danger",
+      spanLabel: svcStatus.spanLabel,
+      lastTimeLabel: svcStatus.lastTimeLabel,
+    });
+  }
+
   if (isNow && leg.operator === "MTC") {
     // 1. Live bus bunching check on this route
     for (let i = 0; i < routeBuses.length; i += 1) {
@@ -414,6 +448,7 @@ function buildTransitLeg({
   nowMs,
   useLiveForWait = true,
   departureWindow = "now",
+  vetriPayanam = false,
   bottlenecks = [],
   alerts = [],
   liveSignals = [],
@@ -439,7 +474,18 @@ function buildTransitLeg({
       : headwayMin != null
         ? Math.max(2, Math.min(20, Math.round(headwayMin / 2)))
         : 10;
-  const fareInr = estimateLegFareInr({ operator: route.operator || "MTC", distanceM: rideDistM });
+  const busClass = classifyMtcBusRoute(route);
+  const serviceHours = Array.isArray(route?.service_hours) && route.service_hours.length === 2 ? route.service_hours : null;
+  const fareInr = estimateLegFareInr(
+    {
+      operator: route.operator || "MTC",
+      distanceM: rideDistM,
+      short_name: route.short_name,
+      name: route.name,
+      busClass,
+    },
+    { vetriPayanam }
+  );
   const coords = stops.slice(boardIdx, alightIdx + 1).map((s) => [s.lat, s.lon]);
 
   const baseLeg = {
@@ -449,6 +495,8 @@ function buildTransitLeg({
     routeName: formatRouteDisplayName(route.name || route.corridor || ""),
     operator: route.operator || "MTC",
     corridor: route.corridor || null,
+    busClass,
+    serviceHours,
     boardStop: { id: boardStop.id, name: boardStop.name, lat: boardStop.lat, lon: boardStop.lon },
     alightStop: { id: alightStop.id, name: alightStop.name, lat: alightStop.lat, lon: alightStop.lon },
     stopCount: rideStops,
@@ -509,6 +557,7 @@ export function planMultiModalTrip({
   maxTransferWalkM = 450,
   modeFilter = "",
   departureWindow = "now",
+  vetriPayanam = false,
   maxResults = 6,
 }) {
   const winId = departureWindow || "now";
@@ -630,6 +679,7 @@ export function planMultiModalTrip({
   const directByKey = new Map();
   for (const route of originRouteMap.values()) {
     if (!destRouteMap.has(route.id)) continue;
+    if (winId === "night" && evaluateServiceHoursStatus(route, nowMs, "night").status === "closed") continue;
     const { stops } = getStopsCached(route);
     if (stops.length < 2) continue;
 
@@ -663,6 +713,7 @@ export function planMultiModalTrip({
       nowMs,
       useLiveForWait: winId === "now",
       departureWindow: winId,
+      vetriPayanam,
       bottlenecks,
       alerts,
       liveSignals,
@@ -721,9 +772,11 @@ export function planMultiModalTrip({
   const candsByStopIdx = useGraph ? new Map() : null;
   const CELL_DEG = 0.0045;
   const topOriginRoutes = [...originRouteMap.values()]
+    .filter((r) => winId !== "night" || evaluateServiceHoursStatus(r, nowMs, "night").status !== "closed")
     .sort((a, b) => routePriority(b) - routePriority(a))
     .slice(0, 60);
   const topDestRoutes = [...destRouteMap.values()]
+    .filter((r) => winId !== "night" || evaluateServiceHoursStatus(r, nowMs, "night").status !== "closed")
     .sort((a, b) => routePriority(b) - routePriority(a))
     .slice(0, 60);
 
@@ -777,6 +830,7 @@ export function planMultiModalTrip({
       nowMs,
       useLiveForWait: winId === "now",
       departureWindow: winId,
+      vetriPayanam,
       bottlenecks,
       alerts,
       liveSignals,
@@ -790,6 +844,7 @@ export function planMultiModalTrip({
       nowMs,
       useLiveForWait: false,
       departureWindow: winId,
+      vetriPayanam,
       bottlenecks,
       alerts,
       liveSignals,
@@ -855,6 +910,7 @@ export function planMultiModalTrip({
 
   if (originInfos.length && topDestRoutes.length) {
     for (const r2 of topDestRoutes) {
+      if (winId === "night" && evaluateServiceHoursStatus(r2, nowMs, "night").status === "closed") continue;
       const alight = bestAlightOnRoute(r2);
       if (!alight || alight.idx <= 0) continue;
       const { stops: stops2 } = getStopsCached(r2);

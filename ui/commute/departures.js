@@ -9,6 +9,11 @@
  */
 
 import { haversineMeters, walkMinutesFromMeters } from "../core/store.js";
+import {
+  classifyMtcBusRoute,
+  computeStopDirectionInfo,
+  evaluateServiceHoursStatus,
+} from "./commuter_helpers.js";
 
 export function normalizeRouteKey(raw) {
   return String(raw ?? "")
@@ -51,13 +56,20 @@ export function buildCatalogIndex(catalog) {
   const stopsById = new Map();
   const routesByStopId = new Map();
   const routesByNormKey = new Map();
+  const stopNameCounts = new Map();
 
   if (!catalog || !Array.isArray(catalog.stops)) {
-    return { stopsById, routesByStopId, routesByNormKey };
+    return { stopsById, routesByStopId, routesByNormKey, pairedStopNames: new Set() };
   }
 
   for (const s of catalog.stops) {
     stopsById.set(s.id, s);
+    const key = `${s.operator || ""}::${String(s.name || "").trim().toLowerCase()}`;
+    stopNameCounts.set(key, (stopNameCounts.get(key) || 0) + 1);
+  }
+  const pairedStopNames = new Set();
+  for (const [key, count] of stopNameCounts.entries()) {
+    if (count >= 2) pairedStopNames.add(key);
   }
 
   for (const r of catalog.routes || []) {
@@ -82,7 +94,7 @@ export function buildCatalogIndex(catalog) {
     }
   }
 
-  return { stopsById, routesByStopId, routesByNormKey };
+  return { stopsById, routesByStopId, routesByNormKey, pairedStopNames };
 }
 
 function estimateScheduledHeadwayMin(route, nowMs) {
@@ -116,6 +128,7 @@ export function computeNearbyDepartures({
   lon,
   radiusM = 800,
   modeFilter = "",
+  nightOnly = false,
   catalog = null,
   catalogIndex = null,
   liveBuses = [],
@@ -220,6 +233,8 @@ export function computeNearbyDepartures({
             delayMin: bestBus.delayMin,
             busDistM: Math.round(bestBus.busDistM),
             etaSource: bestBus.etaSource,
+            busClass: classifyMtcBusRoute(route),
+            serviceStatus: evaluateServiceHoursStatus(route, nowMs, "now"),
           });
         }
       }
@@ -238,6 +253,8 @@ export function computeNearbyDepartures({
         seenCorridors.add(route.corridor);
       }
       const headwayMin = estimateScheduledHeadwayMin(route, nowMs);
+      const serviceStatus = evaluateServiceHoursStatus(route, nowMs, "now");
+      if (nightOnly && !serviceStatus.isNightRoute) continue;
       departures.push({
         provenance: "SCHEDULED",
         routeId: route.id,
@@ -247,6 +264,8 @@ export function computeNearbyDepartures({
         operator: route.operator,
         headwayMin,
         freqPerHr: headwayMin ? Math.max(1, Math.round(60 / headwayMin)) : null,
+        busClass: classifyMtcBusRoute(route),
+        serviceStatus,
       });
     }
 
@@ -260,18 +279,28 @@ export function computeNearbyDepartures({
       return (a.headwayMin ?? 999) - (b.headwayMin ?? 999);
     });
 
+    const directionInfo = computeStopDirectionInfo({
+      stop,
+      routes,
+      stopsById: idx.stopsById,
+      pairedStopNames: idx.pairedStopNames,
+    });
+
     return {
       stop,
       distanceM: Math.round(distanceM),
       walkMin: walkMinutesFromMeters(distanceM),
       routeCount: routes.length,
       liveCount: departures.filter((d) => d.provenance === "LIVE_GPS").length,
+      directionInfo,
       departures: departures.slice(0, maxDeparturesPerStop),
     };
   });
 
+  const filteredResults = nightOnly ? results.filter((r) => r.departures.length > 0) : results;
+
   return {
-    stops: results,
+    stops: filteredResults,
     totalNearbyStops,
     liveTrackedCount,
   };

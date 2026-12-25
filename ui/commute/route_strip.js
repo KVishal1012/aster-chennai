@@ -10,6 +10,7 @@
 import { escapeHtml, formatDistanceM, formatRouteDisplayName, haversineMeters } from "../core/store.js";
 import { tCommute } from "../core/i18n.js";
 import { busMatchesRoute } from "./departures.js";
+import { classifyMtcBusRoute, evaluateServiceHoursStatus } from "./commuter_helpers.js";
 
 export const BUNCHING_THRESHOLD_M = 450;
 
@@ -124,6 +125,8 @@ export function buildRouteStripModel({
     timeline,
     matchedBuses,
     bunchingPairs,
+    serviceStatus: evaluateServiceHoursStatus(route, nowMs, "now"),
+    busClass: classifyMtcBusRoute(route),
   };
 }
 
@@ -211,6 +214,23 @@ export function renderRouteStripHtml(model, lang = "en") {
     })
     .join("");
 
+  const serviceStatus = model.serviceStatus || evaluateServiceHoursStatus(route, Date.now(), "now");
+  const busClass = model.busClass || classifyMtcBusRoute(route);
+  const servicePillHtml = serviceStatus?.spanLabel
+    ? `<span class="service-hours-pill${serviceStatus.status === "ending_soon" ? " warn" : serviceStatus.status === "closed" ? " danger" : ""}">${escapeHtml(tCommute(lang, "serviceHoursLabel", { span: serviceStatus.spanLabel }))}</span>`
+    : "";
+  const nightPillHtml = serviceStatus?.isNightRoute
+    ? `<span class="service-hours-pill night">${escapeHtml(tCommute(lang, "nightBadge"))}</span>`
+    : "";
+  const classPillHtml =
+    busClass && busClass.showBadge
+      ? `<span class="bus-class-tag ${escapeHtml(busClass.code)}">${escapeHtml(tCommute(lang, busClass.badgeKey))}</span>`
+      : "";
+  const metaPillsHtml =
+    servicePillHtml || nightPillHtml || classPillHtml
+      ? `<div class="strip-meta-pills">${servicePillHtml}${nightPillHtml}${classPillHtml}</div>`
+      : "";
+
   return `<div class="strip-header-card">
     <div class="strip-title-row">
       ${opBadge}
@@ -218,6 +238,7 @@ export function renderRouteStripHtml(model, lang = "en") {
       ${route.corridor ? `<span class="strip-corridor">${escapeHtml(route.corridor)}</span>` : ""}
     </div>
     <p class="strip-route-name">${escapeHtml(formatRouteDisplayName(route.name || ""))}</p>
+    ${metaPillsHtml}
     <div class="strip-meta-row">
       <span>${escapeHtml(tCommute(lang, "stripStopsCount", { count: timeline.length }))}</span>
       <span>·</span>
