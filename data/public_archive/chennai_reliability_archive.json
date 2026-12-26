@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-26T10:28:20Z",
+  "updated_utc": "2026-12-26T17:47:13Z",
   "summary": {
-    "snapshot_count": 34,
+    "snapshot_count": 35,
     "days_covered": 19,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-26 15:58 IST",
+    "last_ist": "2026-12-26 23:17 IST",
     "avg_city_median_kmph": 24.4,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 18.6,
     "weekday_median_kmph": 25.1,
-    "weekend_median_kmph": 23.1,
-    "recurring_bottlenecks_count": 96,
+    "weekend_median_kmph": 23.0,
+    "recurring_bottlenecks_count": 100,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -180,11 +180,11 @@
       {
         "date": "2026-12-26",
         "is_weekend": true,
-        "snapshots": 2,
-        "median_kmph": 23.2,
+        "snapshots": 3,
+        "median_kmph": 22.9,
         "am_kmph": null,
         "pm_kmph": null,
-        "avg_buses": 1439
+        "avg_buses": 1204
       }
     ],
     "chronic_bottlenecks": [
@@ -192,10 +192,10 @@
         "id": "chennai:4426a0fbed|42ab325574",
         "from_stop": "Maduravoyal Market",
         "to_stop": "Vanagaram",
-        "appearances": 10,
-        "avg_speed_kmph": 6.1,
-        "avg_typical_kmph": 12.8,
-        "avg_slowdown_pct": 72,
+        "appearances": 11,
+        "avg_speed_kmph": 6.0,
+        "avg_typical_kmph": 12.2,
+        "avg_slowdown_pct": 73,
         "lat": 13.06153,
         "lon": 80.16541
       },
@@ -299,6 +299,17 @@
         "lon": 80.28365
       },
       {
+        "id": "chennai:d1f1a1f2eb|4426a0fbed",
+        "from_stop": "Maduravoyal Market",
+        "to_stop": "Maduravoyal Market",
+        "appearances": 4,
+        "avg_speed_kmph": 7.0,
+        "avg_typical_kmph": 18.3,
+        "avg_slowdown_pct": 67,
+        "lat": 13.06405,
+        "lon": 80.16846
+      },
+      {
         "id": "chennai:a04ba80a8a|19f4e8f7c7",
         "from_stop": "Alanthur Metro",
         "to_stop": "Guindy Cipet",
@@ -341,17 +352,6 @@
         "avg_slowdown_pct": 78,
         "lat": 13.1294,
         "lon": 80.21485
-      },
-      {
-        "id": "chennai:25b11bec37|744cbf1de3",
-        "from_stop": "DMS",
-        "to_stop": "Thousand Light",
-        "appearances": 3,
-        "avg_speed_kmph": 8.5,
-        "avg_typical_kmph": 13.1,
-        "avg_slowdown_pct": 76,
-        "lat": 13.04962,
-        "lon": 80.24976
       }
     ]
   },
@@ -7867,6 +7867,240 @@
           "buses_hr": 8,
           "lat": 12.98911,
           "lon": 80.2186
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-26T17:45Z",
+      "captured_utc": "2026-12-26T17:47:13Z",
+      "captured_ist": "2026-12-26 23:17 IST",
+      "ist_date": "2026-12-26",
+      "ist_hour": 23,
+      "peak_period": "late_eve",
+      "city_median_kmph": 22.4,
+      "live_buses_total": 735,
+      "live_buses_on_route": 227,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:8976a0ba31|mtc194",
+          "from_stop": "Thirumangalam Metro",
+          "to_stop": "Anna Nagar 12th Main Road",
+          "speed_now": 4.1,
+          "speed_typical": 16.4,
+          "congestion": 0.85,
+          "buses_hr": 9,
+          "lat": 13.08523,
+          "lon": 80.20307
+        },
+        {
+          "id": "chennai:4426a0fbed|42ab325574",
+          "from_stop": "Maduravoyal Market",
+          "to_stop": "Vanagaram",
+          "speed_now": 4.4,
+          "speed_typical": 7.3,
+          "congestion": 0.82,
+          "buses_hr": 16,
+          "lat": 13.06153,
+          "lon": 80.16541
+        },
+        {
+          "id": "chennai:60eae26809|faae6b847e",
+          "from_stop": "KCBT - Kilambakkam",
+          "to_stop": "Vandalur Zoo",
+          "speed_now": 7.4,
+          "speed_typical": 33.1,
+          "congestion": 0.78,
+          "buses_hr": 5,
+          "lat": 12.87589,
+          "lon": 80.07846
+        },
+        {
+          "id": "chennai:mtc983|f64b70b077",
+          "from_stop": "Chinnamalai Bus Stand",
+          "to_stop": "Concord",
+          "speed_now": 7.4,
+          "speed_typical": null,
+          "congestion": 0.77,
+          "buses_hr": 4,
+          "lat": 13.01152,
+          "lon": 80.22573
+        },
+        {
+          "id": "chennai:stn_4994cf29d5|9bb10bb274",
+          "from_stop": "MGR Salai Nungambakkam",
+          "to_stop": "Veterinary Hospital",
+          "speed_now": 5.9,
+          "speed_typical": 21.2,
+          "congestion": 0.75,
+          "buses_hr": 5,
+          "lat": 13.05274,
+          "lon": 80.24272
+        },
+        {
+          "id": "chennai:stn_cd439e2f9a|mtc149",
+          "from_stop": "Teynampet Metro Railway Station",
+          "to_stop": "YMCA H.S.S.",
+          "speed_now": 6.5,
+          "speed_typical": 21.5,
+          "congestion": 0.74,
+          "buses_hr": 3,
+          "lat": 13.02951,
+          "lon": 80.24577
+        },
+        {
+          "id": "chennai:d1f1a1f2eb|4426a0fbed",
+          "from_stop": "Maduravoyal Market",
+          "to_stop": "Maduravoyal Market",
+          "speed_now": 5.9,
+          "speed_typical": 7.1,
+          "congestion": 0.7,
+          "buses_hr": 14,
+          "lat": 13.06405,
+          "lon": 80.16846
+        },
+        {
+          "id": "chennai:3ff1f81f64|f216d5caec",
+          "from_stop": "Thiruvanmiyur Jayanthi Theatre",
+          "to_stop": "L.B. Road",
+          "speed_now": 6.3,
+          "speed_typical": 20.6,
+          "congestion": 0.69,
+          "buses_hr": 4,
+          "lat": 12.98633,
+          "lon": 80.25562
+        },
+        {
+          "id": "chennai:bfd8e85b7b|e1313ad6b4",
+          "from_stop": "Thiruvallur Collector Office",
+          "to_stop": "Thiruvallur",
+          "speed_now": 6.0,
+          "speed_typical": null,
+          "congestion": 0.69,
+          "buses_hr": 3,
+          "lat": 13.14127,
+          "lon": 79.90403
+        },
+        {
+          "id": "chennai:09b92207b3|CHNS02236",
+          "from_stop": "Ambattur O T Bus Terminus",
+          "to_stop": "Sir Ramaswami Mudaliar High School",
+          "speed_now": 7.1,
+          "speed_typical": null,
+          "congestion": 0.69,
+          "buses_hr": 5,
+          "lat": 13.1192,
+          "lon": 80.14983
+        },
+        {
+          "id": "chennai:17b52d4302|548cd39f0e",
+          "from_stop": "Kodungaiyur Pandian Theatre",
+          "to_stop": "Old Washermanpet R.S.R.M. Hospital",
+          "speed_now": 6.8,
+          "speed_typical": null,
+          "congestion": 0.66,
+          "buses_hr": 3,
+          "lat": 13.11045,
+          "lon": 80.28127
+        },
+        {
+          "id": "chennai:a10c2dafad|8069299a3a",
+          "from_stop": "Jothinagar",
+          "to_stop": "Murugappa Nagar",
+          "speed_now": 14.6,
+          "speed_typical": null,
+          "congestion": 0.64,
+          "buses_hr": 3,
+          "lat": 13.18362,
+          "lon": 80.30105
+        },
+        {
+          "id": "chennai:stn_cd439e2f9a|02867514fc",
+          "from_stop": "Teynampet Metro Railway Station",
+          "to_stop": "Defence Quarters",
+          "speed_now": 7.9,
+          "speed_typical": null,
+          "congestion": 0.62,
+          "buses_hr": 3,
+          "lat": 13.03707,
+          "lon": 80.24655
+        },
+        {
+          "id": "chennai:8e956c8e72|e726690614",
+          "from_stop": "Egmore Hotel Everest",
+          "to_stop": "M.G.R. Central",
+          "speed_now": 6.8,
+          "speed_typical": 16.2,
+          "congestion": 0.62,
+          "buses_hr": 10,
+          "lat": 13.08104,
+          "lon": 80.27106
+        },
+        {
+          "id": "chennai:040f56c5fc|2c0ef81b44",
+          "from_stop": "Rohini Theatre",
+          "to_stop": "Stop",
+          "speed_now": 12.2,
+          "speed_typical": null,
+          "congestion": 0.62,
+          "buses_hr": 4,
+          "lat": 13.07646,
+          "lon": 80.20052
+        },
+        {
+          "id": "chennai:b739374234|c442df5a6e",
+          "from_stop": "Nallur",
+          "to_stop": "Somangalam",
+          "speed_now": 23.7,
+          "speed_typical": null,
+          "congestion": 0.59,
+          "buses_hr": 3,
+          "lat": 12.95356,
+          "lon": 80.02945
+        },
+        {
+          "id": "chennai:2cf530ef2f|7aa4a3454f",
+          "from_stop": "Vaikadu",
+          "to_stop": "MFL",
+          "speed_now": 14.3,
+          "speed_typical": null,
+          "congestion": 0.59,
+          "buses_hr": 3,
+          "lat": 13.18065,
+          "lon": 80.27005
+        },
+        {
+          "id": "chennai:6aa37b1e8e|574f3e06de",
+          "from_stop": "Royapettah Pilot Theatre",
+          "to_stop": "Royapettah P.F. Office",
+          "speed_now": 13.5,
+          "speed_typical": null,
+          "congestion": 0.59,
+          "buses_hr": 5,
+          "lat": 13.0494,
+          "lon": 80.26414
+        },
+        {
+          "id": "chennai:40e163717d|ea5e4636f7",
+          "from_stop": "Toll Plaza",
+          "to_stop": "Irumbuliyur",
+          "speed_now": 22.5,
+          "speed_typical": 18.7,
+          "congestion": 0.59,
+          "buses_hr": 4,
+          "lat": 12.95965,
+          "lon": 80.11936
+        },
+        {
+          "id": "chennai:a7fac153ff|stn_cd439e2f9a",
+          "from_stop": "Vanavil",
+          "to_stop": "Teynampet Metro Railway Station",
+          "speed_now": 10.4,
+          "speed_typical": 22.0,
+          "congestion": 0.59,
+          "buses_hr": 23,
+          "lat": 13.03707,
+          "lon": 80.24655
         }
       ]
     }
