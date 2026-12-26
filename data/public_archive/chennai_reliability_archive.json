@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-25T18:54:39Z",
+  "updated_utc": "2026-12-26T10:28:20Z",
   "summary": {
-    "snapshot_count": 33,
+    "snapshot_count": 34,
     "days_covered": 19,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-26 00:24 IST",
-    "avg_city_median_kmph": 24.6,
+    "last_ist": "2026-12-26 15:58 IST",
+    "avg_city_median_kmph": 24.4,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 18.6,
     "weekday_median_kmph": 25.1,
-    "weekend_median_kmph": 23.4,
-    "recurring_bottlenecks_count": 93,
+    "weekend_median_kmph": 23.1,
+    "recurring_bottlenecks_count": 96,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -180,11 +180,11 @@
       {
         "date": "2026-12-26",
         "is_weekend": true,
-        "snapshots": 1,
-        "median_kmph": 26.4,
+        "snapshots": 2,
+        "median_kmph": 23.2,
         "am_kmph": null,
         "pm_kmph": null,
-        "avg_buses": 301
+        "avg_buses": 1439
       }
     ],
     "chronic_bottlenecks": [
@@ -211,6 +211,17 @@
         "lon": 80.16495
       },
       {
+        "id": "chennai:00dd9b06f7|2afbce3d89",
+        "from_stop": "Kaviarasu Kannadasan Nagar B.T.",
+        "to_stop": "Manali Road Junction",
+        "appearances": 5,
+        "avg_speed_kmph": 6.2,
+        "avg_typical_kmph": 10.0,
+        "avg_slowdown_pct": 87,
+        "lat": 13.13655,
+        "lon": 80.25542
+      },
+      {
         "id": "chennai:stn_6083c8f1d1|f70baa891c",
         "from_stop": "Anna Nagar C.P.W.D. Quarters",
         "to_stop": "Thirumangalam",
@@ -220,6 +231,17 @@
         "avg_slowdown_pct": 75,
         "lat": 13.08724,
         "lon": 80.19856
+      },
+      {
+        "id": "chennai:6168dbb690|fb55b232ff",
+        "from_stop": "Mylapore Tank",
+        "to_stop": "Mandaveli",
+        "appearances": 5,
+        "avg_speed_kmph": 12.1,
+        "avg_typical_kmph": 27.4,
+        "avg_slowdown_pct": 75,
+        "lat": 13.03545,
+        "lon": 80.2657
       },
       {
         "id": "chennai:f70baa891c|2489b11ddc",
@@ -244,17 +266,6 @@
         "lon": 80.18303
       },
       {
-        "id": "chennai:00dd9b06f7|2afbce3d89",
-        "from_stop": "Kaviarasu Kannadasan Nagar B.T.",
-        "to_stop": "Manali Road Junction",
-        "appearances": 4,
-        "avg_speed_kmph": 6.3,
-        "avg_typical_kmph": 11.1,
-        "avg_slowdown_pct": 87,
-        "lat": 13.13655,
-        "lon": 80.25542
-      },
-      {
         "id": "chennai:3d264e2ef4|10afdd1338",
         "from_stop": "Kolathur",
         "to_stop": "Retteri Junction",
@@ -266,15 +277,15 @@
         "lon": 80.21504
       },
       {
-        "id": "chennai:6168dbb690|fb55b232ff",
-        "from_stop": "Mylapore Tank",
-        "to_stop": "Mandaveli",
+        "id": "chennai:a7c0854a13|a234fff133",
+        "from_stop": "Payaigada Evening Bazzar Road",
+        "to_stop": "Broadway Flower Bazzar",
         "appearances": 4,
-        "avg_speed_kmph": 12.1,
-        "avg_typical_kmph": 29.9,
-        "avg_slowdown_pct": 75,
-        "lat": 13.03545,
-        "lon": 80.2657
+        "avg_speed_kmph": 4.6,
+        "avg_typical_kmph": 6.9,
+        "avg_slowdown_pct": 77,
+        "lat": 13.08605,
+        "lon": 80.28084
       },
       {
         "id": "chennai:3eccc4e891|stn_5b910eea00",
@@ -319,17 +330,6 @@
         "avg_slowdown_pct": 83,
         "lat": 12.94281,
         "lon": 79.9197
-      },
-      {
-        "id": "chennai:a7c0854a13|a234fff133",
-        "from_stop": "Payaigada Evening Bazzar Road",
-        "to_stop": "Broadway Flower Bazzar",
-        "appearances": 3,
-        "avg_speed_kmph": 3.8,
-        "avg_typical_kmph": 7.1,
-        "avg_slowdown_pct": 81,
-        "lat": 13.08605,
-        "lon": 80.28084
       },
       {
         "id": "chennai:CHNS06227|10afdd1338",
@@ -7633,6 +7633,240 @@
           "buses_hr": 3,
           "lat": 13.09765,
           "lon": 80.1984
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-26T10:15Z",
+      "captured_utc": "2026-12-26T10:28:20Z",
+      "captured_ist": "2026-12-26 15:58 IST",
+      "ist_date": "2026-12-26",
+      "ist_hour": 15,
+      "peak_period": "midday",
+      "city_median_kmph": 20.0,
+      "live_buses_total": 2577,
+      "live_buses_on_route": 1926,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:mtc8735|0167fdac22",
+          "from_stop": "Sriperumbudur Toll Gate",
+          "to_stop": "Beeman Thanhal",
+          "speed_now": 3.0,
+          "speed_typical": 19.8,
+          "congestion": 0.89,
+          "buses_hr": 8,
+          "lat": 12.97973,
+          "lon": 79.96382
+        },
+        {
+          "id": "chennai:00dd9b06f7|2afbce3d89",
+          "from_stop": "Kaviarasu Kannadasan Nagar B.T.",
+          "to_stop": "Manali Road Junction",
+          "speed_now": 6.0,
+          "speed_typical": 5.4,
+          "congestion": 0.88,
+          "buses_hr": 6,
+          "lat": 13.13655,
+          "lon": 80.25542
+        },
+        {
+          "id": "chennai:02d446f2e1|d63f0e7923",
+          "from_stop": "M G Road",
+          "to_stop": "Vannandurai",
+          "speed_now": 2.4,
+          "speed_typical": 12.2,
+          "congestion": 0.88,
+          "buses_hr": 3,
+          "lat": 12.99638,
+          "lon": 80.26189
+        },
+        {
+          "id": "chennai:c611f5783d|0167fdac22",
+          "from_stop": "Toll Gate",
+          "to_stop": "Beeman Thanhal",
+          "speed_now": 6.5,
+          "speed_typical": 16.0,
+          "congestion": 0.78,
+          "buses_hr": 41,
+          "lat": 12.97973,
+          "lon": 79.96382
+        },
+        {
+          "id": "chennai:6168dbb690|fb55b232ff",
+          "from_stop": "Mylapore Tank",
+          "to_stop": "Mandaveli",
+          "speed_now": 12.1,
+          "speed_typical": 19.9,
+          "congestion": 0.76,
+          "buses_hr": 3,
+          "lat": 13.03545,
+          "lon": 80.2657
+        },
+        {
+          "id": "chennai:f7d2c3b2b2|d2065f2aff",
+          "from_stop": "Lone Square",
+          "to_stop": "Flower Bazzar",
+          "speed_now": 4.8,
+          "speed_typical": 6.3,
+          "congestion": 0.76,
+          "buses_hr": 25,
+          "lat": 13.08831,
+          "lon": 80.28247
+        },
+        {
+          "id": "chennai:08b1870c66|CHNS01157",
+          "from_stop": "Pondy Bazaar",
+          "to_stop": "North Ushman Road Bharathi Nagar",
+          "speed_now": 14.6,
+          "speed_typical": 23.8,
+          "congestion": 0.75,
+          "buses_hr": 9,
+          "lat": 13.03535,
+          "lon": 80.23921
+        },
+        {
+          "id": "chennai:a9deb3deb0|6168dbb690",
+          "from_stop": "Tholkappiar Park",
+          "to_stop": "Mylapore Tank",
+          "speed_now": 12.1,
+          "speed_typical": 17.7,
+          "congestion": 0.75,
+          "buses_hr": 3,
+          "lat": 13.03149,
+          "lon": 80.26694
+        },
+        {
+          "id": "chennai:5335f97fac|mtc11135",
+          "from_stop": "Kannigapuram Ramalinga Temple",
+          "to_stop": "Earikarai",
+          "speed_now": 8.9,
+          "speed_typical": 22.7,
+          "congestion": 0.73,
+          "buses_hr": 3,
+          "lat": 13.11342,
+          "lon": 80.26368
+        },
+        {
+          "id": "chennai:stn_57f90e67ef|ceef933916",
+          "from_stop": "S.R.P. Tools",
+          "to_stop": "Thiruvanmiyur Jayanthi Theatre",
+          "speed_now": 5.1,
+          "speed_typical": 13.9,
+          "congestion": 0.71,
+          "buses_hr": 7,
+          "lat": 12.98233,
+          "lon": 80.25261
+        },
+        {
+          "id": "chennai:8d996a1c07|f7d2c3b2b2",
+          "from_stop": "Minerva",
+          "to_stop": "Lone Square",
+          "speed_now": 6.4,
+          "speed_typical": 8.6,
+          "congestion": 0.69,
+          "buses_hr": 15,
+          "lat": 13.09108,
+          "lon": 80.28572
+        },
+        {
+          "id": "chennai:5dd2346e80|c9fb0caa56",
+          "from_stop": "K.K. Nagar E.S.I. Hospital",
+          "to_stop": "K.K. Nagar",
+          "speed_now": 13.7,
+          "speed_typical": 25.8,
+          "congestion": 0.69,
+          "buses_hr": 3,
+          "lat": 13.03577,
+          "lon": 80.20548
+        },
+        {
+          "id": "chennai:50b5d0dc2d|a53aeb178c",
+          "from_stop": "Katchipedu Kangai Amman Temple",
+          "to_stop": "Vallakottai Koot Road",
+          "speed_now": 17.9,
+          "speed_typical": 49.4,
+          "congestion": 0.66,
+          "buses_hr": 3,
+          "lat": 12.95485,
+          "lon": 79.93514
+        },
+        {
+          "id": "chennai:2583bdb514|8590196f1a",
+          "from_stop": "Valasaravakkam Sri Devi Nagar",
+          "to_stop": "Valasaravakkam Gangai Amman Temple",
+          "speed_now": 6.5,
+          "speed_typical": 18.2,
+          "congestion": 0.65,
+          "buses_hr": 4,
+          "lat": 13.04868,
+          "lon": 80.17754
+        },
+        {
+          "id": "chennai:7598d92449|d2065f2aff",
+          "from_stop": "Broadway",
+          "to_stop": "Flower Bazzar",
+          "speed_now": 7.5,
+          "speed_typical": 12.6,
+          "congestion": 0.65,
+          "buses_hr": 5,
+          "lat": 13.08819,
+          "lon": 80.28192
+        },
+        {
+          "id": "chennai:stn_04324b913f|a7c0854a13",
+          "from_stop": "M.G.R. Central R.S.",
+          "to_stop": "Payaigada Evening Bazzar Road",
+          "speed_now": 6.0,
+          "speed_typical": 11.6,
+          "congestion": 0.65,
+          "buses_hr": 11,
+          "lat": 13.08344,
+          "lon": 80.27812
+        },
+        {
+          "id": "chennai:a7c0854a13|a234fff133",
+          "from_stop": "Payaigada Evening Bazzar Road",
+          "to_stop": "Broadway Flower Bazzar",
+          "speed_now": 6.9,
+          "speed_typical": 6.2,
+          "congestion": 0.65,
+          "buses_hr": 17,
+          "lat": 13.08605,
+          "lon": 80.28084
+        },
+        {
+          "id": "chennai:fd60a2e81e|stn_8a0085aa08",
+          "from_stop": "Ekkatuthangal Military Hospital",
+          "to_stop": "Gangai Amman Temple",
+          "speed_now": 8.1,
+          "speed_typical": 15.9,
+          "congestion": 0.64,
+          "buses_hr": 3,
+          "lat": 13.02416,
+          "lon": 80.20669
+        },
+        {
+          "id": "chennai:mtc64|stn_d96d8c7b8f",
+          "from_stop": "LIC - GP Road",
+          "to_stop": "Express Avenue",
+          "speed_now": 9.4,
+          "speed_typical": 10.8,
+          "congestion": 0.63,
+          "buses_hr": 36,
+          "lat": 13.06126,
+          "lon": 80.26532
+        },
+        {
+          "id": "chennai:7b6845c663|73fe3efa2d",
+          "from_stop": "Velachery Erikarai",
+          "to_stop": "Guru Nanak College",
+          "speed_now": 11.2,
+          "speed_typical": 12.9,
+          "congestion": 0.63,
+          "buses_hr": 8,
+          "lat": 12.98911,
+          "lon": 80.2186
         }
       ]
     }
