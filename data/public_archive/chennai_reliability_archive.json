@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-27T10:36:49Z",
+  "updated_utc": "2026-12-27T18:10:52Z",
   "summary": {
-    "snapshot_count": 36,
+    "snapshot_count": 37,
     "days_covered": 20,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-27 16:06 IST",
-    "avg_city_median_kmph": 24.3,
+    "last_ist": "2026-12-27 23:40 IST",
+    "avg_city_median_kmph": 24.4,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 18.9,
     "weekday_median_kmph": 25.1,
-    "weekend_median_kmph": 23.0,
-    "recurring_bottlenecks_count": 103,
+    "weekend_median_kmph": 23.1,
+    "recurring_bottlenecks_count": 104,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -189,11 +189,11 @@
       {
         "date": "2026-12-27",
         "is_weekend": true,
-        "snapshots": 1,
-        "median_kmph": 22.0,
+        "snapshots": 2,
+        "median_kmph": 23.7,
         "am_kmph": null,
         "pm_kmph": 22.0,
-        "avg_buses": 2173
+        "avg_buses": 1299
       }
     ],
     "chronic_bottlenecks": [
@@ -211,11 +211,11 @@
       {
         "id": "chennai:4426a0fbed|stn_42ab325574",
         "from_stop": "Maduravoyal Market",
-        "to_stop": "Vanagaram",
-        "appearances": 6,
-        "avg_speed_kmph": 5.8,
-        "avg_typical_kmph": 8.6,
-        "avg_slowdown_pct": 73,
+        "to_stop": "Maduravoyal Erikarai",
+        "appearances": 7,
+        "avg_speed_kmph": 6.1,
+        "avg_typical_kmph": 8.7,
+        "avg_slowdown_pct": 72,
         "lat": 13.06133,
         "lon": 80.16495
       },
@@ -8344,6 +8344,240 @@
           "buses_hr": 33,
           "lat": 12.96983,
           "lon": 80.14602
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-27T18:00Z",
+      "captured_utc": "2026-12-27T18:10:52Z",
+      "captured_ist": "2026-12-27 23:40 IST",
+      "ist_date": "2026-12-27",
+      "ist_hour": 23,
+      "peak_period": "late_eve",
+      "city_median_kmph": 25.4,
+      "live_buses_total": 425,
+      "live_buses_on_route": 93,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:5dfd02994f|815e949573",
+          "from_stop": "Jayanthi Theatre",
+          "to_stop": "Tidel Park",
+          "speed_now": 3.0,
+          "speed_typical": null,
+          "congestion": 0.89,
+          "buses_hr": 3,
+          "lat": 12.98784,
+          "lon": 80.25168
+        },
+        {
+          "id": "chennai:ceef933916|mtc5440",
+          "from_stop": "Jayanthi Theatre",
+          "to_stop": "Mahatma Gandhi Road",
+          "speed_now": 3.3,
+          "speed_typical": null,
+          "congestion": 0.88,
+          "buses_hr": 3,
+          "lat": 12.99314,
+          "lon": 80.25602
+        },
+        {
+          "id": "chennai:b90974e91b|73105b80d8",
+          "from_stop": "Puthuchathiram",
+          "to_stop": "Adyar Signal (malar Hospital)",
+          "speed_now": 5.3,
+          "speed_typical": 8.0,
+          "congestion": 0.8,
+          "buses_hr": 5,
+          "lat": 13.00765,
+          "lon": 80.2593
+        },
+        {
+          "id": "chennai:stn_3a226e9ee2|cf5633658d",
+          "from_stop": "Taylors Road",
+          "to_stop": "KMC Hospital",
+          "speed_now": 6.3,
+          "speed_typical": 26.4,
+          "congestion": 0.78,
+          "buses_hr": 5,
+          "lat": 13.07737,
+          "lon": 80.24061
+        },
+        {
+          "id": "chennai:stn_3a226e9ee2|495e95560c",
+          "from_stop": "Taylors Road",
+          "to_stop": "Chetpet",
+          "speed_now": 6.5,
+          "speed_typical": null,
+          "congestion": 0.77,
+          "buses_hr": 7,
+          "lat": 13.07604,
+          "lon": 80.24052
+        },
+        {
+          "id": "chennai:795be15d89|56a315fa84",
+          "from_stop": "Spensor Plaza TVS",
+          "to_stop": "Anand Theatre",
+          "speed_now": 6.5,
+          "speed_typical": 22.8,
+          "congestion": 0.75,
+          "buses_hr": 6,
+          "lat": 13.0577,
+          "lon": 80.25778
+        },
+        {
+          "id": "chennai:3040f4886c|773756ec8e",
+          "from_stop": "S K Nagar",
+          "to_stop": "George Tower Chennai Collector Office",
+          "speed_now": 7.8,
+          "speed_typical": 22.9,
+          "congestion": 0.68,
+          "buses_hr": 3,
+          "lat": 13.09625,
+          "lon": 80.29288
+        },
+        {
+          "id": "chennai:4426a0fbed|stn_42ab325574",
+          "from_stop": "Maduravoyal Market",
+          "to_stop": "Maduravoyal Erikarai",
+          "speed_now": 7.4,
+          "speed_typical": 9.1,
+          "congestion": 0.66,
+          "buses_hr": 8,
+          "lat": 13.06138,
+          "lon": 80.1651
+        },
+        {
+          "id": "chennai:b5df0194a8|811696cc09",
+          "from_stop": "Collector Nagar T S Krishna Nagar",
+          "to_stop": "Golden Flats",
+          "speed_now": 8.6,
+          "speed_typical": 22.2,
+          "congestion": 0.65,
+          "buses_hr": 5,
+          "lat": 13.08808,
+          "lon": 80.18161
+        },
+        {
+          "id": "chennai:4c4d9e4da7|c7551f9b42",
+          "from_stop": "Tambaram Sanatorium B.T.",
+          "to_stop": "Tambaram West Bus Stand",
+          "speed_now": 9.3,
+          "speed_typical": 17.0,
+          "congestion": 0.63,
+          "buses_hr": 7,
+          "lat": 12.93034,
+          "lon": 80.12159
+        },
+        {
+          "id": "chennai:08cacd6e22|57a1680ce5",
+          "from_stop": "Govt. Estate Metro",
+          "to_stop": "Mount Road Shanthi Theatre",
+          "speed_now": 8.0,
+          "speed_typical": 21.2,
+          "congestion": 0.63,
+          "buses_hr": 6,
+          "lat": 13.06866,
+          "lon": 80.27202
+        },
+        {
+          "id": "chennai:3eccc4e891|662c8f9ac0",
+          "from_stop": "Park Station",
+          "to_stop": "High Court",
+          "speed_now": 16.6,
+          "speed_typical": 49.8,
+          "congestion": 0.62,
+          "buses_hr": 3,
+          "lat": 13.08208,
+          "lon": 80.278
+        },
+        {
+          "id": "chennai:stn_aa62d90f5a|5f079a5308",
+          "from_stop": "D1 Police Station",
+          "to_stop": "D1 Police Station / Dams Road",
+          "speed_now": 9.6,
+          "speed_typical": null,
+          "congestion": 0.6,
+          "buses_hr": 3,
+          "lat": 13.06682,
+          "lon": 80.26981
+        },
+        {
+          "id": "chennai:f8562d276b|CHNS02046",
+          "from_stop": "Neyveli House",
+          "to_stop": "Sangam Theatre",
+          "speed_now": 12.5,
+          "speed_typical": 25.0,
+          "congestion": 0.6,
+          "buses_hr": 3,
+          "lat": 13.07825,
+          "lon": 80.24713
+        },
+        {
+          "id": "chennai:73105b80d8|2df139755e",
+          "from_stop": "Adyar Signal (malar Hospital)",
+          "to_stop": "Adyar Telephone Exchange",
+          "speed_now": 12.1,
+          "speed_typical": 27.9,
+          "congestion": 0.59,
+          "buses_hr": 6,
+          "lat": 13.00465,
+          "lon": 80.25718
+        },
+        {
+          "id": "chennai:stn_6083c8f1d1|stn_2a446070b0",
+          "from_stop": "Anna Nagar C.P.W.D. Quarters",
+          "to_stop": "Thirumangalam EB Office",
+          "speed_now": 10.2,
+          "speed_typical": 23.5,
+          "congestion": 0.58,
+          "buses_hr": 3,
+          "lat": 13.084,
+          "lon": 80.19844
+        },
+        {
+          "id": "chennai:2489b11ddc|stn_da61d978e1",
+          "from_stop": "Anna Nagar West B.T.",
+          "to_stop": "Kovarthanagiri",
+          "speed_now": 11.2,
+          "speed_typical": 16.8,
+          "congestion": 0.56,
+          "buses_hr": 6,
+          "lat": 13.09787,
+          "lon": 80.19825
+        },
+        {
+          "id": "chennai:5ed1f81005|b5fe6c7083",
+          "from_stop": "Ega Theatre",
+          "to_stop": "Motcham Theatre",
+          "speed_now": 9.7,
+          "speed_typical": null,
+          "congestion": 0.56,
+          "buses_hr": 3,
+          "lat": 13.07931,
+          "lon": 80.24497
+        },
+        {
+          "id": "chennai:25de7b8fdb|2b4e463b80",
+          "from_stop": "Ashok Nagar Metro R.S.",
+          "to_stop": "K.K. Nagar E.S.I. Hospital",
+          "speed_now": 10.6,
+          "speed_typical": 22.2,
+          "congestion": 0.54,
+          "buses_hr": 3,
+          "lat": 13.03227,
+          "lon": 80.20962
+        },
+        {
+          "id": "chennai:stn_cf5633658d|3a226e9ee2",
+          "from_stop": "KMC Hospital",
+          "to_stop": "Taylors Road",
+          "speed_now": 13.6,
+          "speed_typical": 15.8,
+          "congestion": 0.52,
+          "buses_hr": 5,
+          "lat": 13.07707,
+          "lon": 80.23988
         }
       ]
     }
