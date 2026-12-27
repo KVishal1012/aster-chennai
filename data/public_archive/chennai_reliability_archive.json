@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-26T17:47:13Z",
+  "updated_utc": "2026-12-27T10:36:49Z",
   "summary": {
-    "snapshot_count": 35,
-    "days_covered": 19,
+    "snapshot_count": 36,
+    "days_covered": 20,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-26 23:17 IST",
-    "avg_city_median_kmph": 24.4,
+    "last_ist": "2026-12-27 16:06 IST",
+    "avg_city_median_kmph": 24.3,
     "am_peak_median_kmph": 21.3,
-    "pm_peak_median_kmph": 18.6,
+    "pm_peak_median_kmph": 18.9,
     "weekday_median_kmph": 25.1,
     "weekend_median_kmph": 23.0,
-    "recurring_bottlenecks_count": 100,
+    "recurring_bottlenecks_count": 103,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -185,6 +185,15 @@
         "am_kmph": null,
         "pm_kmph": null,
         "avg_buses": 1204
+      },
+      {
+        "date": "2026-12-27",
+        "is_weekend": true,
+        "snapshots": 1,
+        "median_kmph": 22.0,
+        "am_kmph": null,
+        "pm_kmph": 22.0,
+        "avg_buses": 2173
       }
     ],
     "chronic_bottlenecks": [
@@ -8101,6 +8110,240 @@
           "buses_hr": 23,
           "lat": 13.03707,
           "lon": 80.24655
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-27T10:30Z",
+      "captured_utc": "2026-12-27T10:36:49Z",
+      "captured_ist": "2026-12-27 16:06 IST",
+      "ist_date": "2026-12-27",
+      "ist_hour": 16,
+      "peak_period": "pm_peak",
+      "city_median_kmph": 22.0,
+      "live_buses_total": 2173,
+      "live_buses_on_route": 1582,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:stn_b19ef8cb7c|548cd39f0e",
+          "from_stop": "Thiruvotriyur Cemetery Road",
+          "to_stop": "Old Washermanpet R.S.R.M. Hospital",
+          "speed_now": 5.6,
+          "speed_typical": 14.5,
+          "congestion": 0.78,
+          "buses_hr": 4,
+          "lat": 13.10981,
+          "lon": 80.28385
+        },
+        {
+          "id": "chennai:stn_51e65d5de6|10e7a97ee5",
+          "from_stop": "Kottivakkam",
+          "to_stop": "Thiruvalluvar Nagar RTO",
+          "speed_now": 6.4,
+          "speed_typical": 19.4,
+          "congestion": 0.75,
+          "buses_hr": 29,
+          "lat": 12.97259,
+          "lon": 80.25806
+        },
+        {
+          "id": "chennai:stn_b4f5a1b5e2|stn_5073b245c0",
+          "from_stop": "Periyar Nagar Agaram",
+          "to_stop": "Peravallur",
+          "speed_now": 5.3,
+          "speed_typical": 16.5,
+          "congestion": 0.74,
+          "buses_hr": 7,
+          "lat": 13.11481,
+          "lon": 80.23146
+        },
+        {
+          "id": "chennai:500c72d249|stn_faae6b847e",
+          "from_stop": "Vandalur Gate",
+          "to_stop": "Vandalur Zoo",
+          "speed_now": 10.8,
+          "speed_typical": 33.9,
+          "congestion": 0.69,
+          "buses_hr": 3,
+          "lat": 12.88449,
+          "lon": 80.08231
+        },
+        {
+          "id": "chennai:08b1870c66|CHNS01157",
+          "from_stop": "Pondy Bazaar",
+          "to_stop": "North Ushman Road Bharathi Nagar",
+          "speed_now": 18.6,
+          "speed_typical": 27.2,
+          "congestion": 0.66,
+          "buses_hr": 4,
+          "lat": 13.03535,
+          "lon": 80.23921
+        },
+        {
+          "id": "chennai:10e7a97ee5|2ebb9f60ec",
+          "from_stop": "Thiruvalluvar Nagar RTO",
+          "to_stop": "Thiruvanmiyur Depot",
+          "speed_now": 6.2,
+          "speed_typical": 13.4,
+          "congestion": 0.65,
+          "buses_hr": 39,
+          "lat": 12.98391,
+          "lon": 80.25942
+        },
+        {
+          "id": "chennai:9337044018|mtc5561",
+          "from_stop": "Pondicherry Guest House",
+          "to_stop": "K.K. Nagar West",
+          "speed_now": 8.5,
+          "speed_typical": 19.4,
+          "congestion": 0.65,
+          "buses_hr": 3,
+          "lat": 13.04419,
+          "lon": 80.19369
+        },
+        {
+          "id": "chennai:2edd92e9c7|744cbf1de3",
+          "from_stop": "Gemini P H",
+          "to_stop": "Thousand Light",
+          "speed_now": 9.9,
+          "speed_typical": 10.9,
+          "congestion": 0.65,
+          "buses_hr": 3,
+          "lat": 13.05345,
+          "lon": 80.25233
+        },
+        {
+          "id": "chennai:3d202456b5|5d6fa1a3ca",
+          "from_stop": "Vandalur Gate",
+          "to_stop": "Stop",
+          "speed_now": 12.2,
+          "speed_typical": 21.4,
+          "congestion": 0.64,
+          "buses_hr": 16,
+          "lat": 12.88415,
+          "lon": 80.0823
+        },
+        {
+          "id": "chennai:stn_ddb2878e53|6cbf198b3a",
+          "from_stop": "Park Town Nurse Quarters",
+          "to_stop": "M.G.R. Central",
+          "speed_now": 7.7,
+          "speed_typical": 11.6,
+          "congestion": 0.63,
+          "buses_hr": 3,
+          "lat": 13.08214,
+          "lon": 80.27871
+        },
+        {
+          "id": "chennai:9c70122790|23efb80781",
+          "from_stop": "Thambuchetty Street",
+          "to_stop": "Stop",
+          "speed_now": 9.9,
+          "speed_typical": 20.9,
+          "congestion": 0.62,
+          "buses_hr": 12,
+          "lat": 13.10637,
+          "lon": 80.2912
+        },
+        {
+          "id": "chennai:f98015bc12|9545d8af39",
+          "from_stop": "Wavin",
+          "to_stop": "Ambattur IT Park",
+          "speed_now": 9.6,
+          "speed_typical": 16.8,
+          "congestion": 0.62,
+          "buses_hr": 8,
+          "lat": 13.08865,
+          "lon": 80.1695
+        },
+        {
+          "id": "chennai:bcfa006d19|mtc7458",
+          "from_stop": "Arul Nagar Madhavaram Milk Colony",
+          "to_stop": "Veterinary College",
+          "speed_now": 16.0,
+          "speed_typical": null,
+          "congestion": 0.62,
+          "buses_hr": 3,
+          "lat": 13.15255,
+          "lon": 80.24283
+        },
+        {
+          "id": "chennai:c8cc8b4dff|stn_c56290d3ac",
+          "from_stop": "Muthamil Nagar Pallavaram",
+          "to_stop": "Pallavaram Aadu Thotti",
+          "speed_now": 7.5,
+          "speed_typical": 10.8,
+          "congestion": 0.61,
+          "buses_hr": 33,
+          "lat": 12.97085,
+          "lon": 80.14434
+        },
+        {
+          "id": "chennai:2e1022c7fb|176be60f7e",
+          "from_stop": "Ezhil Nagar Pratyangira Temple",
+          "to_stop": "Stop",
+          "speed_now": 13.0,
+          "speed_typical": 28.0,
+          "congestion": 0.6,
+          "buses_hr": 3,
+          "lat": 12.89653,
+          "lon": 80.22758
+        },
+        {
+          "id": "chennai:45fbbae9f1|2d843618be",
+          "from_stop": "Paranur",
+          "to_stop": "Paranur Toll Plaza",
+          "speed_now": 16.1,
+          "speed_typical": 34.7,
+          "congestion": 0.6,
+          "buses_hr": 32,
+          "lat": 12.73223,
+          "lon": 79.98308
+        },
+        {
+          "id": "chennai:3d202456b5|stn_faae6b847e",
+          "from_stop": "Vandalur Gate",
+          "to_stop": "Vandalur Zoo",
+          "speed_now": 16.3,
+          "speed_typical": 22.6,
+          "congestion": 0.59,
+          "buses_hr": 143,
+          "lat": 12.88434,
+          "lon": 80.08233
+        },
+        {
+          "id": "chennai:96d6772f35|9b51a079b6",
+          "from_stop": "CIT Nagar",
+          "to_stop": "Saidapet Metro",
+          "speed_now": 13.6,
+          "speed_typical": 15.9,
+          "congestion": 0.58,
+          "buses_hr": 3,
+          "lat": 13.02703,
+          "lon": 80.2329
+        },
+        {
+          "id": "chennai:stn_d1f1a1f2eb|4426a0fbed",
+          "from_stop": "Maduravoyal Post Office",
+          "to_stop": "Maduravoyal Market",
+          "speed_now": 10.4,
+          "speed_typical": 10.4,
+          "congestion": 0.57,
+          "buses_hr": 49,
+          "lat": 13.06411,
+          "lon": 80.16897
+        },
+        {
+          "id": "chennai:b4401b16f0|33985c8cd9",
+          "from_stop": "Pallavaram Market",
+          "to_stop": "Pallavaram Aadu Thotti",
+          "speed_now": 8.0,
+          "speed_typical": 11.2,
+          "congestion": 0.57,
+          "buses_hr": 33,
+          "lat": 12.96983,
+          "lon": 80.14602
         }
       ]
     }
