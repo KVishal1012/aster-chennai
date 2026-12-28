@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-28T12:04:54Z",
+  "updated_utc": "2026-12-28T22:50:51Z",
   "summary": {
-    "snapshot_count": 38,
-    "days_covered": 21,
+    "snapshot_count": 39,
+    "days_covered": 22,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-28 17:34 IST",
-    "avg_city_median_kmph": 24.2,
+    "last_ist": "2026-12-29 04:20 IST",
+    "avg_city_median_kmph": 24.3,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 18.8,
-    "weekday_median_kmph": 24.8,
+    "weekday_median_kmph": 25.0,
     "weekend_median_kmph": 23.1,
-    "recurring_bottlenecks_count": 109,
+    "recurring_bottlenecks_count": 110,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -203,6 +203,15 @@
         "am_kmph": null,
         "pm_kmph": 17.8,
         "avg_buses": 2623
+      },
+      {
+        "date": "2026-12-29",
+        "is_weekend": false,
+        "snapshots": 1,
+        "median_kmph": 29.6,
+        "am_kmph": null,
+        "pm_kmph": null,
+        "avg_buses": 148
       }
     ],
     "chronic_bottlenecks": [
@@ -8821,6 +8830,130 @@
           "buses_hr": 25,
           "lat": 13.08167,
           "lon": 80.27442
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-28T22:45Z",
+      "captured_utc": "2026-12-28T22:50:51Z",
+      "captured_ist": "2026-12-29 04:20 IST",
+      "ist_date": "2026-12-29",
+      "ist_hour": 4,
+      "peak_period": "off_peak",
+      "city_median_kmph": 29.6,
+      "live_buses_total": 148,
+      "live_buses_on_route": 76,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:214c7e589a|19f4e8f7c7",
+          "from_stop": "Guindy M K N Salai",
+          "to_stop": "Guindy Cipet",
+          "speed_now": 23.2,
+          "speed_typical": 23.2,
+          "congestion": 0.19,
+          "buses_hr": 5,
+          "lat": 13.00657,
+          "lon": 80.20291
+        },
+        {
+          "id": "chennai:0e60c530e2|2403ba85a8",
+          "from_stop": "Guru Nanak College",
+          "to_stop": "Velachery Check Post",
+          "speed_now": 25.1,
+          "speed_typical": 24.5,
+          "congestion": 0.12,
+          "buses_hr": 4,
+          "lat": 12.99597,
+          "lon": 80.21654
+        },
+        {
+          "id": "chennai:2403ba85a8|214c7e589a",
+          "from_stop": "Velachery Check Post",
+          "to_stop": "Guindy M K N Salai",
+          "speed_now": 23.5,
+          "speed_typical": 23.9,
+          "congestion": 0.03,
+          "buses_hr": 6,
+          "lat": 13.00372,
+          "lon": 80.21132
+        },
+        {
+          "id": "chennai:prm_ac6ce1f281|stn_64cf282211",
+          "from_stop": "Irumbuliyur",
+          "to_stop": "Perungalatgur Lake View Stop",
+          "speed_now": 39.7,
+          "speed_typical": 41.5,
+          "congestion": 0.02,
+          "buses_hr": 3,
+          "lat": 12.91118,
+          "lon": 80.10147
+        },
+        {
+          "id": "chennai:f4e058fc1e|e412171284",
+          "from_stop": "Dasamahan",
+          "to_stop": "Perambur R.S.",
+          "speed_now": 19.0,
+          "speed_typical": 19.0,
+          "congestion": 0.0,
+          "buses_hr": 8,
+          "lat": 13.10645,
+          "lon": 80.24199
+        },
+        {
+          "id": "chennai:d1562e0815|aa55a0f06a",
+          "from_stop": "Selaiyur",
+          "to_stop": "Christ King Convent",
+          "speed_now": 33.4,
+          "speed_typical": null,
+          "congestion": 0.0,
+          "buses_hr": 3,
+          "lat": 12.92272,
+          "lon": 80.13106
+        },
+        {
+          "id": "chennai:3d202456b5|stn_faae6b847e",
+          "from_stop": "Vandalur Gate",
+          "to_stop": "Vandalur Zoo",
+          "speed_now": 49.7,
+          "speed_typical": 41.6,
+          "congestion": 0.0,
+          "buses_hr": 3,
+          "lat": 12.88486,
+          "lon": 80.08246
+        },
+        {
+          "id": "chennai:prm_54235c6368|dbf31a8f6a",
+          "from_stop": "Ashok Pillar",
+          "to_stop": "Vadapalani",
+          "speed_now": 39.4,
+          "speed_typical": 30.9,
+          "congestion": 0.0,
+          "buses_hr": 3,
+          "lat": 13.0377,
+          "lon": 80.21226
+        },
+        {
+          "id": "chennai:19f4e8f7c7|317e2084f7",
+          "from_stop": "Guindy Cipet",
+          "to_stop": "Kalaimagal Nagar",
+          "speed_now": 35.8,
+          "speed_typical": 35.8,
+          "congestion": 0.0,
+          "buses_hr": 3,
+          "lat": 13.01971,
+          "lon": 80.20628
+        },
+        {
+          "id": "chennai:f4a7a3dce6|prm_54235c6368",
+          "from_stop": "Jaffarkhanpet",
+          "to_stop": "Ashok Pillar",
+          "speed_now": 41.8,
+          "speed_typical": 35.2,
+          "congestion": 0.0,
+          "buses_hr": 3,
+          "lat": 13.03516,
+          "lon": 80.20967
         }
       ]
     }
