@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-27T18:10:52Z",
+  "updated_utc": "2026-12-28T12:04:54Z",
   "summary": {
-    "snapshot_count": 37,
-    "days_covered": 20,
+    "snapshot_count": 38,
+    "days_covered": 21,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-27 23:40 IST",
-    "avg_city_median_kmph": 24.4,
+    "last_ist": "2026-12-28 17:34 IST",
+    "avg_city_median_kmph": 24.2,
     "am_peak_median_kmph": 21.3,
-    "pm_peak_median_kmph": 18.9,
-    "weekday_median_kmph": 25.1,
+    "pm_peak_median_kmph": 18.8,
+    "weekday_median_kmph": 24.8,
     "weekend_median_kmph": 23.1,
-    "recurring_bottlenecks_count": 104,
+    "recurring_bottlenecks_count": 109,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -194,6 +194,15 @@
         "am_kmph": null,
         "pm_kmph": 22.0,
         "avg_buses": 1299
+      },
+      {
+        "date": "2026-12-28",
+        "is_weekend": false,
+        "snapshots": 1,
+        "median_kmph": 17.8,
+        "am_kmph": null,
+        "pm_kmph": 17.8,
+        "avg_buses": 2623
       }
     ],
     "chronic_bottlenecks": [
@@ -253,6 +262,17 @@
         "lon": 80.2657
       },
       {
+        "id": "chennai:3eccc4e891|stn_5b910eea00",
+        "from_stop": "Park Station",
+        "to_stop": "High Court",
+        "appearances": 5,
+        "avg_speed_kmph": 7.4,
+        "avg_typical_kmph": 9.1,
+        "avg_slowdown_pct": 74,
+        "lat": 13.08503,
+        "lon": 80.28365
+      },
+      {
         "id": "chennai:f70baa891c|2489b11ddc",
         "from_stop": "Thirumangalam",
         "to_stop": "Anna Nagar West",
@@ -297,15 +317,15 @@
         "lon": 80.28084
       },
       {
-        "id": "chennai:3eccc4e891|stn_5b910eea00",
-        "from_stop": "Park Station",
-        "to_stop": "High Court",
+        "id": "chennai:0a8301409a|a5c098dd6d",
+        "from_stop": "Clive Battery",
+        "to_stop": "S K Nagar",
         "appearances": 4,
-        "avg_speed_kmph": 7.8,
-        "avg_typical_kmph": 9.2,
-        "avg_slowdown_pct": 74,
-        "lat": 13.08503,
-        "lon": 80.28365
+        "avg_speed_kmph": 8.3,
+        "avg_typical_kmph": 10.3,
+        "avg_slowdown_pct": 70,
+        "lat": 13.0943,
+        "lon": 80.29232
       },
       {
         "id": "chennai:d1f1a1f2eb|4426a0fbed",
@@ -350,17 +370,6 @@
         "avg_slowdown_pct": 83,
         "lat": 12.94281,
         "lon": 79.9197
-      },
-      {
-        "id": "chennai:CHNS06227|10afdd1338",
-        "from_stop": "Padma Nagar",
-        "to_stop": "Retteri Junction",
-        "appearances": 3,
-        "avg_speed_kmph": 3.9,
-        "avg_typical_kmph": 10.2,
-        "avg_slowdown_pct": 78,
-        "lat": 13.1294,
-        "lon": 80.21485
       }
     ]
   },
@@ -8578,6 +8587,240 @@
           "buses_hr": 5,
           "lat": 13.07707,
           "lon": 80.23988
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-28T12:00Z",
+      "captured_utc": "2026-12-28T12:04:54Z",
+      "captured_ist": "2026-12-28 17:34 IST",
+      "ist_date": "2026-12-28",
+      "ist_hour": 17,
+      "peak_period": "pm_peak",
+      "city_median_kmph": 17.8,
+      "live_buses_total": 2623,
+      "live_buses_on_route": 2003,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:stn_25900ac3cb|30b80552fe",
+          "from_stop": "Petro Araldit",
+          "to_stop": "MFL",
+          "speed_now": 3.1,
+          "speed_typical": 28.0,
+          "congestion": 0.92,
+          "buses_hr": 9,
+          "lat": 13.17788,
+          "lon": 80.27014
+        },
+        {
+          "id": "chennai:mtc7587|stn_25900ac3cb",
+          "from_stop": "TPL",
+          "to_stop": "Petro Araldit",
+          "speed_now": 3.5,
+          "speed_typical": 36.5,
+          "congestion": 0.92,
+          "buses_hr": 4,
+          "lat": 13.17668,
+          "lon": 80.27754
+        },
+        {
+          "id": "chennai:stn_289dd45386|mtc7587",
+          "from_stop": "Sathangadu Police Station",
+          "to_stop": "TPL",
+          "speed_now": 4.2,
+          "speed_typical": 35.1,
+          "congestion": 0.9,
+          "buses_hr": 9,
+          "lat": 13.17535,
+          "lon": 80.28548
+        },
+        {
+          "id": "chennai:0d4232dac0|6a606f0971",
+          "from_stop": "Triplicane N.K.T. Girls High School",
+          "to_stop": "Ice House Police Station",
+          "speed_now": 2.1,
+          "speed_typical": 7.0,
+          "congestion": 0.85,
+          "buses_hr": 3,
+          "lat": 13.05236,
+          "lon": 80.27509
+        },
+        {
+          "id": "chennai:3d202456b5|5d6fa1a3ca",
+          "from_stop": "Vandalur Gate",
+          "to_stop": "Vandalur Zoo",
+          "speed_now": 7.2,
+          "speed_typical": 13.8,
+          "congestion": 0.79,
+          "buses_hr": 17,
+          "lat": 12.88415,
+          "lon": 80.0823
+        },
+        {
+          "id": "chennai:2c0bc5e992|96d6772f35",
+          "from_stop": "Thyagaraya Nagar",
+          "to_stop": "CIT Nagar",
+          "speed_now": 4.9,
+          "speed_typical": 15.9,
+          "congestion": 0.79,
+          "buses_hr": 4,
+          "lat": 13.03508,
+          "lon": 80.23038
+        },
+        {
+          "id": "chennai:mtc149|1e9068d95b",
+          "from_stop": "YMCA H.S.S.",
+          "to_stop": "Saidapet Veterinary Hospital",
+          "speed_now": 6.6,
+          "speed_typical": 16.9,
+          "congestion": 0.77,
+          "buses_hr": 45,
+          "lat": 13.0263,
+          "lon": 80.23264
+        },
+        {
+          "id": "chennai:8e956c8e72|3eccc4e891",
+          "from_stop": "Egmore Hotel Everest",
+          "to_stop": "Park Station",
+          "speed_now": 5.0,
+          "speed_typical": 12.7,
+          "congestion": 0.77,
+          "buses_hr": 70,
+          "lat": 13.08158,
+          "lon": 80.27375
+        },
+        {
+          "id": "chennai:d8c5cf2390|mtc149",
+          "from_stop": "Nandanam Metro",
+          "to_stop": "YMCA H.S.S.",
+          "speed_now": 6.4,
+          "speed_typical": 21.1,
+          "congestion": 0.76,
+          "buses_hr": 20,
+          "lat": 13.03085,
+          "lon": 80.23952
+        },
+        {
+          "id": "chennai:7a6930a1fd|mtc9769",
+          "from_stop": "Thirumangalam",
+          "to_stop": "Thirumangalam EB Office",
+          "speed_now": 7.9,
+          "speed_typical": 24.3,
+          "congestion": 0.75,
+          "buses_hr": 9,
+          "lat": 13.08699,
+          "lon": 80.19871
+        },
+        {
+          "id": "chennai:stn_6083c8f1d1|8a388e47b1",
+          "from_stop": "Anna Nagar C.P.W.D. Quarters",
+          "to_stop": "Koyambedu School",
+          "speed_now": 6.7,
+          "speed_typical": 21.1,
+          "congestion": 0.75,
+          "buses_hr": 115,
+          "lat": 13.07537,
+          "lon": 80.19934
+        },
+        {
+          "id": "chennai:0a8301409a|a5c098dd6d",
+          "from_stop": "Clive Battery",
+          "to_stop": "S K Nagar",
+          "speed_now": 6.9,
+          "speed_typical": 6.6,
+          "congestion": 0.75,
+          "buses_hr": 115,
+          "lat": 13.09443,
+          "lon": 80.29236
+        },
+        {
+          "id": "chennai:2cf530ef2f|7aa4a3454f",
+          "from_stop": "Vaikadu",
+          "to_stop": "MFL",
+          "speed_now": 8.9,
+          "speed_typical": 27.8,
+          "congestion": 0.75,
+          "buses_hr": 21,
+          "lat": 13.18065,
+          "lon": 80.27005
+        },
+        {
+          "id": "chennai:96d6772f35|9b51a079b6",
+          "from_stop": "CIT Nagar",
+          "to_stop": "Saidapet Metro",
+          "speed_now": 7.4,
+          "speed_typical": 16.1,
+          "congestion": 0.75,
+          "buses_hr": 27,
+          "lat": 13.02703,
+          "lon": 80.2329
+        },
+        {
+          "id": "chennai:3eccc4e891|stn_5b910eea00",
+          "from_stop": "Park Station",
+          "to_stop": "High Court",
+          "speed_now": 5.8,
+          "speed_typical": 8.9,
+          "congestion": 0.74,
+          "buses_hr": 12,
+          "lat": 13.08447,
+          "lon": 80.28305
+        },
+        {
+          "id": "chennai:f7d2a4a3f3|db6fa0fa33",
+          "from_stop": "Velachery",
+          "to_stop": "Velachery Vijay Nagar",
+          "speed_now": 13.2,
+          "speed_typical": 40.7,
+          "congestion": 0.74,
+          "buses_hr": 3,
+          "lat": 12.97595,
+          "lon": 80.22137
+        },
+        {
+          "id": "chennai:deb73ab3ab|mtc149",
+          "from_stop": "Nandanam Metro",
+          "to_stop": "YMCA H.S.S.",
+          "speed_now": 7.3,
+          "speed_typical": 15.9,
+          "congestion": 0.74,
+          "buses_hr": 3,
+          "lat": 13.02961,
+          "lon": 80.23733
+        },
+        {
+          "id": "chennai:mtc149|mtc9187",
+          "from_stop": "Nandanam YMCA",
+          "to_stop": "Munipillai Chathiram",
+          "speed_now": 8.8,
+          "speed_typical": 14.7,
+          "congestion": 0.73,
+          "buses_hr": 5,
+          "lat": 13.02682,
+          "lon": 80.23362
+        },
+        {
+          "id": "chennai:e0454fe02f|mtc10403",
+          "from_stop": "GKM Colony Main Road",
+          "to_stop": "Konnur Muthumariamman Temple",
+          "speed_now": 14.5,
+          "speed_typical": 53.5,
+          "congestion": 0.73,
+          "buses_hr": 3,
+          "lat": 13.11096,
+          "lon": 80.21985
+        },
+        {
+          "id": "chennai:8e956c8e72|stn_04324b913f",
+          "from_stop": "Egmore Hotel Everest",
+          "to_stop": "M.G.R. Central R.S.",
+          "speed_now": 4.5,
+          "speed_typical": 8.0,
+          "congestion": 0.73,
+          "buses_hr": 25,
+          "lat": 13.08167,
+          "lon": 80.27442
         }
       ]
     }
