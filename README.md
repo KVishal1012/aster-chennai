@@ -1,5 +1,7 @@
 # ASTER — Chennai
 
+![Schedules to Coverage to Ward analysis](docs/overview.svg)
+
 **Transit & Population-Weighted Equity Civic Intelligence Twin (Lab-First, Multi-City Ready)**
 
 ASTER Chennai adapts the [ASTER](https://github.com/KVishal1012/toronto_network_analysis) evidence-first civic twin architecture to Chennai’s multi-modal public transit network (**MTC**, **CMRL Metro**, **Southern Railway Suburban**, and **MRTS**) paired with **Population-Weighted Transit Equity** (WorldPop / ward density).
