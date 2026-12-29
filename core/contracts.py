@@ -112,7 +112,11 @@ def load_city_config(path: Path) -> CityConfig:
 
 def validate_source_scoped_record(record: dict[str, Any]) -> None:
     """Ensure a record carries the full multi-city source-scoped identity contract."""
-    missing = [key for key in REQUIRED_RECORD_FIELDS if not record.get(key)]
+    missing = []
+    for key in REQUIRED_RECORD_FIELDS:
+        value = record.get(key)
+        if not value or (isinstance(value, str) and not value.strip()):
+            missing.append(key)
     if missing:
         raise ValueError(
             f"Record missing required source-scoped fields: {', '.join(missing)}"

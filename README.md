@@ -1,5 +1,7 @@
 # ASTER — Chennai
 
+![Schedules to Coverage to Ward analysis](docs/overview.svg)
+
 **Transit & Population-Weighted Equity Civic Intelligence Twin (Lab-First, Multi-City Ready)**
 
 ASTER Chennai adapts the [ASTER](https://github.com/KVishal1012/toronto_network_analysis) evidence-first civic twin architecture to Chennai’s multi-modal public transit network (**MTC**, **CMRL Metro**, **Southern Railway Suburban**, and **MRTS**) paired with **Population-Weighted Transit Equity** (WorldPop / ward density).
@@ -55,6 +57,30 @@ aster-chennai/
 - **Public/Lab isolation:** `core/boundary_check.py` fails closed if any Lab-only module, raw archive, or unverified source leaks into a public build.
 
 ---
+
+## Trace a transit record
+
+```mermaid
+flowchart TD
+    A["Transit and boundary sources"] --> B["Source qualification"]
+    B --> C["Local analysis snapshot"]
+    D["Population grid"] --> C
+    C --> E["Ward analysis"]
+    B --> F["Public build"]
+    F --> G["Public boundary check"]
+```
+
+Follow the arrows to distinguish the local analysis path from the public export. A ward estimate depends on the population grid, service dates and available stops. Missing observations cannot establish that service was absent.
+
+### Verify source identity before collecting data
+
+After installing dependencies, run the following from the repository root. This targeted test needs no live feeds.
+
+```sh
+.venv/bin/python -m unittest tests.test_record_identity -v
+```
+
+The [contract](core/contracts.py) requires the source, jurisdiction and provenance to travel with each record. For example, the string `"0"` can identify a stop. Spaces alone cannot. The [regression test](tests/test_record_identity.py) checks empty, null and whitespace-only values in all seven required fields. A complete identity does not establish schedule accuracy.
 
 ## Quick Start (Local)
 
