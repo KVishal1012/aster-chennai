@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-29T11:28:14Z",
+  "updated_utc": "2026-12-29T20:16:52Z",
   "summary": {
-    "snapshot_count": 40,
-    "days_covered": 22,
+    "snapshot_count": 41,
+    "days_covered": 23,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-29 16:58 IST",
-    "avg_city_median_kmph": 24.1,
+    "last_ist": "2026-12-30 01:46 IST",
+    "avg_city_median_kmph": 24.4,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 18.7,
-    "weekday_median_kmph": 24.7,
+    "weekday_median_kmph": 25.1,
     "weekend_median_kmph": 23.1,
-    "recurring_bottlenecks_count": 116,
+    "recurring_bottlenecks_count": 119,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -212,6 +212,15 @@
         "am_kmph": null,
         "pm_kmph": 17.5,
         "avg_buses": 1392
+      },
+      {
+        "date": "2026-12-30",
+        "is_weekend": false,
+        "snapshots": 1,
+        "median_kmph": 36.0,
+        "am_kmph": null,
+        "pm_kmph": null,
+        "avg_buses": 204
       }
     ],
     "chronic_bottlenecks": [
@@ -9188,6 +9197,240 @@
           "buses_hr": 164,
           "lat": 13.09443,
           "lon": 80.29236
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-29T20:15Z",
+      "captured_utc": "2026-12-29T20:16:52Z",
+      "captured_ist": "2026-12-30 01:46 IST",
+      "ist_date": "2026-12-30",
+      "ist_hour": 1,
+      "peak_period": "off_peak",
+      "city_median_kmph": 36.0,
+      "live_buses_total": 204,
+      "live_buses_on_route": 38,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:176be60f7e|cb206493a5",
+          "from_stop": "Sholinganallur",
+          "to_stop": "HCL Company",
+          "speed_now": 15.0,
+          "speed_typical": 27.4,
+          "congestion": 0.48,
+          "buses_hr": 3,
+          "lat": 12.90102,
+          "lon": 80.22341
+        },
+        {
+          "id": "chennai:2489b11ddc|333c040c39",
+          "from_stop": "Anna Nagar West B.T.",
+          "to_stop": "Thathankuppam",
+          "speed_now": 17.8,
+          "speed_typical": null,
+          "congestion": 0.43,
+          "buses_hr": 3,
+          "lat": 13.10191,
+          "lon": 80.19426
+        },
+        {
+          "id": "chennai:prm_f8afc44e99|prm_c5440b7e18",
+          "from_stop": "Perungudi",
+          "to_stop": "Kandanchavadi",
+          "speed_now": 21.8,
+          "speed_typical": null,
+          "congestion": 0.28,
+          "buses_hr": 4,
+          "lat": 12.964,
+          "lon": 80.24676
+        },
+        {
+          "id": "chennai:24e7422beb|b9c53c3240",
+          "from_stop": "Kumaran Nagar",
+          "to_stop": "Satyabhama University",
+          "speed_now": 26.8,
+          "speed_typical": 26.4,
+          "congestion": 0.2,
+          "buses_hr": 6,
+          "lat": 12.87333,
+          "lon": 80.22682
+        },
+        {
+          "id": "chennai:stn_0c7f91498f|26eb89f1f8",
+          "from_stop": "Medavakkam Pallavan Nagar",
+          "to_stop": "Medavakkam Junction",
+          "speed_now": 19.5,
+          "speed_typical": null,
+          "congestion": 0.19,
+          "buses_hr": 3,
+          "lat": 12.91263,
+          "lon": 80.19507
+        },
+        {
+          "id": "chennai:aa55a0f06a|33c01m804",
+          "from_stop": "Christ King Convent",
+          "to_stop": "Poondi Bazaar",
+          "speed_now": 31.3,
+          "speed_typical": 37.8,
+          "congestion": 0.17,
+          "buses_hr": 3,
+          "lat": 12.92289,
+          "lon": 80.12814
+        },
+        {
+          "id": "chennai:7fe21d1f7c|3d202456b5",
+          "from_stop": "Perungalathur",
+          "to_stop": "Vandalur Gate",
+          "speed_now": 32.3,
+          "speed_typical": 32.3,
+          "congestion": 0.17,
+          "buses_hr": 3,
+          "lat": 12.8977,
+          "lon": 80.08979
+        },
+        {
+          "id": "chennai:prm_9ea2e4c833|prm_f8afc44e99",
+          "from_stop": "Seevaram",
+          "to_stop": "Perungudi",
+          "speed_now": 26.3,
+          "speed_typical": 34.4,
+          "congestion": 0.16,
+          "buses_hr": 3,
+          "lat": 12.95599,
+          "lon": 80.24321
+        },
+        {
+          "id": "chennai:9099efb545|4bd3d161c5",
+          "from_stop": "Karapakkam KCG College",
+          "to_stop": "Karapakkam",
+          "speed_now": 28.5,
+          "speed_typical": 31.4,
+          "congestion": 0.16,
+          "buses_hr": 5,
+          "lat": 12.91472,
+          "lon": 80.22949
+        },
+        {
+          "id": "chennai:f27dc405dc|mtc8624",
+          "from_stop": "S.R.P. Tools",
+          "to_stop": "I G P",
+          "speed_now": 28.5,
+          "speed_typical": 28.5,
+          "congestion": 0.16,
+          "buses_hr": 5,
+          "lat": 12.97795,
+          "lon": 80.25219
+        },
+        {
+          "id": "chennai:4bd3d161c5|442e08ec4b",
+          "from_stop": "Karapakkam",
+          "to_stop": "Sholinganallur Accenture",
+          "speed_now": 25.9,
+          "speed_typical": 25.9,
+          "congestion": 0.15,
+          "buses_hr": 5,
+          "lat": 12.90884,
+          "lon": 80.2287
+        },
+        {
+          "id": "chennai:f1dd95ab86|25f08cc15b",
+          "from_stop": "Eachangadu Junction",
+          "to_stop": "Sunnambu Kolathur Vinayagapuram",
+          "speed_now": 26.7,
+          "speed_typical": 26.7,
+          "congestion": 0.14,
+          "buses_hr": 3,
+          "lat": 12.94867,
+          "lon": 80.19159
+        },
+        {
+          "id": "chennai:80f0947135|4c0d92ac3a",
+          "from_stop": "Siruseri SIPCOT",
+          "to_stop": "Vaniyanchavadi Padma Adarsh School",
+          "speed_now": 35.3,
+          "speed_typical": 38.5,
+          "congestion": 0.12,
+          "buses_hr": 3,
+          "lat": 12.82881,
+          "lon": 80.23046
+        },
+        {
+          "id": "chennai:442e08ec4b|631428b3f4",
+          "from_stop": "Sholinganallur Accenture",
+          "to_stop": "Sholinganallur",
+          "speed_now": 21.1,
+          "speed_typical": 21.1,
+          "congestion": 0.12,
+          "buses_hr": 6,
+          "lat": 12.90093,
+          "lon": 80.22813
+        },
+        {
+          "id": "chennai:370ff91680|80f0947135",
+          "from_stop": "Egattur",
+          "to_stop": "Siruseri SIPCOT",
+          "speed_now": 29.4,
+          "speed_typical": 28.9,
+          "congestion": 0.1,
+          "buses_hr": 4,
+          "lat": 12.83508,
+          "lon": 80.22871
+        },
+        {
+          "id": "chennai:d48dbba5a9|5a60248a1f",
+          "from_stop": "Kasi Theatre",
+          "to_stop": "Kalaimagal Nagar",
+          "speed_now": 28.4,
+          "speed_typical": 35.8,
+          "congestion": 0.09,
+          "buses_hr": 6,
+          "lat": 13.02773,
+          "lon": 80.20835
+        },
+        {
+          "id": "chennai:5a67fa0c5f|7cc1da4e43",
+          "from_stop": "Cipet",
+          "to_stop": "Alandur Metro R.S.",
+          "speed_now": 31.0,
+          "speed_typical": 31.0,
+          "congestion": 0.09,
+          "buses_hr": 3,
+          "lat": 13.00727,
+          "lon": 80.20372
+        },
+        {
+          "id": "chennai:e0e83144d6|5db8b0b5be",
+          "from_stop": "Tamil Nadu Open University",
+          "to_stop": "Saidapet Court / Saidapet Depot",
+          "speed_now": 27.9,
+          "speed_typical": null,
+          "congestion": 0.09,
+          "buses_hr": 3,
+          "lat": 13.01903,
+          "lon": 80.22446
+        },
+        {
+          "id": "chennai:4c0d92ac3a|stn_7a623141d3",
+          "from_stop": "Vaniyanchavadi Padma Adarsh School",
+          "to_stop": "Kazhipattur",
+          "speed_now": 38.5,
+          "speed_typical": 47.7,
+          "congestion": 0.08,
+          "buses_hr": 3,
+          "lat": 12.82208,
+          "lon": 80.23065
+        },
+        {
+          "id": "chennai:2800a54215|97153d7cdf",
+          "from_stop": "Moolakadai",
+          "to_stop": "Erukancherry",
+          "speed_now": 21.1,
+          "speed_typical": null,
+          "congestion": 0.07,
+          "buses_hr": 3,
+          "lat": 13.12712,
+          "lon": 80.24414
         }
       ]
     }
