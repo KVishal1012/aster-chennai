@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-28T22:50:51Z",
+  "updated_utc": "2026-12-29T11:28:14Z",
   "summary": {
-    "snapshot_count": 39,
+    "snapshot_count": 40,
     "days_covered": 22,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-29 04:20 IST",
-    "avg_city_median_kmph": 24.3,
+    "last_ist": "2026-12-29 16:58 IST",
+    "avg_city_median_kmph": 24.1,
     "am_peak_median_kmph": 21.3,
-    "pm_peak_median_kmph": 18.8,
-    "weekday_median_kmph": 25.0,
+    "pm_peak_median_kmph": 18.7,
+    "weekday_median_kmph": 24.7,
     "weekend_median_kmph": 23.1,
-    "recurring_bottlenecks_count": 110,
+    "recurring_bottlenecks_count": 116,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -207,11 +207,11 @@
       {
         "date": "2026-12-29",
         "is_weekend": false,
-        "snapshots": 1,
-        "median_kmph": 29.6,
+        "snapshots": 2,
+        "median_kmph": 23.6,
         "am_kmph": null,
-        "pm_kmph": null,
-        "avg_buses": 148
+        "pm_kmph": 17.5,
+        "avg_buses": 1392
       }
     ],
     "chronic_bottlenecks": [
@@ -293,6 +293,17 @@
         "lon": 80.1985
       },
       {
+        "id": "chennai:0a8301409a|a5c098dd6d",
+        "from_stop": "Clive Battery",
+        "to_stop": "S K Nagar",
+        "appearances": 5,
+        "avg_speed_kmph": 7.9,
+        "avg_typical_kmph": 10.0,
+        "avg_slowdown_pct": 71,
+        "lat": 13.0943,
+        "lon": 80.29232
+      },
+      {
         "id": "chennai:24adbcc81f|54b5ec378c",
         "from_stop": "Meeanambakkam Metro",
         "to_stop": "St. Thomas Mount Post Office",
@@ -324,17 +335,6 @@
         "avg_slowdown_pct": 77,
         "lat": 13.08605,
         "lon": 80.28084
-      },
-      {
-        "id": "chennai:0a8301409a|a5c098dd6d",
-        "from_stop": "Clive Battery",
-        "to_stop": "S K Nagar",
-        "appearances": 4,
-        "avg_speed_kmph": 8.3,
-        "avg_typical_kmph": 10.3,
-        "avg_slowdown_pct": 70,
-        "lat": 13.0943,
-        "lon": 80.29232
       },
       {
         "id": "chennai:d1f1a1f2eb|4426a0fbed",
@@ -8954,6 +8954,240 @@
           "buses_hr": 3,
           "lat": 13.03516,
           "lon": 80.20967
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-29T11:15Z",
+      "captured_utc": "2026-12-29T11:28:14Z",
+      "captured_ist": "2026-12-29 16:58 IST",
+      "ist_date": "2026-12-29",
+      "ist_hour": 16,
+      "peak_period": "pm_peak",
+      "city_median_kmph": 17.5,
+      "live_buses_total": 2637,
+      "live_buses_on_route": 2024,
+      "active_alerts_count": 2,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:stn_ba13cd6b7f|0b8277974b",
+          "from_stop": "Napalayam",
+          "to_stop": "Infant Jesus Shrine Manali New Town",
+          "speed_now": 3.3,
+          "speed_typical": 26.4,
+          "congestion": 0.89,
+          "buses_hr": 3,
+          "lat": 13.21626,
+          "lon": 80.27245
+        },
+        {
+          "id": "chennai:4a59b08deb|48a339d924",
+          "from_stop": "Vaikadu",
+          "to_stop": "Elanthanur",
+          "speed_now": 4.4,
+          "speed_typical": 28.6,
+          "congestion": 0.88,
+          "buses_hr": 19,
+          "lat": 13.18892,
+          "lon": 80.26962
+        },
+        {
+          "id": "chennai:a8c1acd0f5|75660dd503",
+          "from_stop": "Melur",
+          "to_stop": "Pattamandhri",
+          "speed_now": 4.5,
+          "speed_typical": 28.6,
+          "congestion": 0.86,
+          "buses_hr": 7,
+          "lat": 13.25623,
+          "lon": 80.27483
+        },
+        {
+          "id": "chennai:0b8277974b|75f32a10f5",
+          "from_stop": "Infant Jesus Shrine Manali New Town",
+          "to_stop": "Manali New Town",
+          "speed_now": 4.0,
+          "speed_typical": 24.9,
+          "congestion": 0.85,
+          "buses_hr": 7,
+          "lat": 13.20843,
+          "lon": 80.27089
+        },
+        {
+          "id": "chennai:03af9c885b|552e465453",
+          "from_stop": "Vadamangalam Road Junction - Return",
+          "to_stop": "Mambakkam",
+          "speed_now": 7.2,
+          "speed_typical": 22.7,
+          "congestion": 0.84,
+          "buses_hr": 27,
+          "lat": 12.94243,
+          "lon": 79.91925
+        },
+        {
+          "id": "chennai:stn_8648655989|0c2e0f790c",
+          "from_stop": "Ramachandra Hospital",
+          "to_stop": "Chettiyar Agaram",
+          "speed_now": 5.0,
+          "speed_typical": 12.9,
+          "congestion": 0.83,
+          "buses_hr": 57,
+          "lat": 13.03633,
+          "lon": 80.14609
+        },
+        {
+          "id": "chennai:7a6930a1fd|mtc9769",
+          "from_stop": "Thirumangalam",
+          "to_stop": "Thirumangalam EB Office",
+          "speed_now": 5.4,
+          "speed_typical": 18.6,
+          "congestion": 0.83,
+          "buses_hr": 20,
+          "lat": 13.08699,
+          "lon": 80.19871
+        },
+        {
+          "id": "chennai:stn_25900ac3cb|30b80552fe",
+          "from_stop": "Petro Araldit",
+          "to_stop": "MFL",
+          "speed_now": 6.5,
+          "speed_typical": 19.5,
+          "congestion": 0.82,
+          "buses_hr": 17,
+          "lat": 13.17788,
+          "lon": 80.27014
+        },
+        {
+          "id": "chennai:mtc9835|mtc9769",
+          "from_stop": "Anna Nagar West",
+          "to_stop": "Thirumangalam EB Office",
+          "speed_now": 5.1,
+          "speed_typical": 11.1,
+          "congestion": 0.82,
+          "buses_hr": 22,
+          "lat": 13.09007,
+          "lon": 80.19871
+        },
+        {
+          "id": "chennai:11a4c6d8f0|cf5633658d",
+          "from_stop": "Chetpet",
+          "to_stop": "KMC Hospital",
+          "speed_now": 6.9,
+          "speed_typical": 10.5,
+          "congestion": 0.81,
+          "buses_hr": 3,
+          "lat": 13.07434,
+          "lon": 80.24046
+        },
+        {
+          "id": "chennai:30b80552fe|4a59b08deb",
+          "from_stop": "MFL",
+          "to_stop": "Vaikadu",
+          "speed_now": 6.7,
+          "speed_typical": 26.0,
+          "congestion": 0.8,
+          "buses_hr": 13,
+          "lat": 13.18399,
+          "lon": 80.26983
+        },
+        {
+          "id": "chennai:mtc9835|7a6930a1fd",
+          "from_stop": "Anna Nagar West",
+          "to_stop": "Thirumangalam",
+          "speed_now": 5.5,
+          "speed_typical": 16.9,
+          "congestion": 0.8,
+          "buses_hr": 94,
+          "lat": 13.09076,
+          "lon": 80.19866
+        },
+        {
+          "id": "chennai:mtc9769|stn_6083c8f1d1",
+          "from_stop": "Thirumangalam EB Office",
+          "to_stop": "Anna Nagar C.P.W.D. Quarters",
+          "speed_now": 6.5,
+          "speed_typical": 14.2,
+          "congestion": 0.79,
+          "buses_hr": 26,
+          "lat": 13.08542,
+          "lon": 80.19866
+        },
+        {
+          "id": "chennai:c1afccbc3f|stn_6083c8f1d1",
+          "from_stop": "Thirumangalam EB Office",
+          "to_stop": "Anna Nagar C.P.W.D. Quarters",
+          "speed_now": 4.5,
+          "speed_typical": 12.4,
+          "congestion": 0.79,
+          "buses_hr": 59,
+          "lat": 13.08703,
+          "lon": 80.2004
+        },
+        {
+          "id": "chennai:48a339d924|d1c1af48cb",
+          "from_stop": "Elanthanur",
+          "to_stop": "Andarkuppam",
+          "speed_now": 7.3,
+          "speed_typical": 27.8,
+          "congestion": 0.79,
+          "buses_hr": 16,
+          "lat": 13.19233,
+          "lon": 80.26951
+        },
+        {
+          "id": "chennai:00b3d58422|bf54c9a4fc",
+          "from_stop": "Mambakkam SIPCOT",
+          "to_stop": "Mambakkam",
+          "speed_now": 6.0,
+          "speed_typical": 23.9,
+          "congestion": 0.79,
+          "buses_hr": 10,
+          "lat": 12.93406,
+          "lon": 79.90888
+        },
+        {
+          "id": "chennai:75660dd503|ed86c839ec",
+          "from_stop": "Pattamandhri",
+          "to_stop": "G R Palayam",
+          "speed_now": 6.8,
+          "speed_typical": 27.6,
+          "congestion": 0.78,
+          "buses_hr": 8,
+          "lat": 13.24783,
+          "lon": 80.27438
+        },
+        {
+          "id": "chennai:8471120a4c|706bf15101",
+          "from_stop": "Ashok Nagar Canara Bank",
+          "to_stop": "Junction of 3rd and 1st Avenue",
+          "speed_now": 6.9,
+          "speed_typical": 16.0,
+          "congestion": 0.78,
+          "buses_hr": 18,
+          "lat": 13.04512,
+          "lon": 80.21222
+        },
+        {
+          "id": "chennai:7a6930a1fd|stn_6083c8f1d1",
+          "from_stop": "Thirumangalam",
+          "to_stop": "Anna Nagar C.P.W.D. Quarters",
+          "speed_now": 6.6,
+          "speed_typical": 15.8,
+          "congestion": 0.78,
+          "buses_hr": 106,
+          "lat": 13.08531,
+          "lon": 80.19859
+        },
+        {
+          "id": "chennai:0a8301409a|a5c098dd6d",
+          "from_stop": "Clive Battery",
+          "to_stop": "S K Nagar",
+          "speed_now": 6.3,
+          "speed_typical": 9.2,
+          "congestion": 0.77,
+          "buses_hr": 164,
+          "lat": 13.09443,
+          "lon": 80.29236
         }
       ]
     }
