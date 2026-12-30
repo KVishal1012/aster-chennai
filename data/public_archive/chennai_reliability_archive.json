@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-29T20:16:52Z",
+  "updated_utc": "2026-12-30T11:03:46Z",
   "summary": {
-    "snapshot_count": 41,
+    "snapshot_count": 42,
     "days_covered": 23,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-30 01:46 IST",
-    "avg_city_median_kmph": 24.4,
+    "last_ist": "2026-12-30 16:33 IST",
+    "avg_city_median_kmph": 24.3,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 18.7,
-    "weekday_median_kmph": 25.1,
+    "weekday_median_kmph": 24.9,
     "weekend_median_kmph": 23.1,
-    "recurring_bottlenecks_count": 119,
+    "recurring_bottlenecks_count": 124,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -216,11 +216,11 @@
       {
         "date": "2026-12-30",
         "is_weekend": false,
-        "snapshots": 1,
-        "median_kmph": 36.0,
+        "snapshots": 2,
+        "median_kmph": 27.1,
         "am_kmph": null,
-        "pm_kmph": null,
-        "avg_buses": 204
+        "pm_kmph": 18.2,
+        "avg_buses": 1430
       }
     ],
     "chronic_bottlenecks": [
@@ -379,15 +379,15 @@
         "lon": 80.11176
       },
       {
-        "id": "chennai:3c24a019e0|552e465453",
-        "from_stop": "Vadamangalam Road Junction",
-        "to_stop": "Mambakkam",
+        "id": "chennai:c5684fc00d|4589b17a36",
+        "from_stop": "Dwarka Nagar Elementary School",
+        "to_stop": "Andarkuppam",
         "appearances": 3,
-        "avg_speed_kmph": 5.7,
-        "avg_typical_kmph": 22.1,
-        "avg_slowdown_pct": 83,
-        "lat": 12.94281,
-        "lon": 79.9197
+        "avg_speed_kmph": 3.7,
+        "avg_typical_kmph": 14.7,
+        "avg_slowdown_pct": 87,
+        "lat": 13.19202,
+        "lon": 80.26977
       }
     ]
   },
@@ -9431,6 +9431,240 @@
           "buses_hr": 3,
           "lat": 13.12712,
           "lon": 80.24414
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-30T11:00Z",
+      "captured_utc": "2026-12-30T11:03:46Z",
+      "captured_ist": "2026-12-30 16:33 IST",
+      "ist_date": "2026-12-30",
+      "ist_hour": 16,
+      "peak_period": "pm_peak",
+      "city_median_kmph": 18.2,
+      "live_buses_total": 2655,
+      "live_buses_on_route": 2044,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:ecc4aca9e8|c5684fc00d",
+          "from_stop": "Vichoor Echakuzhi",
+          "to_stop": "Dwarka Nagar Elementary School",
+          "speed_now": 2.7,
+          "speed_typical": 24.3,
+          "congestion": 0.9,
+          "buses_hr": 4,
+          "lat": 13.1988,
+          "lon": 80.26964
+        },
+        {
+          "id": "chennai:ecc4aca9e8|4589b17a36",
+          "from_stop": "Vichoor Echakuzhi",
+          "to_stop": "Andarkuppam",
+          "speed_now": 3.0,
+          "speed_typical": 23.6,
+          "congestion": 0.89,
+          "buses_hr": 3,
+          "lat": 13.198,
+          "lon": 80.26961
+        },
+        {
+          "id": "chennai:c5684fc00d|4589b17a36",
+          "from_stop": "Dwarka Nagar Elementary School",
+          "to_stop": "Andarkuppam",
+          "speed_now": 3.3,
+          "speed_typical": 22.1,
+          "congestion": 0.87,
+          "buses_hr": 6,
+          "lat": 13.19203,
+          "lon": 80.26977
+        },
+        {
+          "id": "chennai:637380e17a|57a1680ce5",
+          "from_stop": "Pudupet Market",
+          "to_stop": "Mount Road Shanthi Theatre",
+          "speed_now": 3.5,
+          "speed_typical": 15.1,
+          "congestion": 0.87,
+          "buses_hr": 3,
+          "lat": 13.06782,
+          "lon": 80.27106
+        },
+        {
+          "id": "chennai:2cf530ef2f|7aa4a3454f",
+          "from_stop": "Vaikadu",
+          "to_stop": "MFL",
+          "speed_now": 6.0,
+          "speed_typical": 26.7,
+          "congestion": 0.82,
+          "buses_hr": 10,
+          "lat": 13.18065,
+          "lon": 80.27005
+        },
+        {
+          "id": "chennai:59ff5aca4c|2cf530ef2f",
+          "from_stop": "Elanthanur",
+          "to_stop": "Vaikadu",
+          "speed_now": 5.7,
+          "speed_typical": 26.4,
+          "congestion": 0.82,
+          "buses_hr": 13,
+          "lat": 13.18432,
+          "lon": 80.26994
+        },
+        {
+          "id": "chennai:040f56c5fc|76b146deec",
+          "from_stop": "Rohini Theatre",
+          "to_stop": "Arumbakkam",
+          "speed_now": 5.7,
+          "speed_typical": 25.1,
+          "congestion": 0.81,
+          "buses_hr": 50,
+          "lat": 13.07634,
+          "lon": 80.20169
+        },
+        {
+          "id": "chennai:4a59b08deb|48a339d924",
+          "from_stop": "Vaikadu",
+          "to_stop": "Elanthanur",
+          "speed_now": 6.1,
+          "speed_typical": 27.8,
+          "congestion": 0.81,
+          "buses_hr": 23,
+          "lat": 13.18892,
+          "lon": 80.26962
+        },
+        {
+          "id": "chennai:0b8277974b|75f32a10f5",
+          "from_stop": "Infant Jesus Shrine Manali New Town",
+          "to_stop": "Manali New Town",
+          "speed_now": 5.0,
+          "speed_typical": 24.3,
+          "congestion": 0.81,
+          "buses_hr": 3,
+          "lat": 13.20843,
+          "lon": 80.27089
+        },
+        {
+          "id": "chennai:4589b17a36|59ff5aca4c",
+          "from_stop": "Andarkuppam",
+          "to_stop": "Elanthanur",
+          "speed_now": 5.7,
+          "speed_typical": 22.8,
+          "congestion": 0.8,
+          "buses_hr": 6,
+          "lat": 13.19055,
+          "lon": 80.26985
+        },
+        {
+          "id": "chennai:48a339d924|d1c1af48cb",
+          "from_stop": "Elanthanur",
+          "to_stop": "Andarkuppam",
+          "speed_now": 7.2,
+          "speed_typical": 27.8,
+          "congestion": 0.78,
+          "buses_hr": 29,
+          "lat": 13.19233,
+          "lon": 80.26951
+        },
+        {
+          "id": "chennai:57a1680ce5|mtc64",
+          "from_stop": "Mount Road Shanthi Theatre",
+          "to_stop": "LIC - GP Road",
+          "speed_now": 5.5,
+          "speed_typical": 12.1,
+          "congestion": 0.76,
+          "buses_hr": 24,
+          "lat": 13.06637,
+          "lon": 80.26866
+        },
+        {
+          "id": "chennai:554e9e9e41|57a1680ce5",
+          "from_stop": "Chitra Theatre",
+          "to_stop": "Mount Road Shanthi Theatre",
+          "speed_now": 6.2,
+          "speed_typical": 14.6,
+          "congestion": 0.76,
+          "buses_hr": 14,
+          "lat": 13.06813,
+          "lon": 80.27092
+        },
+        {
+          "id": "chennai:4511344622|ad6a06a055",
+          "from_stop": "Padiyanallur",
+          "to_stop": "Redhills RTO Office",
+          "speed_now": 7.1,
+          "speed_typical": 18.3,
+          "congestion": 0.75,
+          "buses_hr": 5,
+          "lat": 13.20795,
+          "lon": 80.17269
+        },
+        {
+          "id": "chennai:03fd979daf|671bbc2068",
+          "from_stop": "Otteri",
+          "to_stop": "Purasaiwakkam Saravana Theatre",
+          "speed_now": 4.5,
+          "speed_typical": 14.0,
+          "congestion": 0.74,
+          "buses_hr": 16,
+          "lat": 13.09515,
+          "lon": 80.25114
+        },
+        {
+          "id": "chennai:fedfd7b362|4e3d684e9d",
+          "from_stop": "Panapakkam MTC Nagar",
+          "to_stop": "Periyapalayam",
+          "speed_now": 7.0,
+          "speed_typical": 12.0,
+          "congestion": 0.74,
+          "buses_hr": 13,
+          "lat": 13.30144,
+          "lon": 80.04752
+        },
+        {
+          "id": "chennai:8e956c8e72|stn_04324b913f",
+          "from_stop": "Egmore Hotel Everest",
+          "to_stop": "M.G.R. Central R.S.",
+          "speed_now": 5.2,
+          "speed_typical": 11.8,
+          "congestion": 0.74,
+          "buses_hr": 20,
+          "lat": 13.08167,
+          "lon": 80.27442
+        },
+        {
+          "id": "chennai:mtc64|stn_d96d8c7b8f",
+          "from_stop": "LIC - GP Road",
+          "to_stop": "Express Avenue",
+          "speed_now": 7.1,
+          "speed_typical": 11.0,
+          "congestion": 0.73,
+          "buses_hr": 35,
+          "lat": 13.06117,
+          "lon": 80.26524
+        },
+        {
+          "id": "chennai:08cacd6e22|57a1680ce5",
+          "from_stop": "Govt. Estate Metro",
+          "to_stop": "Mount Road Shanthi Theatre",
+          "speed_now": 6.3,
+          "speed_typical": 12.3,
+          "congestion": 0.71,
+          "buses_hr": 92,
+          "lat": 13.06866,
+          "lon": 80.27202
+        },
+        {
+          "id": "chennai:d1c1af48cb|c5684fc00d",
+          "from_stop": "Andarkuppam",
+          "to_stop": "Dwarka Nagar Elementary School",
+          "speed_now": 15.3,
+          "speed_typical": 31.5,
+          "congestion": 0.71,
+          "buses_hr": 12,
+          "lat": 13.20365,
+          "lon": 80.2699
         }
       ]
     }
