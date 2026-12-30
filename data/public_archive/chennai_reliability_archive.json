@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-30T11:03:46Z",
+  "updated_utc": "2026-12-30T19:49:21Z",
   "summary": {
-    "snapshot_count": 42,
-    "days_covered": 23,
+    "snapshot_count": 43,
+    "days_covered": 24,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-30 16:33 IST",
-    "avg_city_median_kmph": 24.3,
+    "last_ist": "2026-12-31 01:19 IST",
+    "avg_city_median_kmph": 24.4,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 18.7,
-    "weekday_median_kmph": 24.9,
+    "weekday_median_kmph": 25.0,
     "weekend_median_kmph": 23.1,
-    "recurring_bottlenecks_count": 124,
+    "recurring_bottlenecks_count": 126,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -221,6 +221,15 @@
         "am_kmph": null,
         "pm_kmph": 18.2,
         "avg_buses": 1430
+      },
+      {
+        "date": "2026-12-31",
+        "is_weekend": false,
+        "snapshots": 1,
+        "median_kmph": 30.1,
+        "am_kmph": null,
+        "pm_kmph": null,
+        "avg_buses": 0
       }
     ],
     "chronic_bottlenecks": [
@@ -245,6 +254,17 @@
         "avg_slowdown_pct": 72,
         "lat": 13.06133,
         "lon": 80.16495
+      },
+      {
+        "id": "chennai:f70baa891c|2489b11ddc",
+        "from_stop": "Thirumangalam",
+        "to_stop": "Anna Nagar West B.T.",
+        "appearances": 6,
+        "avg_speed_kmph": 6.0,
+        "avg_typical_kmph": 16.8,
+        "avg_slowdown_pct": 75,
+        "lat": 13.09302,
+        "lon": 80.1985
       },
       {
         "id": "chennai:00dd9b06f7|2afbce3d89",
@@ -289,17 +309,6 @@
         "avg_slowdown_pct": 74,
         "lat": 13.08503,
         "lon": 80.28365
-      },
-      {
-        "id": "chennai:f70baa891c|2489b11ddc",
-        "from_stop": "Thirumangalam",
-        "to_stop": "Anna Nagar West",
-        "appearances": 5,
-        "avg_speed_kmph": 6.4,
-        "avg_typical_kmph": 15.8,
-        "avg_slowdown_pct": 73,
-        "lat": 13.09302,
-        "lon": 80.1985
       },
       {
         "id": "chennai:0a8301409a|a5c098dd6d",
@@ -368,6 +377,17 @@
         "lon": 80.20346
       },
       {
+        "id": "chennai:317e2084f7|CHNS06746",
+        "from_stop": "Kalaimagal Nagar",
+        "to_stop": "Kasi Theatre",
+        "appearances": 4,
+        "avg_speed_kmph": 27.5,
+        "avg_typical_kmph": 34.5,
+        "avg_slowdown_pct": 20,
+        "lat": 13.0263,
+        "lon": 80.20741
+      },
+      {
         "id": "chennai:ea5e4636f7|e13d540d50",
         "from_stop": "Irumbuliyur",
         "to_stop": "Tambaram West Bus Stand",
@@ -377,17 +397,6 @@
         "avg_slowdown_pct": 10,
         "lat": 12.92082,
         "lon": 80.11176
-      },
-      {
-        "id": "chennai:c5684fc00d|4589b17a36",
-        "from_stop": "Dwarka Nagar Elementary School",
-        "to_stop": "Andarkuppam",
-        "appearances": 3,
-        "avg_speed_kmph": 3.7,
-        "avg_typical_kmph": 14.7,
-        "avg_slowdown_pct": 87,
-        "lat": 13.19202,
-        "lon": 80.26977
       }
     ]
   },
@@ -9665,6 +9674,240 @@
           "buses_hr": 12,
           "lat": 13.20365,
           "lon": 80.2699
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-30T19:45Z",
+      "captured_utc": "2026-12-30T19:49:21Z",
+      "captured_ist": "2026-12-31 01:19 IST",
+      "ist_date": "2026-12-31",
+      "ist_hour": 1,
+      "peak_period": "off_peak",
+      "city_median_kmph": 30.1,
+      "live_buses_total": 0,
+      "live_buses_on_route": 0,
+      "active_alerts_count": 1,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:039e8621c2|2489b11ddc",
+          "from_stop": "Thirumangalam EB Office",
+          "to_stop": "Anna Nagar West B.T.",
+          "speed_now": 4.2,
+          "speed_typical": null,
+          "congestion": 0.84,
+          "buses_hr": 4,
+          "lat": 13.09023,
+          "lon": 80.19856
+        },
+        {
+          "id": "chennai:f70baa891c|2489b11ddc",
+          "from_stop": "Thirumangalam",
+          "to_stop": "Anna Nagar West B.T.",
+          "speed_now": 4.5,
+          "speed_typical": 21.8,
+          "congestion": 0.82,
+          "buses_hr": 6,
+          "lat": 13.0937,
+          "lon": 80.19852
+        },
+        {
+          "id": "chennai:prm_f8afc44e99|prm_c5440b7e18",
+          "from_stop": "Perungudi",
+          "to_stop": "Kandanchavadi",
+          "speed_now": 14.0,
+          "speed_typical": null,
+          "congestion": 0.53,
+          "buses_hr": 4,
+          "lat": 12.964,
+          "lon": 80.24676
+        },
+        {
+          "id": "chennai:15c00fcea9|d9512d77ee",
+          "from_stop": "MMDA Colony Road Junction",
+          "to_stop": "M.G.R. Koyambedu",
+          "speed_now": 16.5,
+          "speed_typical": null,
+          "congestion": 0.29,
+          "buses_hr": 5,
+          "lat": 13.06876,
+          "lon": 80.20652
+        },
+        {
+          "id": "chennai:4006dded44|afb43c2d78",
+          "from_stop": "Kannagi Statue",
+          "to_stop": "Marina Beach",
+          "speed_now": 19.8,
+          "speed_typical": null,
+          "congestion": 0.27,
+          "buses_hr": 3,
+          "lat": 13.0577,
+          "lon": 80.28205
+        },
+        {
+          "id": "chennai:faae6b847e|7f9c554ff2",
+          "from_stop": "Vandalur Zoo",
+          "to_stop": "Vandalur Gate",
+          "speed_now": 34.9,
+          "speed_typical": 48.4,
+          "congestion": 0.22,
+          "buses_hr": 5,
+          "lat": 12.88528,
+          "lon": 80.0824
+        },
+        {
+          "id": "chennai:317e2084f7|CHNS06746",
+          "from_stop": "Kalaimagal Nagar",
+          "to_stop": "Kasi Theatre",
+          "speed_now": 26.4,
+          "speed_typical": null,
+          "congestion": 0.21,
+          "buses_hr": 11,
+          "lat": 13.0263,
+          "lon": 80.20741
+        },
+        {
+          "id": "chennai:dbf31a8f6a|3f08cadc67",
+          "from_stop": "Vadapalani",
+          "to_stop": "Vadapalani Thiru Nagar",
+          "speed_now": 24.7,
+          "speed_typical": null,
+          "congestion": 0.17,
+          "buses_hr": 7,
+          "lat": 13.05184,
+          "lon": 80.21206
+        },
+        {
+          "id": "chennai:38f94895a4|stn_956d59c52b",
+          "from_stop": "Avadi Check Post",
+          "to_stop": "Avadi B.T.",
+          "speed_now": 18.8,
+          "speed_typical": null,
+          "congestion": 0.17,
+          "buses_hr": 4,
+          "lat": 13.11981,
+          "lon": 80.10139
+        },
+        {
+          "id": "chennai:d9512d77ee|746a8e79e9",
+          "from_stop": "M.G.R. Koyambedu",
+          "to_stop": "M.G.R. Koyambedu",
+          "speed_now": 19.4,
+          "speed_typical": null,
+          "congestion": 0.16,
+          "buses_hr": 7,
+          "lat": 13.07069,
+          "lon": 80.20369
+        },
+        {
+          "id": "chennai:CHNS06746|f4a7a3dce6",
+          "from_stop": "Kasi Theatre",
+          "to_stop": "Jaffarkhanpet",
+          "speed_now": 26.5,
+          "speed_typical": null,
+          "congestion": 0.16,
+          "buses_hr": 8,
+          "lat": 13.03025,
+          "lon": 80.20901
+        },
+        {
+          "id": "chennai:mtc10185|317e2084f7",
+          "from_stop": "Ekkattuthangal",
+          "to_stop": "Kalaimagal Nagar",
+          "speed_now": 27.7,
+          "speed_typical": null,
+          "congestion": 0.15,
+          "buses_hr": 9,
+          "lat": 13.01932,
+          "lon": 80.20621
+        },
+        {
+          "id": "chennai:7893e619d0|2129431d62",
+          "from_stop": "Okkiyampet",
+          "to_stop": "Mootakaran Chavadi",
+          "speed_now": 29.8,
+          "speed_typical": null,
+          "congestion": 0.13,
+          "buses_hr": 3,
+          "lat": 12.92963,
+          "lon": 80.23134
+        },
+        {
+          "id": "chennai:3d202456b5|stn_faae6b847e",
+          "from_stop": "Vandalur Gate",
+          "to_stop": "Vandalur Zoo",
+          "speed_now": 34.5,
+          "speed_typical": 40.8,
+          "congestion": 0.13,
+          "buses_hr": 5,
+          "lat": 12.88486,
+          "lon": 80.08246
+        },
+        {
+          "id": "chennai:3f08cadc67|15c00fcea9",
+          "from_stop": "Vadapalani Thiru Nagar",
+          "to_stop": "MMDA Colony Road Junction",
+          "speed_now": 27.2,
+          "speed_typical": null,
+          "congestion": 0.12,
+          "buses_hr": 8,
+          "lat": 13.06338,
+          "lon": 80.21155
+        },
+        {
+          "id": "chennai:mtc7107|stn_f413f7f091",
+          "from_stop": "Murugappa Polytechnic",
+          "to_stop": "Avadi Tube Products of India",
+          "speed_now": 26.7,
+          "speed_typical": null,
+          "congestion": 0.11,
+          "buses_hr": 3,
+          "lat": 13.12362,
+          "lon": 80.11324
+        },
+        {
+          "id": "chennai:stn_b0e275cc8a|prm_9ea2e4c833",
+          "from_stop": "D B Jain College",
+          "to_stop": "Seevaram",
+          "speed_now": 25.2,
+          "speed_typical": null,
+          "congestion": 0.08,
+          "buses_hr": 4,
+          "lat": 12.94887,
+          "lon": 80.2405
+        },
+        {
+          "id": "chennai:729c95824a|2dad69ae4c",
+          "from_stop": "Saravana Store Chromepet",
+          "to_stop": "Chrompet Ponds Company",
+          "speed_now": 30.9,
+          "speed_typical": 37.4,
+          "congestion": 0.08,
+          "buses_hr": 5,
+          "lat": 12.95874,
+          "lon": 80.14432
+        },
+        {
+          "id": "chennai:ea5e4636f7|mtc10054",
+          "from_stop": "Irumbuliyur",
+          "to_stop": "M.R. Theatre",
+          "speed_now": 33.5,
+          "speed_typical": 50.4,
+          "congestion": 0.07,
+          "buses_hr": 3,
+          "lat": 12.91969,
+          "lon": 80.11059
+        },
+        {
+          "id": "chennai:prm_ac6ce1f281|stn_64cf282211",
+          "from_stop": "Irumbuliyur",
+          "to_stop": "Perungalatgur Lake View Stop",
+          "speed_now": 38.1,
+          "speed_typical": 46.3,
+          "congestion": 0.06,
+          "buses_hr": 3,
+          "lat": 12.91118,
+          "lon": 80.10147
         }
       ]
     }
