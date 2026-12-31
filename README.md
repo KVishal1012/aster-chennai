@@ -1,20 +1,30 @@
-# ASTER — Chennai
+# ASTER Chennai · Arugil
 
-![Schedules to Coverage to Ward analysis](docs/overview.svg)
+Who lives within reach of frequent transit? [Open Arugil](https://kvishal1012.github.io/aster-chennai/) to explore Chennai’s bus, metro and suburban rail networks. The project screens **200 city wards** and uses a separate 1 km grid for outer metropolitan areas.
 
-**Transit & Population-Weighted Equity Civic Intelligence Twin (Lab-First, Multi-City Ready)**
+[![Arugil Civic Equity view showing the ward audit, transit coverage and population estimates](https://github.com/user-attachments/assets/4db69c51-f475-4305-82c0-0ce6f62aac7f)](https://kvishal1012.github.io/aster-chennai/)
 
-ASTER Chennai adapts the [ASTER](https://github.com/KVishal1012/toronto_network_analysis) evidence-first civic twin architecture to Chennai’s multi-modal public transit network (**MTC**, **CMRL Metro**, **Southern Railway Suburban**, and **MRTS**) paired with **Population-Weighted Transit Equity** (WorldPop / ward density).
+## Area coverage and population coverage
 
-> **Status:** Stage 1–4 implemented (`chennai_unified_gtfs`, `gcc_wards_200`, `cmrl_official_headways`, `worldpop_india_100m`, and opt-in `cmrl_phase2_planned` qualified with SHA-256 receipts; `EPSG:32644` multi-modal GTFS + Outer-CMA 1 km grid screening, printable Ward Transit Briefs, 200-Ward CSV/GeoJSON exports, live road-calibrated MTC bus tracking + Route Explorer + rolling 30-day reliability archive, 3D Buildings twin, English + தமிழ் UI, installable offline PWA, and `dist-public/` static build deployed via GitHub Pages & Vercel passing `core/boundary_check.py`).
+![Frequent transit covers 25.9% of land and reaches an estimated 64.9% of residents in the example.](docs/transit-access.svg)
 
----
+Choose **Civic Equity → Ward Audit → Full Metro**. With the weekday morning peak and 800 m selected, the example shows frequent service across **25.9% of the area** and near **64.9% of estimated residents**. I kept both measures visible because people cluster around some corridors. Subtracting 25.9 from 64.9 gives a **39.0 percentage point** difference. Each percentage has its own denominator. Neither tells you how many people actually ride.
 
-## Core Civic Question
+To repeat the comparison, leave the planned metro simulation off and select the 7–9 am peak. Compare the frequent-service share with the estimated resident share. A timetable or population update can change both.
 
-*Across Chennai’s 200 Greater Chennai Corporation (GCC) wards and metropolitan growth corridors, how close do residents actually live to frequent multi-modal transit (MTC + CMRL + Suburban/MRTS) across weekday peaks, weekends, and late evenings—and what is missing from official schedules and maps?*
+## From schedules to access
 
----
+```mermaid
+flowchart LR
+  A[Transit timetables] --> B[Count departures by period]
+  B --> C[Map stop coverage]
+  D[WorldPop population grid] --> E[Estimate residents served]
+  C --> E
+  F[Ward boundaries] --> E
+  E --> G[Ward comparisons]
+```
+
+Population weighting gives a densely populated block more influence than an equally sized block with few residents. The estimate depends on the population grid and timetable coverage. A scheduled departure cannot confirm that a vehicle arrived. Planned metro stations stay separate from operating service.
 
 ## Staged Audience & Two Editions
 
