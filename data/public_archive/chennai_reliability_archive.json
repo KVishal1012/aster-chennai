@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2026-12-31T11:24:50Z",
+  "updated_utc": "2026-12-31T20:03:29Z",
   "summary": {
-    "snapshot_count": 44,
-    "days_covered": 24,
+    "snapshot_count": 45,
+    "days_covered": 25,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2026-12-31 16:54 IST",
+    "last_ist": "2027-01-01 01:33 IST",
     "avg_city_median_kmph": 24.3,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 18.6,
-    "weekday_median_kmph": 24.8,
+    "weekday_median_kmph": 24.9,
     "weekend_median_kmph": 23.1,
-    "recurring_bottlenecks_count": 128,
+    "recurring_bottlenecks_count": 130,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -230,6 +230,15 @@
         "am_kmph": null,
         "pm_kmph": 18.2,
         "avg_buses": 1334
+      },
+      {
+        "date": "2027-01-01",
+        "is_weekend": false,
+        "snapshots": 1,
+        "median_kmph": 26.8,
+        "am_kmph": null,
+        "pm_kmph": null,
+        "avg_buses": 198
       }
     ],
     "chronic_bottlenecks": [
@@ -377,6 +386,17 @@
         "lon": 80.16846
       },
       {
+        "id": "chennai:442e08ec4b|631428b3f4",
+        "from_stop": "Sholinganallur Accenture",
+        "to_stop": "Sholinganallur",
+        "appearances": 4,
+        "avg_speed_kmph": 12.9,
+        "avg_typical_kmph": 21.1,
+        "avg_slowdown_pct": 46,
+        "lat": 12.90116,
+        "lon": 80.22812
+      },
+      {
         "id": "chennai:a04ba80a8a|19f4e8f7c7",
         "from_stop": "Alanthur Metro",
         "to_stop": "Guindy Cipet",
@@ -386,17 +406,6 @@
         "avg_slowdown_pct": 24,
         "lat": 13.007,
         "lon": 80.20346
-      },
-      {
-        "id": "chennai:317e2084f7|CHNS06746",
-        "from_stop": "Kalaimagal Nagar",
-        "to_stop": "Kasi Theatre",
-        "appearances": 4,
-        "avg_speed_kmph": 27.5,
-        "avg_typical_kmph": 34.5,
-        "avg_slowdown_pct": 20,
-        "lat": 13.0263,
-        "lon": 80.20741
       }
     ]
   },
@@ -10142,6 +10151,240 @@
           "buses_hr": 28,
           "lat": 13.03807,
           "lon": 80.16331
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2026-12-31T20:00Z",
+      "captured_utc": "2026-12-31T20:03:29Z",
+      "captured_ist": "2027-01-01 01:33 IST",
+      "ist_date": "2027-01-01",
+      "ist_hour": 1,
+      "peak_period": "off_peak",
+      "city_median_kmph": 26.8,
+      "live_buses_total": 198,
+      "live_buses_on_route": 53,
+      "active_alerts_count": 2,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:dbf31a8f6a|61811e6c9f",
+          "from_stop": "Vadapalani",
+          "to_stop": "Vadapalani Temple",
+          "speed_now": 4.3,
+          "speed_typical": null,
+          "congestion": 0.85,
+          "buses_hr": 3,
+          "lat": 13.04921,
+          "lon": 80.21192
+        },
+        {
+          "id": "chennai:746a8e79e9|76b146deec",
+          "from_stop": "M.G.R. Koyambedu",
+          "to_stop": "Arumbakkam",
+          "speed_now": 13.8,
+          "speed_typical": 40.8,
+          "congestion": 0.63,
+          "buses_hr": 3,
+          "lat": 13.07632,
+          "lon": 80.19805
+        },
+        {
+          "id": "chennai:08cacd6e22|57a1680ce5",
+          "from_stop": "Govt. Estate Metro",
+          "to_stop": "Mount Road Shanthi Theatre",
+          "speed_now": 8.7,
+          "speed_typical": 13.1,
+          "congestion": 0.61,
+          "buses_hr": 3,
+          "lat": 13.06866,
+          "lon": 80.27202
+        },
+        {
+          "id": "chennai:stn_cf5633658d|6e8f7eb816",
+          "from_stop": "KMC Hospital",
+          "to_stop": "Ega Theatre",
+          "speed_now": 8.9,
+          "speed_typical": 8.9,
+          "congestion": 0.57,
+          "buses_hr": 3,
+          "lat": 13.0776,
+          "lon": 80.24249
+        },
+        {
+          "id": "chennai:2dad69ae4c|782ab908d2",
+          "from_stop": "Chrompet Ponds Company",
+          "to_stop": "Pallavaram",
+          "speed_now": 11.9,
+          "speed_typical": 25.5,
+          "congestion": 0.57,
+          "buses_hr": 4,
+          "lat": 12.96356,
+          "lon": 80.14706
+        },
+        {
+          "id": "chennai:dc8524d605|950f66cdd4",
+          "from_stop": "Vadapalani Kovil",
+          "to_stop": "Ashok Nagar Canara Bank",
+          "speed_now": 12.6,
+          "speed_typical": 32.5,
+          "congestion": 0.55,
+          "buses_hr": 7,
+          "lat": 13.04335,
+          "lon": 80.21241
+        },
+        {
+          "id": "chennai:5db8b0b5be|f64b70b077",
+          "from_stop": "Saidapet Court / Saidapet Depot",
+          "to_stop": "Chellammal College",
+          "speed_now": 14.5,
+          "speed_typical": null,
+          "congestion": 0.52,
+          "buses_hr": 3,
+          "lat": 13.01152,
+          "lon": 80.22573
+        },
+        {
+          "id": "chennai:0779d1a4b2|24e7422beb",
+          "from_stop": "Sholinganallur Ponniamman Temple",
+          "to_stop": "Kumaran Nagar",
+          "speed_now": 16.4,
+          "speed_typical": 33.8,
+          "congestion": 0.48,
+          "buses_hr": 3,
+          "lat": 12.88028,
+          "lon": 80.22686
+        },
+        {
+          "id": "chennai:e31608de2c|bc35ebedae",
+          "from_stop": "Tirusulam Airport",
+          "to_stop": "Pallavaram",
+          "speed_now": 21.1,
+          "speed_typical": 40.5,
+          "congestion": 0.44,
+          "buses_hr": 7,
+          "lat": 12.97558,
+          "lon": 80.15649
+        },
+        {
+          "id": "chennai:dc8524d605|25de7b8fdb",
+          "from_stop": "Vadapalani Kovil",
+          "to_stop": "Ashok Nagar Metro R.S.",
+          "speed_now": 14.9,
+          "speed_typical": 29.6,
+          "congestion": 0.44,
+          "buses_hr": 3,
+          "lat": 13.03631,
+          "lon": 80.21238
+        },
+        {
+          "id": "chennai:25de7b8fdb|6b15fc1644",
+          "from_stop": "Ashok Nagar Metro R.S.",
+          "to_stop": "Jaffarkhanpet",
+          "speed_now": 12.6,
+          "speed_typical": 16.2,
+          "congestion": 0.42,
+          "buses_hr": 10,
+          "lat": 13.03199,
+          "lon": 80.21075
+        },
+        {
+          "id": "chennai:2dad69ae4c|8e37fa2608",
+          "from_stop": "Chrompet Ponds Company",
+          "to_stop": "Pallavaram",
+          "speed_now": 12.4,
+          "speed_typical": null,
+          "congestion": 0.42,
+          "buses_hr": 3,
+          "lat": 12.96441,
+          "lon": 80.14753
+        },
+        {
+          "id": "chennai:442e08ec4b|631428b3f4",
+          "from_stop": "Sholinganallur Accenture",
+          "to_stop": "Sholinganallur",
+          "speed_now": 15.0,
+          "speed_typical": 21.1,
+          "congestion": 0.41,
+          "buses_hr": 3,
+          "lat": 12.90093,
+          "lon": 80.22813
+        },
+        {
+          "id": "chennai:c05bc91821|c1afccbc3f",
+          "from_stop": "Collector Nagar",
+          "to_stop": "Thirumangalam EB Office",
+          "speed_now": 13.4,
+          "speed_typical": null,
+          "congestion": 0.4,
+          "buses_hr": 4,
+          "lat": 13.08737,
+          "lon": 80.19285
+        },
+        {
+          "id": "chennai:stn_0b0a3fca28|CHNS03188",
+          "from_stop": "Pammal Sankar Nagar",
+          "to_stop": "Pammal Theatre",
+          "speed_now": 11.8,
+          "speed_typical": 15.0,
+          "congestion": 0.39,
+          "buses_hr": 3,
+          "lat": 12.97655,
+          "lon": 80.1328
+        },
+        {
+          "id": "chennai:mtc11290|dc9718ca8a",
+          "from_stop": "Porur 1",
+          "to_stop": "Porur Venkateshwara Hospital",
+          "speed_now": 16.9,
+          "speed_typical": 20.7,
+          "congestion": 0.38,
+          "buses_hr": 3,
+          "lat": 13.0343,
+          "lon": 80.15715
+        },
+        {
+          "id": "chennai:117598b123|ddab43f226",
+          "from_stop": "Aminjikarai Market",
+          "to_stop": "Aminjikarai",
+          "speed_now": 17.5,
+          "speed_typical": 20.2,
+          "congestion": 0.36,
+          "buses_hr": 5,
+          "lat": 13.07417,
+          "lon": 80.22905
+        },
+        {
+          "id": "chennai:ddab43f226|50c2ee58df",
+          "from_stop": "Aminjikarai",
+          "to_stop": "N.S.K. Nagar Arumbakkam",
+          "speed_now": 17.6,
+          "speed_typical": 27.3,
+          "congestion": 0.36,
+          "buses_hr": 4,
+          "lat": 13.07481,
+          "lon": 80.21848
+        },
+        {
+          "id": "chennai:5ce0077ef4|86b48b723f",
+          "from_stop": "Retteri Junction",
+          "to_stop": "Kolathur R.T.O. Office",
+          "speed_now": 19.5,
+          "speed_typical": 29.8,
+          "congestion": 0.35,
+          "buses_hr": 5,
+          "lat": 13.13604,
+          "lon": 80.21639
+        },
+        {
+          "id": "chennai:b9ce92393d|117598b123",
+          "from_stop": "Pachaiyappas College",
+          "to_stop": "Aminjikarai Market",
+          "speed_now": 17.0,
+          "speed_typical": 17.5,
+          "congestion": 0.34,
+          "buses_hr": 4,
+          "lat": 13.07578,
+          "lon": 80.23387
         }
       ]
     }
