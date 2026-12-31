@@ -4,7 +4,13 @@ Who lives within reach of frequent transit? [Open Arugil](https://kvishal1012.gi
 
 [![Arugil Civic Equity view showing the ward audit, transit coverage and population estimates](https://github.com/user-attachments/assets/4db69c51-f475-4305-82c0-0ce6f62aac7f)](https://kvishal1012.github.io/aster-chennai/)
 
-Choose **Civic Equity → Ward Audit → Full Metro**. With the weekday morning peak and 800 m selected, the example shows frequent service across **25.9% of the area** and near **64.9% of estimated residents**. The difference illustrates why land coverage alone can misrepresent access.
+## Area coverage and population coverage
+
+![Frequent transit covers 25.9% of land and reaches an estimated 64.9% of residents in the example.](docs/transit-access.svg)
+
+Choose **Civic Equity → Ward Audit → Full Metro**. With the weekday morning peak and 800 m selected, the example shows frequent service across **25.9% of the area** and near **64.9% of estimated residents**. I kept both measures visible because people cluster around some corridors. Subtracting 25.9 from 64.9 gives a **39.0 percentage point** difference. Each percentage has its own denominator. Neither tells you how many people actually ride.
+
+To repeat the comparison, leave the planned metro simulation off and select the 7–9 am peak. Compare the frequent-service share with the estimated resident share. A timetable or population update can change both.
 
 ## From schedules to access
 
