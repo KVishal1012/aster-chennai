@@ -2,6 +2,10 @@
 
 Who lives within reach of frequent transit? [Open Arugil](https://kvishal1012.github.io/aster-chennai/) to explore Chennai’s bus, metro and suburban rail networks. The project screens **200 city wards** and uses a separate 1 km grid for outer metropolitan areas.
 
+[![Arugil Civic Equity view showing the ward audit, transit coverage and population estimates](https://github.com/user-attachments/assets/4db69c51-f475-4305-82c0-0ce6f62aac7f)](https://kvishal1012.github.io/aster-chennai/)
+
+Choose **Civic Equity → Ward Audit → Full Metro**. With the weekday morning peak and 800 m selected, the example shows frequent service across **25.9% of the area** and near **64.9% of estimated residents**. The difference illustrates why land coverage alone can misrepresent access.
+
 ## From schedules to access
 
 ```mermaid
