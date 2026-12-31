@@ -1,20 +1,20 @@
-# ASTER — Chennai
+# ASTER Chennai · Arugil
 
-![Schedules to Coverage to Ward analysis](docs/overview.svg)
+Who lives within reach of frequent transit? [Open Arugil](https://kvishal1012.github.io/aster-chennai/) to explore Chennai’s bus, metro and suburban rail networks. The project screens **200 city wards** and uses a separate 1 km grid for outer metropolitan areas.
 
-**Transit & Population-Weighted Equity Civic Intelligence Twin (Lab-First, Multi-City Ready)**
+## From schedules to access
 
-ASTER Chennai adapts the [ASTER](https://github.com/KVishal1012/toronto_network_analysis) evidence-first civic twin architecture to Chennai’s multi-modal public transit network (**MTC**, **CMRL Metro**, **Southern Railway Suburban**, and **MRTS**) paired with **Population-Weighted Transit Equity** (WorldPop / ward density).
+```mermaid
+flowchart LR
+  A[Transit timetables] --> B[Count departures by period]
+  B --> C[Map stop coverage]
+  D[WorldPop population grid] --> E[Estimate residents served]
+  C --> E
+  F[Ward boundaries] --> E
+  E --> G[Ward comparisons]
+```
 
-> **Status:** Stage 1–4 implemented (`chennai_unified_gtfs`, `gcc_wards_200`, `cmrl_official_headways`, `worldpop_india_100m`, and opt-in `cmrl_phase2_planned` qualified with SHA-256 receipts; `EPSG:32644` multi-modal GTFS + Outer-CMA 1 km grid screening, printable Ward Transit Briefs, 200-Ward CSV/GeoJSON exports, live road-calibrated MTC bus tracking + Route Explorer + rolling 30-day reliability archive, 3D Buildings twin, English + தமிழ் UI, installable offline PWA, and `dist-public/` static build deployed via GitHub Pages & Vercel passing `core/boundary_check.py`).
-
----
-
-## Core Civic Question
-
-*Across Chennai’s 200 Greater Chennai Corporation (GCC) wards and metropolitan growth corridors, how close do residents actually live to frequent multi-modal transit (MTC + CMRL + Suburban/MRTS) across weekday peaks, weekends, and late evenings—and what is missing from official schedules and maps?*
-
----
+Population weighting gives a densely populated block more influence than an equally sized block with few residents. The estimate depends on the population grid and timetable coverage. A scheduled departure cannot confirm that a vehicle arrived. Planned metro stations stay separate from operating service.
 
 ## Staged Audience & Two Editions
 
