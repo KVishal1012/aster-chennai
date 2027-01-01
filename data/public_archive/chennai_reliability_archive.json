@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2027-01-01T11:37:36Z",
+  "updated_utc": "2027-01-01T20:14:44Z",
   "summary": {
-    "snapshot_count": 46,
-    "days_covered": 25,
+    "snapshot_count": 47,
+    "days_covered": 26,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2027-01-01 17:07 IST",
-    "avg_city_median_kmph": 24.2,
+    "last_ist": "2027-01-02 01:44 IST",
+    "avg_city_median_kmph": 24.5,
     "am_peak_median_kmph": 21.3,
     "pm_peak_median_kmph": 18.7,
     "weekday_median_kmph": 24.7,
-    "weekend_median_kmph": 23.1,
-    "recurring_bottlenecks_count": 133,
+    "weekend_median_kmph": 23.9,
+    "recurring_bottlenecks_count": 137,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -239,6 +239,15 @@
         "am_kmph": null,
         "pm_kmph": 20.2,
         "avg_buses": 1174
+      },
+      {
+        "date": "2027-01-02",
+        "is_weekend": true,
+        "snapshots": 1,
+        "median_kmph": 34.7,
+        "am_kmph": null,
+        "pm_kmph": null,
+        "avg_buses": 184
       }
     ],
     "chronic_bottlenecks": [
@@ -10619,6 +10628,240 @@
           "buses_hr": 31,
           "lat": 13.08523,
           "lon": 80.20118
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2027-01-01T20:00Z",
+      "captured_utc": "2027-01-01T20:14:44Z",
+      "captured_ist": "2027-01-02 01:44 IST",
+      "ist_date": "2027-01-02",
+      "ist_hour": 1,
+      "peak_period": "off_peak",
+      "city_median_kmph": 34.7,
+      "live_buses_total": 184,
+      "live_buses_on_route": 43,
+      "active_alerts_count": 3,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:122b759b5e|4954c5bf6f",
+          "from_stop": "Kollacheri Karima Nagar Company",
+          "to_stop": "Manacherry",
+          "speed_now": 17.6,
+          "speed_typical": null,
+          "congestion": 0.21,
+          "buses_hr": 4,
+          "lat": 12.99205,
+          "lon": 80.11496
+        },
+        {
+          "id": "chennai:cf2b8d1cc1|CHNS03661",
+          "from_stop": "Medavakkam Aakash Institute",
+          "to_stop": "Medavakkam",
+          "speed_now": 26.1,
+          "speed_typical": 32.9,
+          "congestion": 0.2,
+          "buses_hr": 4,
+          "lat": 12.92046,
+          "lon": 80.18539
+        },
+        {
+          "id": "chennai:CHNS03661|5063583da8",
+          "from_stop": "Medavakkam",
+          "to_stop": "Vijaya Nagaram",
+          "speed_now": 28.3,
+          "speed_typical": 34.8,
+          "congestion": 0.18,
+          "buses_hr": 4,
+          "lat": 12.91921,
+          "lon": 80.17957
+        },
+        {
+          "id": "chennai:923d2900f3|4006dded44",
+          "from_stop": "Triplicane",
+          "to_stop": "Kannagi Statue",
+          "speed_now": 18.6,
+          "speed_typical": 28.6,
+          "congestion": 0.14,
+          "buses_hr": 4,
+          "lat": 13.05776,
+          "lon": 80.2802
+        },
+        {
+          "id": "chennai:1dea7aacd4|122b759b5e",
+          "from_stop": "Karima Nagar Kollachery",
+          "to_stop": "Kollacheri Karima Nagar Company",
+          "speed_now": 18.8,
+          "speed_typical": null,
+          "congestion": 0.13,
+          "buses_hr": 3,
+          "lat": 12.98999,
+          "lon": 80.11673
+        },
+        {
+          "id": "chennai:ce7bbada5b|c2933527b3",
+          "from_stop": "Kundrathur Road Junction",
+          "to_stop": "Kollacheri",
+          "speed_now": 22.1,
+          "speed_typical": 18.4,
+          "congestion": 0.12,
+          "buses_hr": 3,
+          "lat": 13.00481,
+          "lon": 80.10028
+        },
+        {
+          "id": "chennai:76c7e21838|923d2900f3",
+          "from_stop": "Gosha",
+          "to_stop": "Triplicane",
+          "speed_now": 19.4,
+          "speed_typical": null,
+          "congestion": 0.11,
+          "buses_hr": 3,
+          "lat": 13.05816,
+          "lon": 80.27732
+        },
+        {
+          "id": "chennai:efc1fb1518|3d202456b5",
+          "from_stop": "New Perungalathur Sriram Gate",
+          "to_stop": "Vandalur Gate",
+          "speed_now": 38.0,
+          "speed_typical": 50.5,
+          "congestion": 0.08,
+          "buses_hr": 3,
+          "lat": 12.89515,
+          "lon": 80.08799
+        },
+        {
+          "id": "chennai:8ae394f9df|212d1b7011",
+          "from_stop": "Potti Kadai",
+          "to_stop": "Egmore R.S.",
+          "speed_now": 18.1,
+          "speed_typical": 25.4,
+          "congestion": 0.08,
+          "buses_hr": 3,
+          "lat": 13.07719,
+          "lon": 80.2655
+        },
+        {
+          "id": "chennai:aa62d90f5a|stn_f5ae0f519b",
+          "from_stop": "D1 Police Station",
+          "to_stop": "Kalaivanar Arangam",
+          "speed_now": 24.5,
+          "speed_typical": 36.7,
+          "congestion": 0.08,
+          "buses_hr": 3,
+          "lat": 13.06675,
+          "lon": 80.27396
+        },
+        {
+          "id": "chennai:faae6b847e|7f9c554ff2",
+          "from_stop": "Vandalur Zoo",
+          "to_stop": "Vandalur Gate",
+          "speed_now": 42.4,
+          "speed_typical": 47.5,
+          "congestion": 0.05,
+          "buses_hr": 4,
+          "lat": 12.88528,
+          "lon": 80.0824
+        },
+        {
+          "id": "chennai:7fe21d1f7c|efc1fb1518",
+          "from_stop": "Perungalathur",
+          "to_stop": "New Perungalathur Sriram Gate",
+          "speed_now": 37.0,
+          "speed_typical": 45.5,
+          "congestion": 0.04,
+          "buses_hr": 5,
+          "lat": 12.90269,
+          "lon": 80.09357
+        },
+        {
+          "id": "chennai:0b34aac2bb|4b335bbf12",
+          "from_stop": "Guindy Halda",
+          "to_stop": "Kanigapuram",
+          "speed_now": 32.0,
+          "speed_typical": 35.9,
+          "congestion": 0.02,
+          "buses_hr": 5,
+          "lat": 13.00618,
+          "lon": 80.22062
+        },
+        {
+          "id": "chennai:aa76159cf4|f44c3d4bb3",
+          "from_stop": "Kaiveli",
+          "to_stop": "Mailai Balaji Nagar",
+          "speed_now": 36.4,
+          "speed_typical": null,
+          "congestion": 0.01,
+          "buses_hr": 4,
+          "lat": 12.95393,
+          "lon": 80.21224
+        },
+        {
+          "id": "chennai:3fbd66eb9e|1dea7aacd4",
+          "from_stop": "Anakaputhur",
+          "to_stop": "Karima Nagar Kollachery",
+          "speed_now": 21.0,
+          "speed_typical": null,
+          "congestion": 0.0,
+          "buses_hr": 4,
+          "lat": 12.98461,
+          "lon": 80.12171
+        },
+        {
+          "id": "chennai:mtc8364|4c4d9e4da7",
+          "from_stop": "Tambaram TB Hospital",
+          "to_stop": "Tambaram Sanatorium Bus Stand",
+          "speed_now": 37.7,
+          "speed_typical": 44.3,
+          "congestion": 0.0,
+          "buses_hr": 3,
+          "lat": 12.93919,
+          "lon": 80.12986
+        },
+        {
+          "id": "chennai:stn_f5ae0f519b|4658c6a960",
+          "from_stop": "Kalaivanar Arangam",
+          "to_stop": "Triplicane Bells Road",
+          "speed_now": 26.4,
+          "speed_typical": 32.5,
+          "congestion": 0.0,
+          "buses_hr": 4,
+          "lat": 13.06503,
+          "lon": 80.27806
+        },
+        {
+          "id": "chennai:b7a53607be|mtc10049",
+          "from_stop": "Santhosapuram",
+          "to_stop": "SIVET",
+          "speed_now": 38.8,
+          "speed_typical": 37.5,
+          "congestion": 0.0,
+          "buses_hr": 4,
+          "lat": 12.92077,
+          "lon": 80.16795
+        },
+        {
+          "id": "chennai:86b48b723f|8ceaa9cb8c",
+          "from_stop": "Kolathur R.T.O. Office",
+          "to_stop": "Madhavaram Rountana",
+          "speed_now": 32.4,
+          "speed_typical": 30.8,
+          "congestion": 0.0,
+          "buses_hr": 3,
+          "lat": 13.14401,
+          "lon": 80.21971
+        },
+        {
+          "id": "chennai:88761e32de|stn_f028d66c65",
+          "from_stop": "Anakaputhur Higher Secondary School",
+          "to_stop": "Anakaputhur Amman Kovil",
+          "speed_now": 20.8,
+          "speed_typical": null,
+          "congestion": 0.0,
+          "buses_hr": 4,
+          "lat": 12.98254,
+          "lon": 80.12908
         }
       ]
     }
