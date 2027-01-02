@@ -2,18 +2,18 @@
   "schema_version": "aster-reliability-archive/v1",
   "city": "Chennai",
   "source": "Reclaim City Open Traffic & MTC GTFS-RT APIs",
-  "updated_utc": "2027-01-01T20:14:44Z",
+  "updated_utc": "2027-01-02T10:42:05Z",
   "summary": {
-    "snapshot_count": 47,
+    "snapshot_count": 48,
     "days_covered": 26,
     "first_ist": "2026-12-06 07:17 IST",
-    "last_ist": "2027-01-02 01:44 IST",
-    "avg_city_median_kmph": 24.5,
+    "last_ist": "2027-01-02 16:12 IST",
+    "avg_city_median_kmph": 24.4,
     "am_peak_median_kmph": 21.3,
-    "pm_peak_median_kmph": 18.7,
+    "pm_peak_median_kmph": 18.8,
     "weekday_median_kmph": 24.7,
-    "weekend_median_kmph": 23.9,
-    "recurring_bottlenecks_count": 137,
+    "weekend_median_kmph": 23.6,
+    "recurring_bottlenecks_count": 139,
     "daily_trend": [
       {
         "date": "2026-12-06",
@@ -243,11 +243,11 @@
       {
         "date": "2027-01-02",
         "is_weekend": true,
-        "snapshots": 1,
-        "median_kmph": 34.7,
+        "snapshots": 2,
+        "median_kmph": 27.0,
         "am_kmph": null,
-        "pm_kmph": null,
-        "avg_buses": 184
+        "pm_kmph": 19.3,
+        "avg_buses": 1311
       }
     ],
     "chronic_bottlenecks": [
@@ -263,6 +263,17 @@
         "lon": 80.16541
       },
       {
+        "id": "chennai:00dd9b06f7|2afbce3d89",
+        "from_stop": "K. Kannadasan Nagar - Return",
+        "to_stop": "Chinnandi Madam Moolakadai",
+        "appearances": 7,
+        "avg_speed_kmph": 7.6,
+        "avg_typical_kmph": 10.2,
+        "avg_slowdown_pct": 84,
+        "lat": 13.13655,
+        "lon": 80.25542
+      },
+      {
         "id": "chennai:4426a0fbed|stn_42ab325574",
         "from_stop": "Maduravoyal Market",
         "to_stop": "Maduravoyal Erikarai",
@@ -272,17 +283,6 @@
         "avg_slowdown_pct": 72,
         "lat": 13.06133,
         "lon": 80.16495
-      },
-      {
-        "id": "chennai:00dd9b06f7|2afbce3d89",
-        "from_stop": "K. Kannadasan Nagar - Return",
-        "to_stop": "Chinnandi Madam Moolakadai",
-        "appearances": 6,
-        "avg_speed_kmph": 7.0,
-        "avg_typical_kmph": 10.2,
-        "avg_slowdown_pct": 85,
-        "lat": 13.13655,
-        "lon": 80.25542
       },
       {
         "id": "chennai:f70baa891c|2489b11ddc",
@@ -395,6 +395,17 @@
         "lon": 80.20119
       },
       {
+        "id": "chennai:f7d2c3b2b2|d2065f2aff",
+        "from_stop": "Lone Square",
+        "to_stop": "Flower Bazzar",
+        "appearances": 4,
+        "avg_speed_kmph": 5.4,
+        "avg_typical_kmph": 7.1,
+        "avg_slowdown_pct": 72,
+        "lat": 13.08831,
+        "lon": 80.28247
+      },
+      {
         "id": "chennai:d1f1a1f2eb|4426a0fbed",
         "from_stop": "Maduravoyal Market",
         "to_stop": "Maduravoyal Market",
@@ -404,17 +415,6 @@
         "avg_slowdown_pct": 67,
         "lat": 13.06405,
         "lon": 80.16846
-      },
-      {
-        "id": "chennai:442e08ec4b|631428b3f4",
-        "from_stop": "Sholinganallur Accenture",
-        "to_stop": "Sholinganallur",
-        "appearances": 4,
-        "avg_speed_kmph": 12.9,
-        "avg_typical_kmph": 21.1,
-        "avg_slowdown_pct": 46,
-        "lat": 12.90116,
-        "lon": 80.22812
       }
     ]
   },
@@ -10862,6 +10862,240 @@
           "buses_hr": 4,
           "lat": 12.98254,
           "lon": 80.12908
+        }
+      ]
+    },
+    {
+      "bucket_15m": "2027-01-02T10:30Z",
+      "captured_utc": "2027-01-02T10:42:05Z",
+      "captured_ist": "2027-01-02 16:12 IST",
+      "ist_date": "2027-01-02",
+      "ist_hour": 16,
+      "peak_period": "pm_peak",
+      "city_median_kmph": 19.3,
+      "live_buses_total": 2438,
+      "live_buses_on_route": 1843,
+      "active_alerts_count": 3,
+      "top_slow_corridors": [
+        {
+          "id": "chennai:mtc5762|3b72dc6a54",
+          "from_stop": "Madhya Kailash",
+          "to_stop": "IIT Madras",
+          "speed_now": 4.6,
+          "speed_typical": 23.0,
+          "congestion": 0.85,
+          "buses_hr": 3,
+          "lat": 13.00659,
+          "lon": 80.24356
+        },
+        {
+          "id": "chennai:801cbfe99f|e998ec9a2e",
+          "from_stop": "Madhavaram Chinna Bypass",
+          "to_stop": "Madhavaram Rountana",
+          "speed_now": 4.6,
+          "speed_typical": 20.7,
+          "congestion": 0.8,
+          "buses_hr": 5,
+          "lat": 13.14808,
+          "lon": 80.22176
+        },
+        {
+          "id": "chennai:7959dbf965|e60c6c1ffd",
+          "from_stop": "B M Birla Planetarium",
+          "to_stop": "Anna University",
+          "speed_now": 6.2,
+          "speed_typical": 14.8,
+          "congestion": 0.79,
+          "buses_hr": 5,
+          "lat": 13.00716,
+          "lon": 80.23827
+        },
+        {
+          "id": "chennai:mtc11557|7598d92449",
+          "from_stop": "High Court 2",
+          "to_stop": "Broadway",
+          "speed_now": 4.8,
+          "speed_typical": 12.1,
+          "congestion": 0.78,
+          "buses_hr": 4,
+          "lat": 13.08746,
+          "lon": 80.28502
+        },
+        {
+          "id": "chennai:mtc11557|stn_5b910eea00",
+          "from_stop": "High Court 2",
+          "to_stop": "High Court",
+          "speed_now": 5.1,
+          "speed_typical": 11.4,
+          "congestion": 0.77,
+          "buses_hr": 13,
+          "lat": 13.08828,
+          "lon": 80.28523
+        },
+        {
+          "id": "chennai:stn_96cb4e3299|d96d8c7b8f",
+          "from_stop": "Westly School Royapettah",
+          "to_stop": "Express Avenue",
+          "speed_now": 5.5,
+          "speed_typical": 12.4,
+          "congestion": 0.77,
+          "buses_hr": 31,
+          "lat": 13.0598,
+          "lon": 80.26561
+        },
+        {
+          "id": "chennai:9875573611|mtc5762",
+          "from_stop": "VHS Hospital",
+          "to_stop": "Madhya Kailash",
+          "speed_now": 8.7,
+          "speed_typical": 23.3,
+          "congestion": 0.76,
+          "buses_hr": 11,
+          "lat": 13.0055,
+          "lon": 80.24727
+        },
+        {
+          "id": "chennai:a234fff133|stn_5b910eea00",
+          "from_stop": "Broadway Flower Bazzar",
+          "to_stop": "High Court",
+          "speed_now": 4.9,
+          "speed_typical": 8.7,
+          "congestion": 0.74,
+          "buses_hr": 32,
+          "lat": 13.08842,
+          "lon": 80.28252
+        },
+        {
+          "id": "chennai:00dd9b06f7|2afbce3d89",
+          "from_stop": "K. Kannadasan Nagar - Return",
+          "to_stop": "Chinnandi Madam Moolakadai",
+          "speed_now": 11.2,
+          "speed_typical": 10.1,
+          "congestion": 0.74,
+          "buses_hr": 5,
+          "lat": 13.13659,
+          "lon": 80.25577
+        },
+        {
+          "id": "chennai:f7d2c3b2b2|d2065f2aff",
+          "from_stop": "Lone Square",
+          "to_stop": "Flower Bazzar",
+          "speed_now": 5.1,
+          "speed_typical": 9.2,
+          "congestion": 0.73,
+          "buses_hr": 21,
+          "lat": 13.08828,
+          "lon": 80.28229
+        },
+        {
+          "id": "chennai:mtc64|stn_d96d8c7b8f",
+          "from_stop": "LIC - GP Road",
+          "to_stop": "Express Avenue",
+          "speed_now": 7.4,
+          "speed_typical": 11.1,
+          "congestion": 0.72,
+          "buses_hr": 45,
+          "lat": 13.06117,
+          "lon": 80.26524
+        },
+        {
+          "id": "chennai:7438c6d411|CHNS01157",
+          "from_stop": "Teynampet Aalayamman Temple",
+          "to_stop": "T. Nagar Perumal Temple",
+          "speed_now": 8.2,
+          "speed_typical": 16.5,
+          "congestion": 0.71,
+          "buses_hr": 3,
+          "lat": 13.03566,
+          "lon": 80.23936
+        },
+        {
+          "id": "chennai:9b21d87770|13a2d4e103",
+          "from_stop": "Panaiyur",
+          "to_stop": "Akkarai",
+          "speed_now": 10.2,
+          "speed_typical": 24.6,
+          "congestion": 0.71,
+          "buses_hr": 38,
+          "lat": 12.8896,
+          "lon": 80.24538
+        },
+        {
+          "id": "chennai:050690fb38|mtc5725",
+          "from_stop": "Padi Lucas T.V.S.",
+          "to_stop": "Uco Bank",
+          "speed_now": 6.8,
+          "speed_typical": 16.5,
+          "congestion": 0.7,
+          "buses_hr": 5,
+          "lat": 13.09998,
+          "lon": 80.18763
+        },
+        {
+          "id": "chennai:662c8f9ac0|c91319ac22",
+          "from_stop": "High Court",
+          "to_stop": "Lone Square Parrys Corner",
+          "speed_now": 5.8,
+          "speed_typical": 9.9,
+          "congestion": 0.69,
+          "buses_hr": 4,
+          "lat": 13.08628,
+          "lon": 80.28474
+        },
+        {
+          "id": "chennai:CHNS02569|1f0e6faa79",
+          "from_stop": "High Court",
+          "to_stop": "High Court",
+          "speed_now": 7.9,
+          "speed_typical": 51.3,
+          "congestion": 0.69,
+          "buses_hr": 4,
+          "lat": 13.08612,
+          "lon": 80.28474
+        },
+        {
+          "id": "chennai:0c2af0e848|af625ff39a",
+          "from_stop": "War Memorial",
+          "to_stop": "Marina Beach",
+          "speed_now": 8.4,
+          "speed_typical": 25.8,
+          "congestion": 0.67,
+          "buses_hr": 6,
+          "lat": 13.0661,
+          "lon": 80.28403
+        },
+        {
+          "id": "chennai:mtc5762|2aaac2b651",
+          "from_stop": "Madhya Kailash",
+          "to_stop": "IIT Madras",
+          "speed_now": 11.5,
+          "speed_typical": 22.5,
+          "congestion": 0.67,
+          "buses_hr": 65,
+          "lat": 13.00662,
+          "lon": 80.24111
+        },
+        {
+          "id": "chennai:CHNS01157|69d4cd130a",
+          "from_stop": "T. Nagar Perumal Temple",
+          "to_stop": "Duraiswamy Subway",
+          "speed_now": 9.2,
+          "speed_typical": 13.5,
+          "congestion": 0.67,
+          "buses_hr": 3,
+          "lat": 13.04045,
+          "lon": 80.23375
+        },
+        {
+          "id": "chennai:33e2f43580|b51cc120bf",
+          "from_stop": "George Town Padmanaba Theatre",
+          "to_stop": "Moolakothalam",
+          "speed_now": 7.0,
+          "speed_typical": 10.8,
+          "congestion": 0.66,
+          "buses_hr": 3,
+          "lat": 13.10384,
+          "lon": 80.27353
         }
       ]
     }
